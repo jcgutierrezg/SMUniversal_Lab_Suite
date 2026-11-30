@@ -143,8 +143,24 @@ class Keithley6485(BaseMeter):
     #: themselves select the same ranges.
     AUTORANGE_LIMITS_A = (2e-9, 2e-2)
 
-    #: Nothing has been checked at the bench yet.
-    CONFIG_READBACK_TRUSTED = False
+    #: Trusted since 2026-11-30, from one unit's probe and first
+    #: checkup. Each readback was checked against something other than
+    #: the command it followed:
+    #:
+    #: * **Integration time.** `CURR:NPLC?` read 6 and 10 after they
+    #:   were sent, and a refused `CURR:NPLC 0.005` (-222) left it at
+    #:   10, the value that survived, not the last thing written.
+    #:   `READ?` without autozero took 11 ms, 34 ms and 128 ms at 0.01,
+    #:   1 and 5 PLC - the instrument integrating for as long as the
+    #:   query said.
+    #: * **Range.** `CURR:RANG 3E-9` read back the 20 nA range, the
+    #:   range the meter chose rather than the value written, and a
+    #:   refused `CURR:RANG 0.05` left it there. A fixed range turned
+    #:   `CURR:RANG:AUTO?` to 0, a state no command had named.
+    #:
+    #: The range evidence is the thinner of the two: no range was shown
+    #: by an overload, which needs a current at the input.
+    CONFIG_READBACK_TRUSTED = True
 
     def __init__(self, transport):
         super().__init__(transport)

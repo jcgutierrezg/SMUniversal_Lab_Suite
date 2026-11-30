@@ -12,7 +12,7 @@ refuses it at Connect and says why. What it will be used for has not
 been decided.
 
 <!-- generated:glance keithley-6485 -->
-> **This instrument has never been checked against the software.** Never run against its instrument. Nothing on this page has been confirmed at a bench.
+> **The software for this instrument has changed since it was last checked against it.** The code has changed since the 2026-11-30 checkup. The measurement may be fine; nobody has confirmed it. Run a checkup first - see [Running a checkup](../good-data/running-a-checkup.md).
 
 | At a glance | |
 |---|---|
@@ -29,7 +29,7 @@ been decided.
 | Can disconnect when off (high-Z) | n/a - sets nothing |
 | Says when it hits compliance | n/a |
 | Connection | GPIB0, address 14 (the factory setting) |
-| Checked against the instrument | **never** |
+| Checked against the instrument | **re-check** |
 | Runs Van der Pauw + Hall | **no** |
 | Runs IV sweep | **no** |
 | Runs Fixed sourcing vs time | **no** |

@@ -598,10 +598,17 @@ def test_a_working_picoammeter_has_no_failures(check):
             ("open-input reading is near zero", "pass")):
         check(f"{row}: {wanted}", severity(results, row) == wanted,
               f"{by_name(results).get(row)}")
-    untrusted = [r.name for r in results if r.severity == "warn"
-                 and "never been checked" in str(r.detail)]
-    check("the readbacks are not trusted until the bench says so",
-          bool(untrusted), untrusted)
+    # Trusted since the 2026-11-30 bench: every readback that agrees is
+    # a pass, so a working meter leaves no warning at all.
+    readbacks = [r for r in results if r.name in (
+        "current range read back", "integration time read back")]
+    check("eight ranges and three integration times read back",
+          len(readbacks) == 11, [r.name for r in readbacks])
+    check("each a pass", all(r.severity == "pass" for r in readbacks),
+          [(r.name, r.severity, r.detail) for r in readbacks
+           if r.severity != "pass"])
+    warned = [(r.name, r.detail) for r in results if r.severity == "warn"]
+    check("nothing warned", not warned, warned)
 
 
 def test_the_dispatcher_picks_the_meter_checkup(check):

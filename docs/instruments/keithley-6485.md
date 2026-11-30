@@ -8,11 +8,11 @@ physical: true
 maintenance: active
 
 # --- bench facts: hand-written, and the schema requires them -------------
-bench_ever: false
-last_bench: null
-bench_notes: null
-bench_code: null
-bench_result: null
+bench_ever: true
+last_bench: 2026-11-30
+bench_notes: "2026-11-30 first checkup at 956b30ef267e (19:05), GPIB1::14 while the bench was being set up (the unit's own address is GPIB0::14), nothing attached, firmware B04/A02: 60 pass, 11 warn, 0 fail, 2 skip. All eleven warnings were the integration-time and range readbacks, then untrusted; they were trusted the same day on the evidence of the probe script (probes/6485-first-session.txt) and this checkup, which staled this record. The two skips are the absent terminal switch and function query. Burst check 10 of 10 on bursts of up to 22 writes, no pacing; a pause after a reading left no error. 18 ms a reading at 0.01 PLC with autozero and autoranging; 0.32 s at 5 PLC against 0.60 s expected. Open input -60 fA at 1 PLC"
+bench_code: "efafb1a20818"
+bench_result: pass
 bench_result_note: null
 bench_revalidated: null
 reading_time: "11 ms at NPLC 0.01 without autozero (open input, probe 2026-11-30); 75 ms at 1 PLC and 0.33 s at the reset 5 PLC with autozero, 34 ms and 0.13 s without - a 50 Hz mains"
@@ -178,6 +178,13 @@ is not clear that `*RST` clears either.
   different range. `read_current_range()` maps a reply at a range's
   name or its full scale to the name, and returns anything else as it
   came, so a wrong range still fails.
+- **The readbacks are trusted (2026-11-30).** Integration time and
+  range, on evidence other than the command each followed: a refused
+  integration time or range left the query on the value that survived,
+  `CURR:RANG 3E-9` read back the 20 nA range the meter chose, a fixed
+  range turned the autorange query off by itself, and reading times
+  tracked the integration time. The range evidence is the thinner: no
+  range was shown by an overload, which needs a current at the input.
 - **The read timeout grows with the integration time**, as the 34401A's
   does. At 5 PLC with autozero and autoranging a reading is about 0.6 s
   by the driver's arithmetic, and measured 0.33 s. The first reading
@@ -215,13 +222,18 @@ Also seen: `CURR:RANG?` answers the range's full scale, not its name
 (see [Decisions](#decisions-and-deviations)), and `SYSTem:BOGus` gives
 −113, as the checkup expects.
 
+The first checkup, the same day, answered the two the probe left:
+
+| Question | Answer |
+|---|---|
+| Does a quiet bus after a query raise an error? | No |
+| Does an unpaced configuration block drop commands? | No: 10 of 10 bursts answered, up to 22 writes each, the slowest reply 116 ms. `WRITE_DELAY_S` stays zero |
+
+It also read an open input at −60 fA (1 PLC) and −82 fA (5 PLC), and
+between −3.4 pA and +0.1 pA at 0.01 PLC. The first reading after
+`reset()` took 0.43 s at 1 PLC, the settle after zero check goes off.
+
 ## Open questions
 
-For the first checkup:
-
-1. **Does a quiet bus after a query raise an error, as it did on the
-   TSX-P?** The checkup pauses after a reading and asks.
-2. **Does an unpaced configuration block drop commands?** The burst
-   check asks. `WRITE_DELAY_S` is zero until it shows otherwise.
-3. **Is 50 PLC accepted?** Only if a longer integration time is ever
+1. **Is 50 PLC accepted?** Only if a longer integration time is ever
    wanted: two lines of probe, `CURR:NPLC 50` and `CURR:NPLC 51`.
