@@ -21,14 +21,14 @@ been decided.
 | Power limit | n/a - sets nothing |
 | Smallest current range | 2 nA |
 | Smallest voltage range | n/a - reads current only |
-| Fastest reading | not measured |
+| Fastest reading | 11 ms at NPLC 0.01 without autozero |
 | Integration (NPLC) | 0.01 to 5 |
 | Sweep runs on | n/a - sets nothing |
 | Sensing | 2-wire |
 | Over-voltage protection | n/a - no output |
 | Can disconnect when off (high-Z) | n/a - sets nothing |
 | Says when it hits compliance | n/a |
-| Connection | GPIB (factory address 14) or RS-232 - not yet known for this lab's unit |
+| Connection | GPIB0, address 14 (the factory setting) |
 | Checked against the instrument | **never** |
 | Runs Van der Pauw + Hall | **no** |
 | Runs IV sweep | **no** |

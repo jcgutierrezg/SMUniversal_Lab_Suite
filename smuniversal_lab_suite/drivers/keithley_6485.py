@@ -4,9 +4,9 @@ that reads current.
 
 Written from the *Model 6485 Picoammeter Instruction Manual* (2001,
 `manuals/6485/`, not committed - see `manuals/README.md`) before the
-unit had been asked anything. Every statement below is still the
-manual's word; the first bench session will mark the ones it confirms
-as *measured*, as the 34401A's were. The command and reset tables are in
+unit had been asked anything. The first bench probe (2026-11-30) has
+since answered the manual's open points; what it settled is marked
+*measured*, as the 34401A's were. The command and reset tables are in
 `docs/reference/manuals/6485-commands.md`, and the bench answers will go
 in the note, `docs/instruments/keithley-6485.md`.
 
@@ -33,7 +33,8 @@ Things the manual says that shape the driver
     commands. RS-232 is SCPI only, and ASCII only.
   * **`*RST` leaves zero check ON.** With zero check on, the input is
     shunted to low inside the meter and every reading is the meter's
-    own offset - a plausible few femtoamps, not an error, not NaN. The
+    own offset - not an error, not NaN. *Measured:* about +70 to
+    +80 pA shunted, against tens of femtoamps with the input open. The
     same trap as the 487's factory `C1` and the B2987A's ammeter input
     left off. So `reset()` turns it off **last**, after everything that
     shapes a reading, and the checkup reads it back.
@@ -48,11 +49,15 @@ Things the manual says that shape the driver
     `reset()` turns it off explicitly, so a value acquired by a previous
     user is not silently subtracted.
   * **Eight ranges**, 2 nA to 20 mA in decades of 2, 20 and 200, each
-    reading to 105%. Autorange is the `*RST` state.
+    reading to 105%. Autorange is the `*RST` state. *Measured:*
+    `CURR:RANG?` answers the 105% full scale, so the readback is mapped
+    back to the range's name; a fixed range switches autorange off by
+    itself, though `AUTO OFF` is still sent first.
   * **The integration time is continuous**, not a menu: 0.01 PLC to
     5 PLC at 50 Hz (6 at 60 Hz) by the SCPI table. The specifications
     page says 50 PLC; the SCPI table is the one followed here, and 5 is
-    the ceiling at either mains frequency.
+    the ceiling at either mains frequency. *Measured:* the unit
+    accepted 6 and 10 PLC at 50 Hz and refused 0.005; 50 is untried.
   * **Autozero is on at `*RST`**, and the manual says to switch it off
     only for short periods: the zero and gain references drift. Off
     reads up to three times faster.
@@ -93,6 +98,10 @@ _PLC_S = 1.0 / 50.0
 #: How much longer a reading takes with autozero on. The manual: off
 #: "increases measurement speed up to 3 times".
 _AUTOZERO_FACTOR = 3.0
+
+#: Each range reads to 105% of its name, and `CURR:RANG?` answers that
+#: full scale rather than the name (measured 2026-11-30).
+_OVER_RANGE = 1.05
 
 #: An allowance for an autorange search, in seconds. Every autorange
 #: searches the ranges between its limits, and the manual says only
@@ -263,7 +272,22 @@ class Keithley6485(BaseMeter):
 
     # ---- readbacks ----
     def read_current_range(self):
-        return self._number("CURR:RANG?")
+        """The range in force, as its nominal value.
+
+        *Measured 2026-11-30:* `CURR:RANG?` answers the range's full
+        scale, 105% of its name - `2.100000E-06` on the 2 uA range -
+        which a 1% readback comparison would call a different range.
+        A reply at a range's name or its full scale becomes the name;
+        anything else is returned as it came, so a wrong range still
+        reads back wrong."""
+        reply = self._number("CURR:RANG?")
+        if reply is None:
+            return None
+        for nominal in self.LIMITS.current_ranges:
+            for scale in (_OVER_RANGE, 1.0):
+                if abs(reply - nominal * scale) <= nominal * 1e-3:
+                    return nominal
+        return reply
 
     def read_autorange(self):
         return self._flag("CURR:RANG:AUTO?")

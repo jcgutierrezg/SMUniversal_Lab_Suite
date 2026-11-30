@@ -144,13 +144,18 @@ class PicoammeterTransport(Transport):
                               if r >= abs(value) * (1 - 1e-9))
             self.autorange = False
         elif upper == "CURR:RANG?":
-            value = self.range * (10 if "range" in self.lie_about else 1)
+            # The bench answers the 105% full scale, not the range's
+            # name: 2.100000E-06 on 2 uA (2026-11-30).
+            value = self.range * 1.05 * (10 if "range" in self.lie_about
+                                         else 1)
             self._reply = f"{value:.6E}"
         elif head == "CURR:NPLC":
             value = number()
             if value is None:
                 return
-            if not 0.01 <= value <= 5.0 + 1e-9:
+            # The bench took 6 and 10 at 50 Hz and refused 0.005
+            # (2026-11-30); above 10 is untried.
+            if not 0.01 <= value <= 10.0 + 1e-9:
                 self._error(-222, "Parameter data out of range")
                 return
             self.nplc = value
@@ -363,6 +368,33 @@ def test_a_range_is_the_smallest_that_holds_the_request(check):
     check("None is autorange", wire.autorange and
           wire.sent[-1] == "CURR:RANG:AUTO ON", wire.sent[-1])
     check("nothing rejected", not wire.errors, wire.errors)
+
+
+def test_the_range_reads_back_as_its_name(check):
+    # The bench answers 105% of the range's name; the readback maps that
+    # back, so a 1% comparison passes the right range and fails a wrong
+    # one.
+    meter, wire = build()
+    meter.reset()
+    for nominal in RANGES:
+        meter.set_current_range(nominal)
+        got = meter.read_current_range()
+        check(f"{nominal:g} A answers {wire.range * 1.05:.6E}, read as "
+              f"{nominal:g}", got == nominal, f"{got}")
+        check(f"{nominal:g} A is not a mismatch",
+              not meter.verify_current_range(nominal).is_safety_event,
+              f"{meter.verify_current_range(nominal)}")
+    wire.lie_about.add("range")
+    meter.set_current_range(2e-6)
+    got = meter.read_current_range()
+    check("a range ten times out still reads wrong", got == 2e-5, f"{got}")
+    check("and is a mismatch",
+          meter.verify_current_range(2e-6).is_safety_event,
+          f"{meter.verify_current_range(2e-6)}")
+    wire.lie_about.discard("range")
+    wire.range = 3.3e-6
+    check("a reply at no range is returned as it came",
+          meter.read_current_range() == pytest.approx(3.465e-6))
 
 
 def test_it_has_no_voltage_to_range(check):

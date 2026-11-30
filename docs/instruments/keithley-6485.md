@@ -2,8 +2,8 @@
 type: instrument
 title: "Keithley 6485"
 driver_class: Keithley6485
-idn: null
-idn_confirmed: false
+idn: "KEITHLEY INSTRUMENTS INC.,MODEL 6485,1120259,B04   Jun 20 2006 16:11:55/A02  /E"
+idn_confirmed: true
 physical: true
 maintenance: active
 
@@ -15,10 +15,10 @@ bench_code: null
 bench_result: null
 bench_result_note: null
 bench_revalidated: null
-reading_time: null
+reading_time: "11 ms at NPLC 0.01 without autozero (open input, probe 2026-11-30); 75 ms at 1 PLC and 0.33 s at the reset 5 PLC with autozero, 34 ms and 0.13 s without - a 50 Hz mains"
 resolution: "5.5 digits; 10 fA on the 2 nA range (manual)"
 best_for: "nothing yet - a driver only, refused by every window until a role for a picoammeter is decided"
-connection: "GPIB (factory address 14) or RS-232 - not yet known for this lab's unit"
+connection: "GPIB0, address 14 (the factory setting)"
 
 # --- generated from code by tools/build_docs.py: do not hand-edit
 driver: drivers/keithley_6485.py
@@ -67,8 +67,9 @@ not care which quantity a meter reads. That changed `base_meter.py`, so
 the 34401A reads stale until its next checkup.
 
 Written from the *Model 6485 Picoammeter Instruction Manual* (2001)
-before the unit had been asked anything. The command and reset tables
-it was written from are in
+before the unit had been asked anything, then checked against it with a
+probe script on 2026-11-30 (see [Bench answers](#bench-answers-2026-11-30)).
+The command and reset tables it was written from are in
 [6485 command summary](../reference/manuals/6485-commands.md).
 
 ## Identity and envelope
@@ -76,8 +77,8 @@ it was written from are in
 **`*IDN?` is answered, so it is auto-detected.** The manual gives
 `KEITHLEY INSTRUMENTS INC.,MODEL 6485,<serial>,<firmware>`. `MODEL_IDS`
 matches on `MODEL 6485`, which no other reply contains - the 6487, a
-6485 with a voltage source, says `MODEL 6487`. The real reply goes in
-`idn` above at the first checkup.
+6485 with a voltage source, says `MODEL 6487`. This unit's reply is in
+`idn` above (measured).
 
 **The GPIB language has to be SCPI** (or 488.1, which still takes SCPI
 commands). The third choice, DDC, emulates the old Model 485, and in it
@@ -85,15 +86,16 @@ commands). The third choice, DDC, emulates the old Model 485, and in it
 hangs, check *COMM → CONFIG* on the front panel first. Changing the
 language resets the instrument. RS-232 is SCPI only.
 
-GPIB address 14 from the factory. Only one of GPIB and RS-232 is
-enabled at a time, chosen in the COMM menu.
+GPIB address 14 from the factory, and this lab's unit is left there, on
+`GPIB0::14`. Only one of GPIB and RS-232 is enabled at a time, chosen in
+the COMM menu.
 
 | | |
 |---|---|
 | Current ranges | 2 nA, 20 nA, 200 nA, 2 µA, 20 µA, 200 µA, 2 mA, 20 mA; 5% over-range |
 | Resolution | 10 fA on 2 nA, a decade coarser per range |
 | Accuracy (1 year) | 0.4% + 400 fA on 2 nA; 0.1% + 1 µA on 20 mA |
-| Integration time | 0.01 to 5 power-line cycles at 50 Hz (6 at 60 Hz), continuous |
+| Integration time | 0.01 to 5 power-line cycles at 50 Hz (6 at 60 Hz), continuous; the unit also takes 6 and 10 (measured) |
 | Voltage burden | under 200 µV, under 1 mV on 20 mA |
 | Input limits | 220 V peak, 21 mA; input LO within 42 V of chassis |
 
@@ -107,10 +109,11 @@ are the facts it will have to carry:
 
 - **Zero check makes every reading look fine.** With zero check on, the
   input is shunted to low inside the meter and every reading is the
-  meter's own offset - a few femtoamps, not an error. `*RST` leaves it
-  **on**. `reset()` turns it off as its last command and the checkup
-  reads it back. Nothing in the data can tell a shunted input from an
-  open one.
+  meter's own offset, not an error. Measured: about +70 to +80 pA
+  shunted, against tens of femtoamps with the input open. `*RST` leaves
+  it **on**. `reset()` turns it off as its last command and the checkup
+  reads it back. In a circuit that carries picoamps, nothing in the
+  data tells a shunted input from a connected one.
 - **Zero check goes back on at the end.** The manual says to leave it on
   while connecting or disconnecting the input, so disconnecting in the
   app, or the end of a checkup, turns it on. Switching it either way
@@ -118,7 +121,8 @@ are the facts it will have to carry:
   11 MΩ on the nA ranges, down to 500 Ω on the mA ranges.
 - **Autozero triples the reading time.** It is on by default, and the
   manual says to switch it off only briefly, because the zero and gain
-  references drift without it.
+  references drift without it. Measured: 0.33 s against 0.13 s a
+  reading at 5 PLC, 75 ms against 34 ms at 1 PLC.
 - **The source in series has to stay under about 20 mA.** 21 mA or
   220 V peak damages the input. On the 2 mA and 20 mA ranges, more than
   60 V across the input switches it from a current limit to a 1-3 MΩ
@@ -130,10 +134,15 @@ are the facts it will have to carry:
 `*RST` leaves zero check **on**. `reset()` sends `SYST:ZCH OFF` as its
 **last** command, after everything that shapes a reading.
 
-`FORM:ELEM READ` is sent so `READ?` answers one number. The manual's
-reset table says all four elements (reading, units, timestamp, status)
-are the default, which would put a timestamp where the reading should
-be.
+`FORM:ELEM READ` is sent so `READ?` answers one number. `*RST` leaves
+all four elements (reading, units, timestamp, status): measured, a
+reading then arrives as `+6.765091E-11A,+3.406543E+01,+5.120000E+02`.
+
+Measured `*RST` state on this unit: zero check on, zero correct off,
+`FORM:ELEM` `READ,UNIT,TIME,STAT`, autorange on (on the 200 µA range,
+limits 2.1 nA and 21 mA), 5 PLC, autozero on, line frequency 50, median
+and averaging filters off, mX+b and Rel off with a Rel value of 0, one
+arm and one trigger, no trigger delay. All as the manual's table.
 
 Every other reset default is sent explicitly too, so that no reading
 depends on a setting nobody sent (fault 17): autorange with its limits
@@ -156,13 +165,23 @@ is not clear that `*RST` clears either.
 - **The integration time is clamped, not snapped.** The 6485 takes any
   value from 0.01 to 5 PLC, so a request outside that span is moved to
   its nearer end and anything inside it is sent as asked. The
-  specifications page says 50 PLC at 50 Hz; the SCPI table says 5, and
-  5 is what is followed until the bench says otherwise.
+  specifications page says 50 PLC at 50 Hz; the SCPI table says 5. The bench
+  took 6 and 10 PLC and refused 0.005 (−222); 50 is untried, so 5 stays
+  the ceiling until a probe asks for 50 and 51.
 - **A fixed range is sent after `RANG:AUTO OFF`**, rather than relying
-  on the range command to switch autorange off by itself.
+  on the range command to switch autorange off by itself. Measured: it
+  does switch it off by itself, so the extra command is belt and
+  braces, and costs nothing.
+- **The range is read back as its name (measured 2026-11-30).**
+  `CURR:RANG?` answers the range's 105% full scale, `2.100000E-06` on
+  the 2 µA range, which the 1% readback comparison would take for a
+  different range. `read_current_range()` maps a reply at a range's
+  name or its full scale to the name, and returns anything else as it
+  came, so a wrong range still fails.
 - **The read timeout grows with the integration time**, as the 34401A's
   does. At 5 PLC with autozero and autoranging a reading is about 0.6 s
-  by the driver's arithmetic.
+  by the driver's arithmetic, and measured 0.33 s. The first reading
+  after zero check goes off took 1.15 s, still inside the 3 s floor.
 - **A units suffix is stripped.** If the units element were ever in
   force, the reading would arrive as `+1.234E-12A`; the parse tolerates
   it. Several elements are refused rather than guessed at.
@@ -173,32 +192,36 @@ is not clear that `*RST` clears either.
   34401A is. See [technical debt](../open/technical-debt.md) for why it
   is a caveat and not a capability.
 
+## Bench answers (2026-11-30)
+
+Questions 1 to 8 the manual left open, asked by
+`probes/6485-first-session.txt` through `tools/scpi_console.py`, with
+nothing connected to the input. Probe scripts are not committed. The
+probe ran on `GPIB1::14` while the bench was being set up; the unit's
+own address is `GPIB0::14`.
+
+| Question | Answer |
+|---|---|
+| What does `*IDN?` say? | `KEITHLEY INSTRUMENTS INC.,MODEL 6485,1120259,B04 Jun 20 2006 16:11:55/A02 /E`; `SYST:VERS?` 1996.0 |
+| What does `*RST` leave? | As the manual's table: see [Reset defaults](#reset-defaults-that-had-to-be-overridden) |
+| What does a reading with zero check on look like? | +68 to +80 pA; with it off, the same open input reads −50 to −71 fA |
+| Does `READ?` return a Rel'd reading? | No. With a 1 nA Rel on, `READ?` gave −56 fA and `CALC2:DATA?` gave −1.000 nA |
+| Is an integration time above 5 PLC accepted? | 6 and 10 are; 0.005 is refused (−222). 50 is untried |
+| Does a fixed range switch autorange off by itself? | Yes. 3 nA lands on the 20 nA range; 50 mA is refused (−222) and leaves the range as it was |
+| How long is a reading? | With autozero: 129 ms, 75 ms and 334 ms at 0.01, 1 and 5 PLC. Without: 11 ms, 34 ms and 128 ms. The mains is 50 Hz |
+| How long does `*RST` take? | The next query was answered within 5 ms: no hold on the bus |
+
+Also seen: `CURR:RANG?` answers the range's full scale, not its name
+(see [Decisions](#decisions-and-deviations)), and `SYSTem:BOGus` gives
+−113, as the checkup expects.
+
 ## Open questions
 
-All of these are for the bench. `probes/6485-first-session.txt` asks
-Q1 to Q8 through `tools/scpi_console.py`. Probe scripts are not
-committed, so copy the file to the bench PC along with the branch. The
-checkup covers the rest.
+For the first checkup:
 
-1. **What does this unit's `*IDN?` say?** It sets the `idn` field and
-   confirms `MODEL_IDS`.
-2. **What does `*RST` leave?** Zero check, the elements of a reading,
-   the integration time and the autorange limits, in the instrument's
-   own spelling.
-3. **What does a reading with zero check on look like,** next to the
-   same open input with it off?
-4. **Does `READ?` return a Rel'd reading when Rel is on?** The manual
-   sends Rel'd readings through `CALC2:DATA?` and does not say what
-   `READ?` returns. `reset()` turns Rel off either way.
-5. **Is an integration time above 5 PLC accepted?** The SCPI table says
-   5 at 50 Hz, the specifications page 50.
-6. **Does a fixed range switch autorange off by itself over the bus?**
-7. **How long is a reading at 0.01, 1 and 5 PLC, with and without
-   autozero?** The timeout is built on 50 Hz arithmetic and a factor of
-   three for autozero.
-8. **How long does `*RST` take?** The 34401A held the bus for about
-   340 ms after it.
-9. **Does a quiet bus after a query raise an error, as it did on the
+1. **Does a quiet bus after a query raise an error, as it did on the
    TSX-P?** The checkup pauses after a reading and asks.
-10. **Does an unpaced configuration block drop commands?** The burst
-    check asks. `WRITE_DELAY_S` is zero until it shows otherwise.
+2. **Does an unpaced configuration block drop commands?** The burst
+   check asks. `WRITE_DELAY_S` is zero until it shows otherwise.
+3. **Is 50 PLC accepted?** Only if a longer integration time is ever
+   wanted: two lines of probe, `CURR:NPLC 50` and `CURR:NPLC 51`.
