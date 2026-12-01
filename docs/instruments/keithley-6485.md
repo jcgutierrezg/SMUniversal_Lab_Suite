@@ -9,9 +9,9 @@ maintenance: active
 
 # --- bench facts: hand-written, and the schema requires them -------------
 bench_ever: true
-last_bench: 2026-11-30
-bench_notes: "2026-11-30 first checkup at 956b30ef267e (19:05), GPIB1::14 while the bench was being set up (the unit's own address is GPIB0::14), nothing attached, firmware B04/A02: 60 pass, 11 warn, 0 fail, 2 skip. All eleven warnings were the integration-time and range readbacks, then untrusted; they were trusted the same day on the evidence of the probe script (probes/6485-first-session.txt) and this checkup, which staled this record. The two skips are the absent terminal switch and function query. Burst check 10 of 10 on bursts of up to 22 writes, no pacing; a pause after a reading left no error. 18 ms a reading at 0.01 PLC with autozero and autoranging; 0.32 s at 5 PLC against 0.60 s expected. Open input -60 fA at 1 PLC"
-bench_code: "efafb1a20818"
+last_bench: 2026-12-01
+bench_notes: "2026-12-01 re-run at c164cfb317cb (13:17), GPIB1::14 while the bench was being set up (the unit's own address is GPIB0::14), nothing attached, firmware B04/A02: 71 pass, 0 warn, 0 fail, 2 skip. The eleven readback warnings of the 2026-11-30 first session are gone, since the integration-time and range readbacks were trusted on that session's evidence and the probe script's. The two skips are the absent terminal switch and function query. Burst check 10 of 10 on bursts of up to 22 writes, no pacing; a pause after a reading left no error. 25 ms a reading at 0.01 PLC with autozero and autoranging; 0.34 s at 5 PLC against 0.60 s expected. Open input -59 fA at 1 PLC"
+bench_code: "2c506c1bf283"
 bench_result: pass
 bench_result_note: null
 bench_revalidated: null
