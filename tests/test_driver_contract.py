@@ -137,6 +137,26 @@ LEDGER = {
                                     # for word. Axis chosen from :SOUR:FUNC?
         "hardware_sweep": False,    # its hardware sweep was abandoned in the original
     },
+    "Keithley2400": {
+        "compliance_readback": True,    # :SENS:{CURR,VOLT}:PROT?, the 2401's
+                                    # queries in the shared dialect.
+                                    # NOT trusted: no bench session on a 2400
+        "range_readback": True,     # the same four :RANG? queries. NOT trusted
+        "power_limit_readback": False,   # no power-limit setting on this model
+        "source_level_floor": False,     # UNMEASURED on both axes; the
+                                    # 2401's 32768 counts are that unit's
+        "renders_not_sourced": False,    # the 2401's default, same dialect
+        "independent_source_range": True,   # :SOUR:*:RANG, as on the 2401
+        "has_measure_range": True,
+        "interlock": False,  # the output-enable line is disabled at reset
+        "nplc": True,
+        "ovp": False,        # :SOUR:VOLT:PROT exists but is not wired up
+        "high_z": True,
+        "remote_sense_control": True,   # :SYST:RSEN
+        "compliance_trip": True,    # :SENS:{CURR,VOLT}:PROT:TRIP?, the
+                                    # same table of the same manual
+        "hardware_sweep": False,    # inherits the BaseSMU software sweep
+    },
     "Keithley2611A": {
         "compliance_readback": True,    # print(smu.source.limit{i,v}), the
                                     # same TSP attributes set_current_limit()
@@ -374,6 +394,59 @@ LEDGER = {
         "compliance_trip": True,    # U9 flag 1, latched until read
         "hardware_sweep": False,    # inherits the BaseSMU software sweep
     },
+    "Keithley236": {
+        "compliance_readback": True,    # U5, ICP/VCP and the value.
+                                    # TRUSTED: matched compliances keyed
+                                    # in at the front panel, 2026-11-17
+        "range_readback": True,     # measure ranges only, from U4's L
+                                    # field. No word reports the bias
+                                    # range, so the source axes cannot
+                                    # be asked. TRUSTED, same session
+        "power_limit_readback": False,   # no power-limit setting
+        "source_level_floor": False,     # both axes UNMEASURED
+        "renders_not_sourced": False,    # default: the unsourced source
+                                    # axis is AUTO, kept for the other
+                                    # source and sent with its B command
+        "independent_source_range": True,   # B's range field and L's are
+                                    # separate knobs
+        "has_measure_range": True,  # L range field, 0 auto, 1-9 / 1-3
+        "interlock": False,  # it HAS an interlock, but not a voltage
+                             # threshold - fitting the cable gates the
+                             # whole output. interlock_note() says so and
+                             # output_on() checks U3
+        "nplc": True,        # S0, S1, S3; clamp_nplc snaps
+        "ovp": False,        # no overvoltage protection
+        "high_z": False,     # standby holds 0 V; nothing to choose
+        "remote_sense_control": True,   # O0 / O1
+        "compliance_trip": True,    # the source item's O on each reading
+        "hardware_sweep": False,    # it has one; the lab steps sweeps
+                                    # from the PC (2026-10-15)
+    },
+    "KeysightB2987A": {
+        "compliance_readback": False,   # no command sets a limit, so
+                                    # there is none to read back: the
+                                    # range's own 20 mA / 1 mA is it
+        "range_readback": True,     # :SOUR:VOLT:RANG? and
+                                    # :SENS:CURR:RANG?. NOT trusted
+        "power_limit_readback": False,   # no power-limit setting
+        "source_level_floor": False,     # voltage UNMEASURED; no current source
+        "renders_not_sourced": False,    # default: the unsourced current
+                                    # axis is AUTO, which the driver
+                                    # accepts as "nothing to range"
+        "independent_source_range": True,   # :SOUR:VOLT:RANG and the
+                                    # ammeter's :SENS:CURR:RANG
+        "has_measure_range": True,  # 2 pA to 20 mA
+        "interlock": True,   # above 21 V the source needs it closed;
+                             # refused with -222 "Interlock open" when
+                             # it is not (2026-11-18)
+        "nplc": True,        # 6E-4 to 100 PLC, any value
+        "ovp": False,        # no overvoltage protection
+        "high_z": False,     # off is always 0 V and the relay open
+        "remote_sense_control": False,  # no sense terminals at all
+        "compliance_trip": True,    # status bit 8 of each reading
+        "hardware_sweep": False,    # it has one; the lab steps sweeps
+                                    # from the PC (2026-10-15)
+    },
     "DummySMU": {
         "compliance_readback": False,           # nothing to read back
         "range_readback": False,    # nothing to read back
@@ -515,7 +588,7 @@ INFORMAL = {
     # via getattr(), so it is a contract in practice - left informal
     # only because the drivers that have nothing to say don't need it.
     "sweep_note": ["GWInstekGSM20H10", "Keithley2611A", "Keithley2635B",
-                   "KeysightB2901A", "KeysightU2722A",
+                   "KeysightB2901A", "KeysightB2987A", "KeysightU2722A",
                    "UndalogicMiniSMU"],
 }
 
@@ -624,6 +697,8 @@ def test_informal_capabilities(check):
 #: is a decision rather than a driver somebody forgot to finish.
 NO_IDN = {
     "Keithley487": "Keithley device-dependent commands; U2X gives the "
+                   "model, *IDN? is an illegal command",
+    "Keithley236": "Keithley device-dependent commands; U0X gives the "
                    "model, *IDN? is an illegal command",
 }
 

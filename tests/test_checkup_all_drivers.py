@@ -33,7 +33,10 @@ from test_2401_driver import Fake2401
 from test_2635b import Keithley2635BTransport
 from test_b2901a import B2901ATransport
 from test_gsm20h10 import GSMTransport
+from test_keithley236 import Fake236
 from test_keithley487 import Fake487
+from test_keithley2400 import Fake2400
+from test_keysight_b2987a import connected_fake as b2987a_transport
 from test_minismu import FakeTransport as MiniSMUFake
 
 # Each driver's own fake, reused from the test that already models that
@@ -46,12 +49,15 @@ from smuniversal_lab_suite.core.checkup import Checkup, build_report
 from smuniversal_lab_suite.core.transports.null_transport import NullTransport
 from smuniversal_lab_suite.drivers.dummy_smu import DummySMU
 from smuniversal_lab_suite.drivers.gwinstek_gsm20h10 import GWInstekGSM20H10
+from smuniversal_lab_suite.drivers.keithley_236 import Keithley236
 from smuniversal_lab_suite.drivers.keithley_487 import Keithley487
+from smuniversal_lab_suite.drivers.keithley_2400 import Keithley2400
 from smuniversal_lab_suite.drivers.keithley_2401 import Keithley2401
 from smuniversal_lab_suite.drivers.keithley_2450 import Keithley2450
 from smuniversal_lab_suite.drivers.keithley_2611a import Keithley2611A
 from smuniversal_lab_suite.drivers.keithley_2635b import Keithley2635B
 from smuniversal_lab_suite.drivers.keysight_b2901a import KeysightB2901A
+from smuniversal_lab_suite.drivers.keysight_b2987a import KeysightB2987A
 from smuniversal_lab_suite.drivers.keysight_u2722a import KeysightU2722A
 from smuniversal_lab_suite.drivers.registry import KNOWN_SMUS
 from smuniversal_lab_suite.drivers.undalogic_minismu import UndalogicMiniSMU
@@ -223,6 +229,7 @@ class TSPTransport(Transport):
 CASES = [
     ("Keithley2450", Keithley2450, OhmicTransport),
     ("Keithley2401", Keithley2401, Fake2401),
+    ("Keithley2400", Keithley2400, Fake2400),
     ("Keithley2611A", Keithley2611A, TSPTransport),
     ("Keithley2635B", Keithley2635B, Keithley2635BTransport),
     ("GWInstekGSM20H10", GWInstekGSM20H10, GSMTransport),
@@ -230,6 +237,8 @@ CASES = [
     ("KeysightB2901A", KeysightB2901A, B2901ATransport),
     ("UndalogicMiniSMU", UndalogicMiniSMU, minismu_transport),
     ("Keithley487", Keithley487, Fake487),
+    ("Keithley236", Keithley236, Fake236),
+    ("KeysightB2987A", KeysightB2987A, b2987a_transport),
     ("DummySMU", DummySMU, null_transport),
 ]
 

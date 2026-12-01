@@ -738,8 +738,33 @@ class LabApp:
         Raises `InstrumentUnsuitable`, which the connection panel turns
         into a dialog.
         """
-        required = (self.experiment.ROLE_REQUIRES or {}).get(role, ())
+        # The other half: what the instrument says an experiment has to
+        # have accepted before using it. A capability check cannot
+        # express this - a bench supply sources and has a compliance, so
+        # it passes every requirement below and is still the wrong
+        # instrument for a tab that works in microamps.
+        #
+        # Asked FIRST, because its text is the instrument's own and is
+        # true in every window. The capability refusal below ends by
+        # recommending IV sweep and Fixed Source, which take anything
+        # that carries the measurement - and a multimeter, which both of
+        # those refuse by its caveat, was being sent there by it. For
+        # every instrument before the meter the order made no
+        # difference: a supply passes the capability checks, and a load
+        # and the 487 declare no caveats.
         described = self.experiment.ROLES.get(role, role)
+        unaccepted = self.experiment.unaccepted_caveats(role, driver)
+        if unaccepted:
+            reasons = "\n\n".join(unaccepted.values())
+            raise InstrumentUnsuitable(
+                f"{type(driver).DISPLAY_NAME} is not offered as the "
+                f"'{described}' for {type(self.experiment).__name__}.\n\n"
+                f"{reasons}\n\n"
+                f"This experiment has not been set up to work within "
+                f"that, so it is refused here rather than at Run. Connect "
+                f"an instrument without that limitation instead.")
+
+        required = (self.experiment.ROLE_REQUIRES or {}).get(role, ())
         for capability in required:
             asks = getattr(driver, f"supports_{capability}", None)
             if asks is None or not asks():
@@ -753,22 +778,6 @@ class LabApp:
                     f"an experiment this instrument can do - an IV sweep "
                     f"and a fixed-source trace both work on anything that "
                     f"carries the measurement.")
-
-        # The other half: what the instrument says an experiment has to
-        # have accepted before using it. A capability check cannot
-        # express this - a bench supply sources and has a compliance, so
-        # it passes every requirement above and is still the wrong
-        # instrument for a tab that works in microamps.
-        unaccepted = self.experiment.unaccepted_caveats(role, driver)
-        if unaccepted:
-            reasons = "\n\n".join(unaccepted.values())
-            raise InstrumentUnsuitable(
-                f"{type(driver).DISPLAY_NAME} is not offered as the "
-                f"'{described}' for {type(self.experiment).__name__}.\n\n"
-                f"{reasons}\n\n"
-                f"This experiment has not been set up to work within "
-                f"that, so it is refused here rather than at Run. Connect "
-                f"a source-measure unit instead.")
 
     def connect_role(self, role, transport, address, **connect_kwargs):
         """Open `transport` at `address`, identify what's there, and
@@ -863,6 +872,19 @@ class LabApp:
         driver = self.instruments.pop(role, None)
         if driver is not None:
             driver.safe_output_off()
+            # The front panel back to the operator, on an instrument
+            # that can be asked to hand it back (the TDK-Lambda Z+).
+            release = getattr(driver, "release_front_panel", None)
+            if release is not None:
+                try:
+                    release()
+                except Exception:
+                    # Cleanup-only. The output was switched off above,
+                    # before this, and that is the de-energise; a panel
+                    # left in remote locks no one out - REM on the front
+                    # panel takes it back - and raising here would
+                    # abandon the rest of the disconnect.
+                    pass
         key = self.instrument_keys.pop(role, None)
         if key is not None and self.ownership.force_release(key):
             # Normally a run releases its own claim during cleanup, so

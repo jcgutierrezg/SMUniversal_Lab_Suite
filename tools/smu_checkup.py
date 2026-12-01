@@ -371,7 +371,8 @@ def _confirm_source_attached(args):
 
 
 def _fleet(driver):
-    """'smu', 'load' or 'supply' - which contract this driver is on.
+    """'smu', 'load', 'supply' or 'meter' - which contract this driver
+    is on.
 
     Asked here and nowhere else in this file: the tool needs it to
     choose a checkup, to pick the base classes a fingerprint covers and
@@ -382,6 +383,7 @@ def _fleet(driver):
     reason `checkup_for()` is: a driver chosen by hand may not be
     registered, and it still has a base class.
     """
+    from smuniversal_lab_suite.drivers.base_meter import BaseMeter
     from smuniversal_lab_suite.drivers.base_smu import BaseSMU
     from smuniversal_lab_suite.drivers.base_supply import BaseSupply
 
@@ -389,7 +391,27 @@ def _fleet(driver):
         return "smu"
     if isinstance(driver, BaseSupply):
         return "supply"
+    if isinstance(driver, BaseMeter):
+        return "meter"
     return "load"
+
+
+def release_instrument(driver):
+    """Leave the instrument as a disconnect from the app would.
+
+    The app calls a driver's optional `release_front_panel()` when it
+    disconnects; the checkup did not, so a checkup left the Z+ in remote
+    and the B2987A's ammeter input switched on (2026-11-18). Cleanup only:
+    the report is already written, and a failure here must not replace
+    whatever ended the session.
+    """
+    release = getattr(driver, "release_front_panel", None)
+    if release is None:
+        return
+    try:
+        release()
+    except Exception:
+        pass
 
 
 def main():
@@ -426,7 +448,7 @@ def main():
         "--driver", default=None, metavar="NAME",
         help="use this driver rather than identifying the instrument by "
              "*IDN?. For instruments that do not answer *IDN? at all - the "
-             "Keithley 487 - and give the display name, e.g. "
+             "Keithley 487 and 236 - and give the display name, e.g. "
              "--driver \"Keithley 487\". The driver then confirms the "
              "model itself.")
     parser.add_argument("--sample-connected", action="store_true",
@@ -495,6 +517,7 @@ def main():
     if args.trace:
         install_trace(transport, trace)
 
+    driver = None
     try:
         try:
             if args.driver:
@@ -565,6 +588,16 @@ def main():
             checkup = checkup_for(driver, log=log,
                                   open_circuit=open_circuit,
                                   command_log=trace_log)
+        elif fleet == "meter":
+            # Nothing is energised, so there is nothing to confirm before
+            # tier 3: it reads the open input. With something across the
+            # terminals the reading is recorded, not graded.
+            log("This is a meter - running the meter checkup. It "
+                "sets nothing and switches nothing on; the live check "
+                "reads whatever is across the input.")
+            checkup = checkup_for(driver, log=log,
+                                  open_circuit=open_circuit,
+                                  command_log=trace_log)
         else:
             if (args.transport != "demo" and 3 in tiers and open_circuit
                     and not _confirm_nothing_attached()):
@@ -581,6 +614,7 @@ def main():
         results = checkup.results
         sensing_note = checkup._sensing_note
     finally:
+        release_instrument(driver)
         try:
             transport.close()
         except Exception:

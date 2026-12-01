@@ -16,6 +16,7 @@ from smuniversal_lab_suite.drivers.base_instrument import BaseInstrument
 from smuniversal_lab_suite.drivers.keithley_487 import Keithley487
 from smuniversal_lab_suite.drivers.registry import (
     KNOWN_LOADS,
+    KNOWN_METERS,
     KNOWN_SMUS,
     KNOWN_SUPPLIES,
 )
@@ -32,13 +33,16 @@ pytestmark = [pytest.mark.gui]
 #: Every real SMU that can exceed 50 V. The simulated one is left out -
 #: there is nothing behind it - and so are the load, which only sinks,
 #: and the supplies, which stop at 35 V.
-HAZARDOUS = {"Keithley487", "Keithley2450", "Keithley2611A",
-             "Keithley2635B", "GWInstekGSM20H10", "KeysightB2901A"}
+HAZARDOUS = {"Keithley487", "Keithley236", "Keithley2400", "Keithley2450",
+             "Keithley2611A", "Keithley2635B", "GWInstekGSM20H10",
+             "KeysightB2901A", "KeysightB2987A"}
 
 
 def test_every_smu_above_50_v_declares_a_hazard(check):
     check("none by default", BaseInstrument.hazardous_above_v() is None)
-    for cls in (*KNOWN_SMUS, *KNOWN_LOADS, *KNOWN_SUPPLIES):
+    # A meter rated to 1000 V is not on the list: the hazard is a level
+    # this suite sets, and a meter sets none.
+    for cls in (*KNOWN_SMUS, *KNOWN_LOADS, *KNOWN_SUPPLIES, *KNOWN_METERS):
         expected = 50.0 if cls.__name__ in HAZARDOUS else None
         check(f"{cls.__name__}", cls.hazardous_above_v() == expected,
               f"{cls.hazardous_above_v()}")

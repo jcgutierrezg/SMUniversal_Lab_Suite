@@ -43,6 +43,7 @@ from smuniversal_lab_suite.core.ranges import AUTO, RangePlan
 OUTPUT_COMMANDS = {
     "Keithley2450": ([":OUTP ON"], [":OUTP OFF"]),
     "Keithley2401": ([":OUTP ON"], [":OUTP OFF"]),
+    "Keithley2400": ([":OUTP ON"], [":OUTP OFF"]),
     "Keithley2611A": (["smu = smua", "smu.source.output = smu.OUTPUT_ON"],
                       ["smu.source.output = smu.OUTPUT_OFF"]),
     "Keithley2635B": (["smua.source.output = smua.OUTPUT_ON"],
@@ -53,13 +54,23 @@ OUTPUT_COMMANDS = {
     # Operate, then the source-error word that says whether an open
     # interlock kept it in standby; off is 0 V first, then standby.
     "Keithley487": (["O1X", "U9X"], ["V0,0,0X", "O0X"]),
+    # Operate, the machine status that says whether it took, then one
+    # cycle to put the programmed level and compliance into effect; off
+    # is 0 (on the range in force - autorange here), triggered in, then
+    # standby.
+    "Keithley236": (["N1X", "U3X", "H0X"], ["B0,0,0X", "H0X", "N0X"]),
+    # The ammeter input on and confirmed (the front panel can switch it
+    # off under remote), then on and confirmed; off is 0 V first, then
+    # off (NORM: the relay opens at 0 V).
+    "KeysightB2987A": (["INP 1", "INP?", "OUTP 1", "OUTP?"],
+                       ["SOUR:VOLT 0", "OUTP 0"]),
     "UndalogicMiniSMU": None,
     "DummySMU": None,
 }
 
 #: The command that energises, where it does not say "output". The 487
 #: spells operate as `O1X`.
-ENERGISING = {"Keithley487": ["O1X"]}
+ENERGISING = {"Keithley487": ["O1X"], "Keithley236": ["N1X"]}
 
 
 def is_limit_command(name, text):
@@ -71,6 +82,13 @@ def is_limit_command(name, text):
     low = text.lower()
     if name == "Keithley487":
         return text.startswith("V") and text.count(",") == 2
+    if name == "Keithley236":
+        # `L<level>,<range>X`: compliance and measurement range together.
+        return text.startswith("L")
+    if name == "KeysightB2987A":
+        # No command sets a limit: the source range is the compliance -
+        # 20 mA on the 20 V range, 1 mA on the 1000 V pair.
+        return text.startswith("SOUR:VOLT:RANG")
     return "limit" in low or "prot" in low or "lim" in low
 
 

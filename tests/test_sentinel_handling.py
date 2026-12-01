@@ -56,6 +56,7 @@ EXEMPT = {
 IDNS = {
     "Keithley2450": "KEITHLEY INSTRUMENTS,MODEL 2450,04412345,1.7.12b",
     "Keithley2401": "KEITHLEY INSTRUMENTS,MODEL 2401,01234567,C32",
+    "Keithley2400": "KEITHLEY INSTRUMENTS,MODEL 2400,01234567,C32",
     "Keithley2611A": "Keithley Instruments,MODEL 2611A,1398687,1.4.2",
     "Keithley2635B": "Keithley Instruments Inc.,MODEL 2635B,4001234,4.0.2",
     "GWInstekGSM20H10": "GW INSTEK,GSM-20H10,GEW852313,V1.10",
@@ -130,7 +131,8 @@ DEFAULT_ORDER = ("volts", "amps")
 #: a combined reply. There is no column to shift, so the check is that
 #: one sentinel does not take the other reading down with it.
 SPLIT_QUERY = {"KeysightU2722A", "MulticompPro7213200",
-               "AimTTiTSX3510P", "AimTTiTSX1820P"}
+               "MulticompProMP710772", "AimTTiTSX3510P", "AimTTiTSX1820P",
+               "TDKLambdaZ36_24"}
 
 REAL_AMPS = 4.545455e-03
 
@@ -142,6 +144,24 @@ REAL_AMPS = 4.545455e-03
 #: exactly; the parser does not count digits.
 READING_FORMAT = {
     "Keithley487": lambda number: f"NDCI{float(number):+.6E}",
+    # Two prefixed items, the programmed source and the measurement -
+    # `NSDCV+1.0000E+00,NMDCI+1.23456E-09` - and the driver reports only
+    # the measurement: sourcing voltage, the current column. The source
+    # item is the programmed level, never data.
+    "Keithley236": lambda number: (f"NSDCV+1.0000E+00,"
+                                   f"NMDCI{float(number):+.6E}"),
+    # One bare number, the DC voltage - a meter reads one quantity, and
+    # its current column is always None. Eight digits, as the manual
+    # shows `+9.90000000E+37`.
+    "Keysight34401A": lambda number: f"{float(number):+.8E}",
+    # The current and its status word - `+1.234567E-12,+0.000000E+00` -
+    # and no voltage: the voltmeter is another input. A clear status
+    # word, so the number is all that decides the reading.
+    "KeysightB2987A": lambda number: f"{float(number):+.6E},+0.000000E+00",
+    # One bare number, the current: `FORM:ELEM READ` is sent at reset,
+    # so no units, timestamp or status follow it. The manual prints the
+    # overflow as `+9.9E37`; the digits do not matter to the parse.
+    "Keithley6485": lambda number: f"{float(number):+.6E}",
 }
 
 
@@ -258,9 +278,18 @@ def test_dropping_is_positional_not_by_omission(check):
             transport = SplitQueryTransport(idn)
         elif name in READING_FORMAT:
             # One column, so nothing can shift into it. What is left to
-            # check is that a real reading survives the parse whole.
+            # check is that a real reading survives the parse whole - in
+            # whichever column the driver reports.
             transport = SentinelTransport(
                 READING_FORMAT[name](REAL_AMPS), idn, verbatim=True)
+            if driver.measure_functions() == ("voltage",):
+                volts, amps = driver(transport).measure()
+                check(f"{name}: the one column keeps its value",
+                      volts is not None and abs(volts - REAL_AMPS) < 1e-9,
+                      f"got volts={volts!r}")
+                check(f"{name}: and the column it never reports is None",
+                      amps is None, f"got amps={amps!r}")
+                continue
         else:
             first, second = REPLY_ORDER.get(name, DEFAULT_ORDER)
             # The sentinel always sits in the voltage position,

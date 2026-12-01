@@ -47,6 +47,7 @@ GPIB_MAP = {
     # dropdown before its driver is chosen at Connect.
     "GPIB0::3": "Keithley 487",
     "GPIB0::9": "Keysight B2901A",
+    "GPIB0::23": "Keithley 2400",
     "GPIB0::24": "Keithley 2401",
     "GPIB0::25": "Keithley 2611A",
     "GPIB0::27": "Keithley 2635B",
@@ -63,6 +64,9 @@ GPIB_MAP = {
 USB_IDS = {
     (0x2184, 0x007D): "GW Instek GSM-20H10",      # 8580::125 in decimal
     (0x0957, 0x4118): "Keysight U2722A",
+    # Read off the B2987A's resource string at its probe sitting,
+    # 2026-11-18: USB0::0x0957::0xD618::MY54320335::INSTR.
+    (0x0957, 0xD618): "Keysight B2987A",
 }
 
 #: Serial (vendor id, product id) -> instrument, matched against what
@@ -74,12 +78,24 @@ USB_IDS = {
 #: laptop. Nothing in this module keys on one - a COM number is only
 #: ever printed as a label.
 SERIAL_IDS = {
-    (0x0416, 0x5011): "Multicomp Pro 72-13200",
+    # Both Korad loads. Their USB bridges report the same pair - read
+    # off the MP710772 on 2026-11-17, the 72-13200's since 2026-09-15 -
+    # so the ids say "one of these two" and no more. Naming either
+    # would label the other wrongly in the dropdown until a connect;
+    # after one, `*IDN?` names it (see `LEARNED`), and the two are told
+    # apart by their USB serial numbers from then on.
+    (0x0416, 0x5011): "Multicomp Pro 72-13200 or MP710772",
     # Read off the bench on 2026-09-18. 0x303A is Espressif's vendor id
     # - the MS01 is an ESP32-S3 with native USB - and 0x82A6 is
     # Undalogic's own product id under it, so the pair is specific to
     # this instrument in a way the vendor id alone is not.
     (0x303A, 0x82A6): "Undalogic miniSMU MS01",
+    # Read off the bench on 2026-11-17. Windows binds its own "USB
+    # Serial Device" driver to it, so the description says nothing and
+    # the ids are what name it. The same pair is in the driver's
+    # `USB_IDS`, which is a different job: that one decides who is sent
+    # `INST:NSEL` before `*IDN?`, this one only labels a dropdown row.
+    (0x2504, 0x0001): "TDK-Lambda Z36-24",
 }
 
 #: Tokens in a port's USB descriptor strings -> instrument, tried when
@@ -97,8 +113,11 @@ SERIAL_IDS = {
 SERIAL_HINTS = (
     ("minismu", "Undalogic miniSMU MS01"),
     ("undalogic", "Undalogic miniSMU MS01"),
-    ("multicomp", "Multicomp Pro 72-13200"),
+    # A model number is specific; the brand is not - there are two
+    # Multicomp Pro loads - so the models are tried first.
     ("72-13200", "Multicomp Pro 72-13200"),
+    ("mp710772", "Multicomp Pro MP710772"),
+    ("multicomp", "Multicomp Pro 72-13200 or MP710772"),
 )
 
 #: What a connect identified, for the rest of this session:

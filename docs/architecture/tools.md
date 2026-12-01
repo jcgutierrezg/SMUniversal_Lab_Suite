@@ -22,6 +22,10 @@ which question.
 | `bench_supply.py` | *What did the power supply's manual leave out?* — the checkup and the open questions, in one sitting |
 | `bench_487_trigger.py` | *Which Keithley 487 readings are lost, and after what?* |
 | `bench_487.py` | *What did the 487's checkup leave open?* - one sitting, two parts |
+| `bench_236.py` | *What did the 236's checkup leave open?* - one sitting, two parts |
+| `bench_mp710772.py` | *What dialect does the MP710772 speak?* - before its driver exists, since nothing documents one |
+| `bench_z36.py` | *How is the Z36-24 reached over USB?* - before its driver, because the connection decides how the suite can connect |
+| `bench_b2987a.py` | *What does the B2987A do where its reference is silent or contradicts itself?* - before its driver: ranges, interlock, current limit, low terminal |
 | `make_goldens.py` | Regenerate `tests/golden/*.json` after a deliberate method change |
 | `build_docs.py` | Rebuild the generated documentation pages |
 | `build_guide.py` | Rebuild the user guide's control tables from the windows' own tooltips - see [the documentation site](../workflow/documentation-site.md#the-user-guide) |
@@ -64,6 +68,11 @@ leaves the step out, and the report says so.
 
 The report header records the write pacing the run used, because two
 runs that differ only in pacing send identical commands.
+
+**It ends the way a disconnect from the app does**, through the driver's
+optional `release_front_panel()`: the Z36-24's front panel is handed
+back, and the B2987A's ammeter input switched off. Until 2026-11-18 it
+just closed the link, which left both as the run had set them.
 
 ## `timing_scan.py` — and why it refuses two points
 
@@ -212,6 +221,165 @@ says around it, settling after a step and after a range change at 0 V,
 and whether the current follows the sign of levels below a count.
 Nothing above 50 V; the levels come from the resistance, and keep the
 resistor under 1.3 mW.
+
+## `bench_236.py` — the 236's open questions, in one sitting
+
+```powershell
+uv run tools/bench_236.py --address GPIB0::16::INSTR
+```
+
+The checkup passes on the 236; what it cannot settle needs a hand on
+the front panel or a resistor across the output. Part 1, with nothing
+connected: the compliance and measurement-range readbacks against
+settings made by hand - with the manual's steps, ending in a MANUAL
+trigger, since a compliance keyed in at the panel is pending until one
+- and how long after a reading the serial-poll byte says "ready for
+trigger". Part 2, with a resistor from OUTPUT HI to
+OUTPUT LO and a handheld meter across it: whether a new level, and a
+new compliance, reach the output when the command executes or only at
+the next trigger - which no 236 reading can show, since every reading
+is a triggered cycle that applies the level, so the operator types the
+handheld meter's reading - and a short sweep timed with the driver's
+extra trigger and without it. Nothing above 2 V; the ranges come from
+the resistance.
+
+## `bench_mp710772.py` — a dialect, before there is a driver
+
+```powershell
+uv run tools/bench_mp710772.py --address COM7
+```
+
+Every other bench tool here was written after a driver, from a manual.
+The MP710772 has no command manual: its documents cover the front panel
+and the LAN settings, and the only command list is a community driver
+for the family that agrees with the 72-13200 everywhere except the mode
+command - `:MODE CC|CV` against `:FUNCtion CC|CV`. So this runs first,
+and the driver is written from what it records.
+
+That inverts `bench_supply.py`'s rule. That tool **never** sends a query
+its manual does not list; this one has to, and expects silence. After an
+unanswered query it reconnects, waits, and drains anything that arrives
+late - recorded, never read as the next reply - and after every write it
+looks for an unsolicited reply for the same reason. A mode or input
+spelling counts as working only if a readback moves A to B and back to
+A: a pair whose second word takes and whose first is ignored moves once,
+and would pass a test of either word alone.
+
+Part 1, with nothing on the input: the USB ids against what the suite
+would call the port today, `*IDN?`, a read-only inventory of both
+dialects' queries, the mode and input spellings, whether a level needs
+its unit, the CV floor, whether the ceilings are writable (by the query
+and by a clamp), and `*RST` last. Part 2, with a bench supply at about
+5 V: a CC reading against the supply's display, the refresh rate, a CC
+and a CV step's settling, and the CV ladder at two currents for the
+headroom floor - and it says so when the supply is not actually
+limiting at the current typed in. Never above 10 A or on a source above
+12 V; CR, CW, SHORT, LIST and the OCP/OPP profiles are never sent.
+`tests/test_bench_mp710772.py` walks it against a fake of either
+dialect, including late replies and writes that answer back.
+
+## `bench_z36.py` — the connection, before there is a driver
+
+```powershell
+uv run tools/bench_z36.py --address COM8 --baud 9600 --bus-address 6
+```
+
+The TDK-Lambda Z36-24's manual documents a full SCPI command set with an
+error queue, so the commands are not in doubt. What it leaves open is
+how to reach the supply over USB, and that decides how the suite can
+connect at all. The manual says no command is heard until the supply is
+selected with `INST:NSEL <address>`. If that includes `*IDN?`, auto-
+identification gets silence, latches the link, and the driver has to be
+chosen by hand at Connect, as the 487's is. The Z+ also tops out at
+57600 baud, and the Serial transport is fixed at 115200. So this runs
+first, and the driver is written from what it records and the manual.
+
+Part 1, output off throughout:
+
+- the USB ids, against what the suite would call the port today
+- `*IDN?` before `INST:NSEL`, after it, and after the port is reopened
+- whether the other baud answers too
+- a read-only inventory of every query the driver might use
+- what a refused setting puts in `SYST:ERR?` and `*ESR?`
+- how the voltage setting and the over-voltage trip limit each other
+- the setting grid
+- what `*RST` does, and whether the selection survives it
+- whether `SYST:REM LOC` hands the front panel back
+- the refusals again after `SYST:ERR:ENAB`, and whether that outlasts
+  `*RST` - added after the first sitting, where every refusal was
+  silent: no error, and the setting left as it was
+
+Part 2 switches the output on with nothing attached, never above 5 V or
+50 mA. It records how long the output takes to rise, step and fall,
+what the mode and status queries say, and what the current meter reads
+at open circuit: the readback's offset, which the manual puts at up to
+72 mA. Writes being timed skip the usual 150 ms look for a stray reply,
+so the settling times start at the write.
+
+It expects silence where the manual says to. After an unanswered query
+it reconnects, drains anything late, and selects the supply again. A
+unit left in the GEN language shows up as an `OK` to every write, and
+the sitting stops before anything is switched on. At the end the
+voltage, current and trip settings are put back as found, with the
+output off and the front panel handed back. Last, if the operator
+agrees, the supply is power-cycled with the port closed, to see whether
+the selection and `SYST:ERR:ENAB` survive it: every selection finding
+before that was made on a unit selected since power-on. It never sends `*SAV`,
+`*RCL`, `FRST`, `GLOBal`, `SYST:REM LLO`, the sequencer, or any enable,
+foldback, UVP, interlock, relay or auto-restart setting.
+`tests/test_bench_z36.py` walks it against a fake Z+ with each of those
+connection questions as a switch.
+
+## `bench_b2987a.py` — the open questions, before there is a driver
+
+```powershell
+uv run tools/bench_b2987a.py --address USB0::0x2A8D::...::INSTR
+```
+
+The Keysight B2987A electrometer's SCPI reference is a proper one, so
+the spellings are not in doubt. What it leaves open, or contradicts
+itself on, decides the driver's shape:
+
+- **The source ranges.** The +1000 V range reaches only down to -1 V and
+  the -1000 V range only up to +1 V, so a sweep through zero beyond
+  21 V fits no single range. Does a level beyond the range in force get
+  refused, clipped, or move the range? Can the range change with the
+  output on?
+- **The interlock.** With it open the source is "limited to 21 V". Is a
+  higher level refused when it is set, or only at output-on?
+- **The current limit.** No command sets one, and the only over-current
+  emergencies listed are the ammeter's. Does the source hold its 20 mA
+  (status bit 8, "voltage force over current"), or trip?
+- **The low terminal.** The command summary gives `OUTP:LOW` a reset
+  value of COMMon, the command's own page FLOat. Floating, the source
+  has no return through the ammeter.
+- **The ammeter input**, which `*RST` leaves off. Does a reading switch
+  it on, or return "not a number"?
+
+Parts 1 and 2 need nothing connected. Part 1 keeps the source off: the
+identity and the interlock, a read-only inventory, the refusals, what
+`*RST` leaves, and the readings - their shape with the status word, the
+open-input offset and their timing. Part 2 switches the source on, never
+above 10 V, so no interlock fixture is needed. It changes the range with
+the source on, and reads what output-off leaves in the level setting.
+
+Parts 3 and 4 are optional, and each asks for its own wiring with the
+source off. Part 3 puts a 100 kOhm-or-larger resistor from the source to
+the ammeter: the daily-use circuit. It measures the current with the low
+terminal floating and then common, at plus and minus 1, 5 and 10 V
+against V/R, and how long it settles after a step. Part 4 puts a
+100-330 ohm resistor across the source alone and asks it for more than
+20 mA. If that draws an emergency, the operator is asked before `*TST?`
+is sent.
+
+**`*RST` is sent**, so front-panel settings are not kept. A level is
+read back before every output-on, because part 1.3 stores up to 25 V on
+purpose. After an unanswered query the tool reconnects and sends a
+device clear, so a late reply cannot be read as the next answer. It
+never sends `*SAV`, `*RCL`, `MMEM`, `PROG`, `INIT`, `TRIG`, a sweep or
+list mode, the 20 MOhm limiting resistor, or a communication setting.
+`tests/test_bench_b2987a.py` walks it against a fake B2987A with each
+open question as a switch, both ways.
 
 ## `bench_487_trigger.py` — a question too rare for a checkup
 

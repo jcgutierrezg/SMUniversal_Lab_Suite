@@ -27,7 +27,7 @@ that makes no sense for it, or the contract grows optional halves — and
 `tests/test_checkup_all_drivers.py` discovers drivers from the registry
 precisely so that no driver can quietly opt out of the contract.
 
-## Three fleets of driver, one test
+## Four fleets of driver, one test
 
 "Carries the measurement" is deliberately not "sources into the sample".
 An electronic load carries the measurement without sourcing anything -
@@ -43,7 +43,8 @@ converter with a bottom count. `BaseLoad` adds a regulation mode,
 operator-set ceilings it can only read, a declared quadrant, and a
 headroom floor. `BaseSupply` adds two settings that are each a level and
 a compliance at once, a floor under the current, one fixed range, and an
-over-voltage trip.
+over-voltage trip. `BaseMeter` sets no level at all: it adds a range,
+an integration time and an input resistance, each read back.
 
 A load is **not** a `BaseSMU` subclass, and the reason is not tidiness:
 `issubclass(load, BaseSMU)` would be true, so any guard written against
@@ -112,6 +113,69 @@ menu where the hardware offers only fixed values (25 uA or 2.5 mA), and
 `COMPLIANCE_SETS_MEASURE_RANGE = False` stops the panels deriving the
 measurement range from it - which would hold a picoammeter on its
 200 uA range.
+
+## An SMU that measures only what it does not source
+
+The Keithley 236 is a full SMU - it holds either quantity - but it
+measures only the other one. Sourcing current, the current in its reply
+is the programmed value. So it passes `supports_current_sourcing()`, and
+the four-contact windows, which divide a measured voltage by a measured
+current, would accept it on that alone.
+
+That is a caveat, not a missing capability: it can do the job, with a
+programmed number standing in for a measured one. It declares
+`sourced_quantity_not_measured` in `ROLE_CAVEATS`; IV sweep and Fixed
+Source accept it, because both already record the commanded level where
+no measurement of it exists, and the four-contact windows do not.
+`measure()` returns None for the sourced quantity, and
+`MEASURES_SOURCED_QUANTITY = False` tells the checkup that None is the
+answer. Both live on the driver for now, so that no other instrument's
+checkup went stale for it - see [technical debt](../open/technical-debt.md).
+
+## A meter sets nothing
+
+The Keysight 34401A reads a voltage across its input and sets nothing;
+the Keithley 6485 reads a current through its input and sets nothing.
+By the test at the bottom of this page it is a driver whenever its
+reading is the measurement - a voltmeter across the sense corners of a
+film carries that measurement as surely as the SMU pushing the current
+does. But every other fleet's contract is mostly about setting an
+operating point, and a meter answers none of those questions. The 487
+became an SMU because it answers the voltage half; a meter answers no
+half. That is what a fleet is for, so `BaseMeter` is the fourth. The
+6485 is a picoammeter like the 487 and the B2987A, but with no source
+beside the ammeter, so it is a meter and they are SMUs.
+
+A meter reads exactly one quantity, named by `MEASURE_FUNCTIONS`. Its
+range methods come in a pair, one per quantity - measurement ranges
+only, so the source-or-measure ambiguity that removed the SMUs' pair in
+Wave 6d cannot arise - and the checkup goes through a neutral layer
+(`measured_quantity()`, `measure_ranges()`, `set_measure_range()`) so it
+grades a voltmeter and an ammeter with the same rows. A meter whose
+input can be shunted inside the instrument - the 6485's zero check -
+says so with `read_input_connected()`, because a shunted input reads a
+plausible offset and nothing in the data shows it.
+
+It implements the source methods `BaseInstrument` declares abstract as
+refusals, and `output_off()` as a write that has nothing to send and so
+always succeeds - every exit path calls it on every instrument. The
+shared base was not edited to make room, so adding the fleet staled no
+other instrument's checkup.
+
+It is refused by every experiment through a caveat, `measures_only`,
+for the reason a supply is refused by most: IV sweep and Fixed Source
+require nothing of their `source` role, because a load has to pass, and
+on declarations alone they would take a meter and fail at Run. Strictly
+that is a capability rather than a caveat; it becomes one at the next
+round that edits the shared base (see
+[technical debt](../open/technical-debt.md)). The connection check asks
+the caveat first, so the operator reads "it is a meter" in every
+window rather than advice to try an IV sweep.
+
+The role a meter is *for* - a voltmeter beside an SMU in the
+four-contact tabs, or a picoammeter in series with a source - will be
+a second role in those experiments, not an invitation into `source`. `ROLES` has always been a dict for
+that reason; no experiment has used two yet.
 
 ## What it means in practice
 

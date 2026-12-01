@@ -9,9 +9,9 @@ maintenance: active
 
 # --- bench facts: hand-written, and the schema requires them -------------
 bench_ever: true
-last_bench: 2026-11-09
-bench_notes: "2026-11-10 checkup at 10d0453f7c25, the 13:46 run, after the driver declared +824 as an error output-off cannot raise (fault 48): 73 pass, 2 warn, 0 fail, 5 skip - the same as 2026-11-09. Burst check 10 of 10 on bursts of up to 16 writes, slowest reply 86 ms. Both warnings are the unmeasured source-voltage floor"
-bench_code: "c21a1a0825e0"
+last_bench: 2026-11-19
+bench_notes: "2026-11-19 12:23 checkup at af6a8c0, on the shared 2400-series reset without :OUTP:ENAB 0: 73 pass, 2 warn, 0 fail, 5 skip - check for check the same as 2026-11-10 and the 12:01 run on the new layout. Burst check 10 of 10 on bursts of up to 15 writes, slowest reply 81 ms. Both warnings are the unmeasured source-voltage floor. Steady-state reading 37.4 ms at NPLC 0.01; the 89.9 ms of the 12:01 run was a one-off"
+bench_code: "63df4cf74a19"
 bench_result: pass
 bench_result_note: null
 bench_revalidated: null
@@ -49,6 +49,18 @@ Ported from `IV_Meas_2611A_2401_-_Long_bias_Dual_SMU.py` — 1911 lines,
 with entire function families suffixed `_2611` / `_2401` differing only
 in command dialect. That file is the reason the driver layer exists.
 
+**Where the code lives, since 2026-11-18.** The dialect - every command,
+and the bench history in its docstrings - is in
+`drivers/keithley_2400_series.py`, shared with the
+[Keithley 2400](keithley-2400.md). It was lifted out of
+`drivers/keithley_2401.py` unchanged, method for method, so that the
+2400 could build on it without inheriting this unit's measurements.
+What stayed in this driver's file is its own: identity, envelope, the
+sub-count floor and the readback trust. The move changed the digest; the
+2026-11-19 checkup on the new layout matched the old one check for
+check, and so did the re-run after `:OUTP:ENAB 0` left the shared reset the
+same day.
+
 ## Identity and envelope
 
 21 V, 1.05 A, seven current ranges. No power envelope is declared: on
@@ -58,12 +70,15 @@ this model the flat maxima are the whole story.
 
 | Command | Why |
 |---|---|
-| `:OUTP:ENAB 0` | disables the output-enable interlock |
 | `:SYST:RSEN 1` | 4-wire, as the rigs are wired |
 | `:SOUR:CLE:AUTO 0` | so a sweep holds its level between points |
 
-The first two were lost the same way the GSM's were: the 2401 spelled
-its reset `configure()`, so there was no single name for the app to
+`:OUTP:ENAB 0` used to head this table. It was dropped on 2026-11-19:
+`*RST` already leaves the output-enable line off, so it changed
+nothing here, and the 2400's firmware C22 refuses it.
+
+`:SYST:RSEN 1` and the old `:OUTP:ENAB 0` were lost the same way the
+GSM's were: the 2401 spelled its reset `configure()`, so there was no single name for the app to
 call, and nothing called either. Deviation 19.
 
 The third one has a consequence that reads as a dead instrument — see

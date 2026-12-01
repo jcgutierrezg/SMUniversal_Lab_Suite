@@ -20,6 +20,24 @@ transcribed from the instrument manuals into Markdown.
 - [Keithley 487 command summary](487-commands.md) — the device-dependent
   commands, the three status words read off the manual's figures, and
   the reset table.
+- [Keithley 236 command summary](236-commands.md) — the device-dependent
+  commands the SMU's driver sends, the trigger model, the reading format
+  and the status words read off the manual's figures.
+- [34401A command summary](34401a-commands.md) — the SCPI commands the
+  multimeter's driver sends and never sends, the reset table, reading
+  times and the errors it can meet.
+- [MP710772 command summary](mp710772-commands.md) — no manual exists,
+  so this is what the load answered to a bench probe: the 72-13200's
+  dialect, confirmed command by command.
+- [Z+ command summary](zplus-commands.md) — the TDK-Lambda Z36-24's SCPI
+  commands, the selection and error enable the manual leaves unclear,
+  and the voltage and trip rules, as two bench probes found them.
+- [B2987A command summary](b2987a-commands.md) — the electrometer's SCPI
+  commands, its three source ranges, the status word and the reset
+  values the driver overrides, as one bench probe found them.
+- [6485 command summary](6485-commands.md) — the picoammeter's SCPI
+  commands, the default-settings table with the zero check it leaves
+  on, the ranges and their accuracy, and the input limits.
 
 The rest arrive as each driver's note is written.
 

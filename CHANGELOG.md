@@ -41,6 +41,385 @@ The work up to Wave 7 was organised as numbered waves adopting one code
 review. That adoption ended with Wave 7; the numbering continues from
 Wave 8 as a plain sequence number for a unit of work.
 
+## 1.1.15 - The Keithley 6485 picoammeter, driver only
+
+*2026-11-19*
+
+- **New: the Keithley 6485**, a picoammeter: current only, 2 nA to
+  20 mA, no source. It joins the meter fleet beside the 34401A, and
+  every window refuses it at Connect, as it does the 34401A. The
+  software can talk to it and check it. It has not been checked at the
+  bench yet.
+- **Zero check is handled at both ends.** `*RST` leaves it on, where
+  every reading is the meter's own offset and looks like data. Connecting
+  turns it off and the checkup confirms it; disconnecting, and the end
+  of a checkup, turn it back on, as the manual says to leave it while
+  the input is rewired. Rel, zero correct, maths and filters are
+  switched off at every connect.
+- **Meters can read current.** `BaseMeter` gained a current range
+  beside its voltage range, and the meter checkup grades either with
+  the same rows. A meter with one input connector no longer fails the
+  terminal-switch row, and a continuous integration time is checked at
+  its ends instead of warned about.
+- **The 34401A goes stale** because the meter base changed; its checkup
+  needs to be run again.
+
+## 1.1.14 - The 2400's first checkup: one reset command its firmware refuses
+
+*2026-11-19*
+
+- **Fixed: the Keithley 2400's reset raised an error** on firmware C22,
+  which does not know `:OUTP:ENAB 0`. `*RST` already leaves the
+  output-enable line off, so the command did nothing on either model;
+  it is gone from the shared 2400-series reset. Every live check on the
+  2400 passed. Both the 2400 and the 2401 go stale and owe a checkup.
+- **The 2400 is named in the address list**, on GPIB0::23.
+
+## 1.1.13 - The Keithley 2400, on a base shared with the 2401
+
+*2026-11-18*
+
+- **New: the Keithley 2400**, the 200 V member of the 2400 series. It
+  runs every experiment, has the 200 V range, and is held to its
+  envelope: 21 V at 1.05 A, or 210 V at 105 mA, never both. A run above
+  50 V asks first. It has not been checked at the bench yet.
+- **The 2401's code now lives in a shared 2400-series base**, unchanged,
+  and both models build on it. Each model's own file keeps only its
+  identity, its envelope and what was measured on that unit, so the
+  2400 starts with no readback trust and no sub-count floor of its own.
+- **The 2401 goes stale** because its code moved; its checkup needs to
+  be run again.
+
+## 1.1.12 - The B2987A's ammeter input, off at the end and on at every run
+
+*2026-11-18*
+
+- **Fixed: the Keysight B2987A's ammeter input was left on** after a
+  checkup or a disconnect, with its front-panel light still green.
+  Nothing switched it off. It now goes off at disconnect and at the end
+  of a checkup, which ties the input to circuit common - the state to
+  rewire in.
+- **Every run switches the input back on first**, and confirms it,
+  before the output. The front panel's Ammeter switch turns the input
+  off even under remote control, and with it off a reading is a
+  plausible current rather than the sample's. If it will not come on,
+  nothing is energised.
+- **The checkup now ends the way a disconnect from the app does**,
+  through the driver's optional release step: besides the B2987A, the
+  Z36-24's front panel is handed back after its checkup. No instrument
+  goes stale.
+
+## 1.1.11 - The checkup reads back the ranges it set
+
+*2026-11-18*
+
+- **Fixed: the checkup's source range readback could read the wrong
+  plan.** It relied on an earlier step to put the probe ranges back
+  after its all-AUTO check, and that step stops early on a driver with
+  no compliance readback, so the all-AUTO ranges were read instead.
+  Harmless where AUTO lands on a range that holds the probe level; on
+  the Keysight B2987A with its interlock closed AUTO is the 1000 V range,
+  and the checkup reported a SAFETY failure that was its own. The
+  readback now sets the probe ranges and limit itself. No instrument
+  goes stale.
+- **Fixed: the B2987A's compliance flag before a first reading.** The
+  status word comes with a reading, so `compliance_tripped()` answered
+  "cannot say" until there was one, and the checkup reported the flag as
+  not implemented. It now takes a reading when it has none.
+- The B2987A's first two checkups are recorded in its note; it owes one
+  on this code.
+
+## 1.1.10 - The Keysight B2987A electrometer
+
+*2026-11-18*
+
+- **New: the Keysight B2987A** (`drivers/keysight_b2987a.py`), a
+  femtoammeter with a +/-1000 V source on separate terminals. Like the
+  Keithley 487 it sources voltage and measures current only: IV sweeps
+  in voltage mode and Fixed sourcing, and the four-contact experiments
+  refuse it at Connect. It answers `*IDN?`, so it is found on its own,
+  and the address list names it from its USB ids.
+  - **Ranges:** the 20 V range for a run inside 21 V, the 1000 V ranges
+    beyond it. Above 21 V the interlock must be closed: open, the run is
+    refused before anything is energised, and opened mid-run it stops
+    the run. A sweep through zero beyond 21 V switches between the
+    one-sided +1000 V and -1000 V ranges at 0 V, opening the output for
+    the change, since the range cannot change with it on.
+  - **Compliance:** the source's own fixed limit, offered as a menu of
+    20 mA (the 20 V range) and 1 mA (the 1000 V ranges). Each is refused
+    on the other's range, so the run records the protection the sample
+    had. A reading at the limit is flagged.
+  - **Reset** switches the ammeter input on and reads it back: with it
+    off, the instrument returns a plausible current rather than nothing.
+    It also sets the reply to the current and its status word, which
+    `*RST` does not reset, and integration to 1 PLC instead of the 1.4 s
+    automatic aperture.
+
+  Written from the reference and the 1.1.9 probe sitting; the first
+  checkup is still owed.
+
+## 1.1.9 - A probe for the B2987A's open questions, before its driver
+
+*2026-11-18*
+
+- **New: `tools/bench_b2987a.py`**, the first bench sitting with the
+  Keysight B2987A electrometer (a +/-1000 V source beside a femtoamp
+  ammeter), over any VISA address or the GPIB-USB-HS. Its SCPI reference
+  is complete, so the probe is about what it leaves open or contradicts:
+  - where a level beyond its range goes - refused, clipped, or the range
+    moved - including on the one-sided +1000 V and -1000 V ranges, and
+    whether the range can change with the output on
+  - whether an open interlock refuses a level above 21 V when it is set
+  - what `*RST` leaves, including the low terminal, whose reset value
+    the reference gives as both COMMon and FLOat
+  - whether a reading switches the ammeter input on, the reading's shape
+    with its status word, and how long one takes
+  - optionally, through a resistor from the source to the ammeter: the
+    current with the low terminal floating and common, against V/R at
+    both signs, and its settling
+  - optionally, through a 100-330 ohm load across the source alone:
+    whether the source holds its fixed 20 mA or trips
+
+  Nothing connected for the first two parts, and the source never above
+  10 V. `*RST` is sent, so front-panel settings are not kept. No driver
+  and no registry entry yet.
+
+## 1.1.8 - The TDK-Lambda Z36-24 power supply
+
+*2026-11-17*
+
+- **New: the TDK-Lambda Z36-24** (36 V, 24 A, 864 W), a third power
+  supply beside the two Aim-TTi units and on the same terms: only Fixed
+  sourcing vs time accepts it. It connects over USB with the Serial
+  transport and is named in the address list. Written from the Z+
+  manual and the two probe sittings. **It owes its first checkup.**
+- **Connect selects it before asking who it is.** The supply hears
+  nothing, `*IDN?` included, until `INST:NSEL` selects it, and forgets
+  that at power-off. The registry now sends a driver's greeting before
+  `*IDN?`, but only to a serial port whose USB ids that driver declares.
+  The Z36-24 must stay at bus address 1 on its front panel.
+- **Its errors are switched on at every connect.** Until `SYST:ERR:ENAB`
+  the supply ignores a refused setting without reporting it. The driver
+  also refuses a voltage above 95% of the over-voltage trip, or a trip
+  below 105% of the voltage, before sending it.
+- **Disconnecting hands its front panel back** (`SYST:REM LOC`), after
+  the output is off. Other instruments disconnect as before.
+- **The supply checkup reads a current floor of 0 A as declared**, not
+  as missing.
+
+## 1.1.7 - A probe for the Z36-24's connection, before its driver
+
+*2026-11-17*
+
+- **New: `tools/bench_z36.py`**, the first bench sitting with the
+  TDK-Lambda Z36-24 power supply (36 V, 24 A), over USB. Its manual
+  documents a full SCPI command set, so the probe is about the
+  connection, which decides how the suite can connect to it:
+  - whether `*IDN?` is answered before `INST:NSEL` selects the supply.
+    If not, the driver is chosen by hand at Connect, as the 487's is.
+  - whether the baud matters over USB (the Z+ tops out at 57600, the
+    Serial transport is fixed at 115200)
+  - the USB ids, every query's reply, the error codes for refused
+    settings, and how the voltage setting and the trip limit each other
+  - what `*RST` does, and whether `SYST:REM LOC` hands the front panel
+    back
+  - with the output on and nothing attached, never above 5 V or 50 mA:
+    settling, the mode and status queries, and the current meter's
+    open-circuit offset
+
+  The voltage, current and trip settings are put back as found at the
+  end. No driver and no registry entry yet.
+- **The probe's second sitting.** The first found that `*IDN?` waits
+  for `INST:NSEL`, the baud does not matter over USB, and every refused
+  setting is ignored in silence: no error in `SYST:ERR?` or `*ESR?`.
+  Two parts are added:
+  - the refusals again after `SYST:ERR:ENAB`, which the manual lists
+    and nothing had sent, and whether it outlasts `*RST`
+  - a power cycle, with the port closed, if the operator agrees: is the
+    selection forgotten, and is `SYST:ERR:ENAB`
+
+## 1.1.6 - The MP710772 paced, and a checkup that finishes
+
+*2026-11-17*
+
+- **The MP710772 now waits 150 ms after every write and selects the
+  mode with `:FUNC`.** Its first checkup lost two writes sent with
+  nothing between them: a mode change and a setpoint. Both are now sent
+  the way the bench probe sent them, and every one of those landed. It
+  costs 0.15 s per sweep point on top of the 0.5 s settle. The 72-13200
+  is unchanged. **The MP710772 owes a checkup re-run.**
+- **A load checkup now finishes when the driver refuses before the live
+  checks.** That refusal is recorded as a tier 3 failure. Before, it
+  ended the checkup with a traceback and wrote no report.
+
+## 1.1.5 - The Multicomp Pro MP710772, on a shared Korad base
+
+*2026-11-17*
+
+- **New: a driver for the Multicomp Pro MP710772**, a 500 W electronic
+  load (150 V, 40 A). It is registered as the second load and takes the
+  same windows as the 72-13200: IV sweep and Fixed sourcing. It is
+  written from its bench probe, because no command manual exists. Its
+  headroom floor is not measured yet: the probe bounds it at 25 mOhm or
+  less, and nothing is refused on headroom grounds until it is found.
+  The minimum delay is 0.5 s a point. No checkup has been run against
+  it yet.
+- **The two Korad loads share one driver base**, `drivers/korad_load.py`.
+  The probe showed the MP710772 speaks the 72-13200's dialect, so that
+  dialect moved out of the 72-13200's driver unchanged. **The 72-13200
+  owes a checkup**: its behaviour is the same, but the code under it
+  moved.
+- **A staleness fingerprint now covers a driver's own base classes**, not
+  only its fleet's. An edit to the shared Korad base marks both loads
+  stale. No other driver's fingerprint changed.
+- **The address list names USB ids 0416:5011 "Multicomp Pro 72-13200 or
+  MP710772"** until a connect asks `*IDN?`, since both loads report
+  those ids.
+
+## 1.1.4 - A probe for the MP710772's dialect, before its driver
+
+*2026-11-17*
+
+- **New: `tools/bench_mp710772.py`**, the first bench sitting with the
+  Multicomp Pro MP710772 electronic load. No command manual exists for
+  it, so the probe runs before any driver is written, and the driver
+  will be written from what it records. It asks:
+  - the mode spelling (`:FUNC` or `:MODE`) and the input spelling
+  - whether a level needs its unit
+  - the CV floor, and whether the ceilings can be written
+  - what `*RST` does
+  - with a supply attached: the refresh rate, how long a step takes to
+    settle, and the headroom floor at two currents
+
+  An unanswered query is recorded and recovered from, never read late
+  as the next reply. No driver and no registry entry yet.
+
+## 1.1.3 - The 236's second bench sitting: off is zero, triggered in
+
+*2026-11-17*
+
+- **Fixed: switching the Keithley 236 off left its last level in
+  force.** The sitting showed a new level takes effect only at a
+  trigger, so the 0 V sent before standby was never applied, and the
+  manual says the level in force comes back for 10 ms at the next
+  operate - up to 110 V into the next sample. Off now triggers the 0 V
+  in, then goes to standby; on a dead link it still reaches standby.
+- **The 236's compliance and range readbacks are trusted**: both
+  reported compliances keyed in at the front panel. The checkup's
+  readback warnings go.
+- **Over a connection that cannot poll the 236, it waits 150 ms between
+  readings**, up from 50 ms: it was once 65 ms before ready.
+- **The extra trigger after each level change is confirmed needed**, so
+  it stays. The 236 owes a checkup re-run on this code.
+
+## 1.1.2 - The 236 waits until it is ready for a trigger
+
+*2026-11-17*
+
+- **Fixed: the Keithley 236 could lose a reading mid-sweep.** Its first
+  bench sitting lost a trigger sent 0.4 ms after the previous reading,
+  and the run stopped on a timed-out read. The driver now waits for the
+  instrument's own "ready for trigger" status bit before every trigger,
+  read by a serial poll. Over a connection that cannot serial poll (the
+  direct GPIB-USB-HS adapter) it waits 50 ms after each reading instead.
+  The 236 owes a checkup re-run on the fix.
+- **Connections can read an instrument's status byte**: VISA through a
+  serial poll; the others say they cannot.
+- **Bench facts recorded** in the 236's note: `*IDN?` waits in its
+  command buffer and spoils the next command until a device clear; a
+  device clear empties its error word; 50 Hz mains; a compliance keyed
+  in at the front panel only takes effect at the next trigger.
+- **`tools/bench_236.py`** now gives the manual's front-panel steps,
+  ending with the trigger, and times how soon the 236 is ready after a
+  reading. `*IDN?` and the line frequency, answered, are no longer
+  asked.
+
+## 1.1.1 - The Keithley 236 joins, for IV sweeps and fixed traces
+
+*2026-11-16*
+
+**The suite can now run IV sweeps and fixed-level traces on a Keithley
+236**: ±110 V or ±100 mA, with a 1 nA current range read to 10 fA. Like
+the 487 it answers no `*IDN?`, so it is chosen from the manual driver
+list at Connect, and the checkup takes `--driver "Keithley 236"`. It has
+not yet been on a bench, so it reads **never** in the instruments table
+until its first checkup.
+
+**It measures only the quantity it is not sourcing**, so a reading gives
+no value for the sourced one, and the IV sweep records the commanded
+level there, as it does for the 487's voltage. **Van der Pauw, Hall and
+the 4-point probe refuse it at Connect** with that reason, since they
+divide by a measured current. IV sweep and Fixed Source accept it.
+
+What the driver guards against, from the manual:
+
+- **A level beyond the fixed range is refused.** The instrument would
+  put the range's full scale on the sample instead.
+- **A compliance beyond the range, or below 100 counts of it, is
+  refused.** The instrument would quietly hold another value.
+- **Each reading is triggered by the driver and read straight away**,
+  and a status query never triggers, so no reading can be lost or taken
+  from an earlier cycle.
+- **In operate, a level or compliance change is triggered into effect
+  before the setter returns**, so the settle happens at the new level.
+- **Both sources are configured at reset**, because each remembers its
+  own settings, and **off is 0 V, then standby**.
+
+**Also changed:**
+
+- The checkup accepts a missing reading of the sourced quantity on an
+  instrument that declares it does not measure it.
+- The Connect refusal for a caveat now says "connect an instrument
+  without that limitation" instead of "connect a source-measure unit",
+  which was wrong for an SMU.
+- Nothing changes for any other instrument, and none is owed a checkup.
+
+## 1.1.0 - The 34401A's first bench session
+
+*2026-11-16*
+
+- **The 34401A's integration-time and range readbacks are trusted.**
+  The first bench session checked each against the instrument rather
+  than against the command it followed, which clears the ten warnings
+  that session's checkup gave. That makes the 2026-11-16 checkup stale,
+  so the meter owes one re-run.
+- **Bench facts recorded** in `docs/instruments/keysight-34401a.md`:
+  - `*IDN?` reply and firmware 11-5-3.
+  - Reading times and the 50 Hz mains.
+  - The `*RST` state.
+  - The open-input behaviour on each input mode.
+  - A signed over-range sentinel.
+  - Answers to the nine open questions, which replace the list.
+- **No change to what the driver sends.** Every command decision written
+  from the manual held, including never sending `CONF`.
+- **Test:** the fake meter returns −9.9E+37 for a negative over-range,
+  as the unit does.
+
+## 1.1.0 - The Keysight 34401A multimeter joins, driver only
+
+*2026-11-16*
+
+**1.1 is the version the remaining instruments arrive under.** The
+34401A is the first of them.
+
+**The suite can now talk to and check a Keysight (Agilent, HP) 34401A
+multimeter.** It joins as a fourth kind of instrument, a meter, beside
+the SMUs, the electronic load and the power supplies. It reads DC volts
+and sets nothing. It is identified automatically over GPIB, and
+`tools/smu_checkup.py` runs a meter checkup on it: settings sent and
+read back, one reading of the open input, reading times, and the error
+queue. It has not yet been on a bench, so it reads **never** in the
+instruments table until its first checkup.
+
+**No window uses it yet, and every window refuses it at Connect**,
+saying it is a multimeter that sets nothing. Its first role, most
+likely a voltmeter beside an SMU in Van der Pauw, Hall and 4PP, is
+still to be decided. Nothing changes for any other instrument, and none
+is owed a checkup.
+
+**`tools/scpi_console.py` can drive the GPIB-USB-HS adapter directly**,
+with `--transport gpib-hs`, as the checkup already could.
+
 ## 1.0.12 - IV sweeps on the GSM-20H10 end cleanly again
 
 *2026-11-10*
