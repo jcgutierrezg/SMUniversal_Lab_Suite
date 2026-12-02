@@ -806,7 +806,9 @@ def render_chooser() -> str:
         "elsewhere, and what to know at the bench.\n\n"
         "Everything in the table is read from the software's own "
         "declarations about each instrument, so it cannot disagree with "
-        "what the windows will let you do.\n\n"
+        "what the windows will let you do. Words such as compliance, "
+        "NPLC, high-Z and GPIB are explained in "
+        "[Words used in this guide](../glossary.md).\n\n"
         # A class of its own, for a denser type size and labels kept to
         # one line - nine instruments side by side do not fit otherwise.
         '<div class="instrument-matrix" markdown>\n\n'
@@ -1176,6 +1178,7 @@ NAV_TABS = (
         ("Instruments", "guide/instruments"),
         ("Good data", "guide/good-data"),
         ("Troubleshooting", "guide/troubleshooting.md"),
+        ("Words used", "guide/glossary.md"),
     )),
     ("Developer", "developer/index.md", (
         ("Instruments", "instruments"),

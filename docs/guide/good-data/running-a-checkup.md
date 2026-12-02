@@ -5,24 +5,70 @@ title: "Running a checkup"
 
 # Running a checkup
 
-Before trusting an instrument — a new one, one that has been moved, one
-whose data looks odd, or one that [checkup-owed](../../open/checkup-owed.md) lists.
+A checkup tries every command the software relies on against the real
+instrument and writes down what it found. Run one before trusting an
+instrument: a new one, one that has been moved, one whose data looks odd,
+or one whose page says it needs a re-check. It takes about three minutes.
+
+## Before you start
+
+- **Disconnect everything from the outputs.** The checkup sources real
+  voltages and currents and expects an open circuit. It asks you to
+  confirm before it switches anything on.
+- **Close any measurement window** that is connected to the instrument.
+  Only one program can hold an instrument at a time.
+
+## Running it
+
+The checkup runs in PowerShell rather than from a window. Open the
+suite's folder in File Explorer, type `powershell` in the address bar and
+press Enter: PowerShell opens in that folder.
+
+Try it once without an instrument, to see what it does:
 
 ```powershell
-uv run tools/smu_checkup.py --address <address> --trace
+uv run tools/smu_checkup.py --demo
 ```
 
-For an instrument too old to answer the software's identity question -
-the **Keithley 487** or **236** - name the driver, as you would choose
+Then find the instrument's **address**: the text the suite uses to reach
+it. It is shown in a measurement window's **Address** list, or list
+every address the PC can see with:
+
+```powershell
+uv run tools/smu_checkup.py --list
+```
+
+An address looks like `GPIB0::23::INSTR` (a GPIB instrument at address
+23), `USB0::0x0957::0x4118::MY62030002::INSTR` (a USB instrument) or
+`COM5` (a USB serial one). Then run the checkup on it:
+
+```powershell
+uv run tools/smu_checkup.py --address GPIB0::23::INSTR --trace
+```
+
+A serial instrument also needs its connection named:
+`--transport serial`. An instrument too old to say what it is - the
+**Keithley 487** or **236** - needs its model named, as you would choose
 it at Connect:
 
 ```powershell
-uv run tools/smu_checkup.py --address <address> --driver "Keithley 487" --trace
+uv run tools/smu_checkup.py --address GPIB0::22::INSTR --driver "Keithley 487" --trace
 ```
 
-**Nothing connected to the outputs.** It prompts to confirm before it
-sources anything. Three minutes, and it writes a report you can keep and
-compare against the next one.
+## Reading the result
+
+It prints a summary at the end, and writes a full report to the
+`checkups` folder inside the suite's folder: a `.md` file you can open in
+any text editor, and a `.json` file beside it for the software. Keep the
+report. It can be compared with the next one.
+
+- **No failures:** the instrument does what the software expects.
+- **Warnings:** read each one. Most are worded to be acted on, and some
+  only mean that something was connected to the outputs.
+- **Failures:** do not measure with that instrument until it is
+  understood. Pass the report to whoever looks after the suite.
+  Recording it in the documentation is described in
+  [A commissioning round](../../workflow/commissioning-round.md#recording-a-checkup).
 
 ## Why it exists, and why the test suite is not a substitute
 
@@ -50,23 +96,3 @@ it is never a matter of anyone remembering. If an instrument's page carries
 the warning **"The software for this instrument has changed since it was
 last checked against it"**, that is what it means: the measurement may well be fine,
 and nobody has confirmed it.
-
-## After a checkup
-
-Tell the repository it happened. In `docs/instruments/<instrument>.md`:
-
-```yaml
-last_bench: 2026-08-16
-bench_notes: "checkup all tiers, zero failures"
-```
-
-then rebuild:
-
-```powershell
-uv run python tools/build_docs.py
-```
-
-The chooser table and the owed list both update themselves. If the
-checkup found something, it belongs in that instrument's note under
-**Bench findings** — every entry there was once a surprise, and the
-notes are the reason the next surprise is a smaller one.

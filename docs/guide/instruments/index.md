@@ -6,7 +6,7 @@
 
 Every instrument the suite can drive, side by side. Each name opens its own page: what to choose it for, where to look elsewhere, and what to know at the bench.
 
-Everything in the table is read from the software's own declarations about each instrument, so it cannot disagree with what the windows will let you do.
+Everything in the table is read from the software's own declarations about each instrument, so it cannot disagree with what the windows will let you do. Words such as compliance, NPLC, high-Z and GPIB are explained in [Words used in this guide](../glossary.md).
 
 <div class="instrument-matrix" markdown>
 

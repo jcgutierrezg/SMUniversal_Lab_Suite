@@ -132,9 +132,11 @@ def _build_row(app, frame, row, role, description):
         "everything the scan found.",
         name="Address")
 
-    # A minimum, not a cap: a longer model name widens it.
+    # A minimum, not a cap: a longer model name widens it. In ttk that is
+    # a negative width - a positive one is fixed, and cut "DEMO -
+    # simulated" and every model name over 13 characters short.
     status = ttk.Label(frame, text="Not connected", style="Bad.TLabel",
-                       width=13)
+                       width=-13)
     status.grid(row=row, column=5, sticky="w", padx=(8, 0))
 
     widgets = {

@@ -68,7 +68,7 @@ uv run python main.py plotter
 uv run python main.py plotter D:\data\filmA_iv_sweep.csv
 ```
 
-or **Plot saved data (CSV plotter)** in the chooser. It opens beside a
+or **Plot saved data** in the chooser. It opens beside a
 running measurement window; it touches no instrument.
 
 **Open files or a whole folder.** Each file is identified by its title

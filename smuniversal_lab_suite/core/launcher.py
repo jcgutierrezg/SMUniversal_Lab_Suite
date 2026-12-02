@@ -109,7 +109,7 @@ DESCRIPTIONS = {
 #: of experiments has no single name, and the plotter is not one.
 TITLES = {
     "vdp_hall": "Van der Pauw + Hall",
-    PLOTTER: "CSV plotter",
+    PLOTTER: "Plot saved data",
 }
 
 

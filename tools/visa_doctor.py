@@ -27,6 +27,7 @@ Nothing here is imported by the app. It is a bench tool.
 """
 import os
 import sys
+import warnings
 
 from smuniversal_lab_suite.core.transports.base import TransportDesynchronised
 
@@ -34,6 +35,29 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 PATTERNS = ("?*::INSTR", "?*")
 BACKENDS = ("", "@py")
+
+#: Every library named below is a default dependency of the suite, so a
+#: missing one is an incomplete install, and this is the whole fix. A
+#: `uv add` here would edit the suite's own pyproject.toml.
+REPAIR = "run 'uv sync' in the suite's folder"
+
+
+def quiet_pyvisa_py():
+    """Hide pyvisa-py's network-discovery warnings.
+
+    On every scan it warns that `pip install psutil` or `zeroconf` would
+    widen its search for LAN instruments. No instrument here is found
+    that way, and the hint invites a `pip install` into an environment
+    that uv manages - the one fix that makes things worse.
+    """
+    warnings.filterwarnings("ignore", category=UserWarning,
+                            module=r"pyvisa_py\.")
+
+
+def is_vendor(visalib):
+    """Whether pyvisa's default backend is a vendor library (NI-VISA,
+    Keysight IO Libraries) rather than its fallback to pyvisa-py."""
+    return not type(visalib).__module__.startswith("pyvisa_py")
 
 
 def heading(text):
@@ -46,14 +70,14 @@ def check_imports():
         import pyvisa
         print(f"  pyvisa           {pyvisa.__version__}")
     except ImportError:
-        print("  pyvisa           MISSING  ->  uv add pyvisa")
+        print(f"  pyvisa           MISSING  ->  {REPAIR}")
         return None
 
     try:
         import pyvisa_py
         print(f"  pyvisa-py        {getattr(pyvisa_py, '__version__', 'present')}")
     except ImportError:
-        print("  pyvisa-py        MISSING  ->  uv add pyvisa-py")
+        print(f"  pyvisa-py        MISSING  ->  {REPAIR}")
 
     # The quiet one. pyvisa-py without pyusb does not error, it just
     # never reports a USB instrument.
@@ -71,17 +95,20 @@ def check_imports():
             print(f"  libusb           working - {len(devices)} USB device(s) visible")
         except Exception as exc:
             print(f"  libusb           NOT WORKING - {exc}")
-            print("                   ->  uv add libusb-package")
+            print(f"                   ->  {REPAIR}")
     except ImportError:
-        print("  pyusb            MISSING  ->  uv add pyusb libusb-package")
+        print(f"  pyusb            MISSING  ->  {REPAIR}")
         print("                   without it, '@py' finds NO USB instruments")
         print("                   and reports no error while doing so")
     return pyvisa
 
 
 def scan(pyvisa):
+    """What each backend lists, and whether a vendor VISA is installed:
+    `(everything, vendor)`, `vendor` None when it could not be told."""
     heading("What each backend sees")
     everything = {}
+    vendor = None
     for spec in BACKENDS:
         label = spec or "default (vendor, if installed)"
         rm = None
@@ -96,6 +123,8 @@ def scan(pyvisa):
         print(f"\n  {label}")
         try:
             print(f"    implementation: {rm.visalib}")
+            if not spec:
+                vendor = is_vendor(rm.visalib)
         except Exception:
             pass
         for pattern in PATTERNS:
@@ -111,11 +140,18 @@ def scan(pyvisa):
             rm.close()
         except Exception:
             pass
-    return everything
+    return everything, vendor
 
 
-def interpret(everything):
+def interpret(everything, vendor=None):
     heading("Reading")
+    if vendor is False:
+        print("  No vendor VISA is installed (NI-VISA or Keysight IO")
+        print("  Libraries Suite), so 'default' above is pyvisa-py again.")
+        print("  GPIB instruments need one, through the VISA connection;")
+        print("  USB and serial ones do not. On a laptop without NI's")
+        print("  software, use the NI GPIB-HS connection for GPIB instead.")
+        print()
     if not everything:
         print("  Nothing found by any backend.")
         print("  - Is the instrument powered and the cable in a port that")
@@ -169,12 +205,13 @@ def identify(pyvisa, everything):
 
 
 def main():
+    quiet_pyvisa_py()
     print("VISA backend diagnostic")
     pyvisa = check_imports()
     if pyvisa is None:
         return 1
-    everything = scan(pyvisa)
-    interpret(everything)
+    everything, vendor = scan(pyvisa)
+    interpret(everything, vendor)
     if "--idn" in sys.argv:
         identify(pyvisa, everything)
     else:

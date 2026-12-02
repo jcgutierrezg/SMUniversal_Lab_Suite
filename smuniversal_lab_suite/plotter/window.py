@@ -62,7 +62,7 @@ from smuniversal_lab_suite.plotter import (
 from smuniversal_lab_suite.plotter.reader import UnreadableFile, load
 from smuniversal_lab_suite.plotter.session import Session
 
-TITLE = "CSV plotter - SMUniversal Lab Suite"
+TITLE = "Plot saved data - SMUniversal Lab Suite"
 UNTICKED = "☐"
 TICKED = "☑"
 #: The pointer must be this close to a point, in pixels, for the hover
