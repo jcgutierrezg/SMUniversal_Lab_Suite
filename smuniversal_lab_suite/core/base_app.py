@@ -72,6 +72,15 @@ from smuniversal_lab_suite.devices.temperature_control import (
 #: nothing when idle.
 UI_PUMP_MS = 10
 
+
+def default_save_folder():
+    """Where a window saves until Save path... is used: the Documents
+    folder in the user's home, or the home folder itself when there is
+    no such folder."""
+    home = os.path.expanduser("~")
+    documents = os.path.join(home, "Documents")
+    return documents if os.path.isdir(documents) else home
+
 #: How long the close path waits for measurement workers to finish
 #: cleaning up before it goes on without them.
 #:
@@ -235,7 +244,7 @@ class LabApp:
         # role key -> ownership key for the physical connection behind it
         self.instrument_keys = {}
 
-        self.storage_path = os.path.expanduser("~")
+        self.storage_path = default_save_folder()
         self._fs_lock = threading.Lock()
         self.next_meas_number = 1
 

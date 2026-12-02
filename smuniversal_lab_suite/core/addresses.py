@@ -51,10 +51,6 @@ GPIB_MAP = {
     "GPIB0::24": "Keithley 2401",
     "GPIB0::25": "Keithley 2611A",
     "GPIB0::27": "Keithley 2635B",
-    # The 2450 has never been commissioned here - see
-    # `docs/open/checkup-owed.md` - so there is no address to record. It
-    # still appears in the dropdown, unnamed, like any other GPIB
-    # address.
 }
 
 #: USB (vendor id, product id) -> instrument, for the USB-TMC members of

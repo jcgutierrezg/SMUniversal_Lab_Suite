@@ -225,3 +225,26 @@ have no panel and no readback warnings, so neither needs this tool.
 - **A control leg on every probe.** Two of the three GSM probes were
   saved from being written up as findings by a control that asked the
   same question where the answer was known.
+
+## Recording a checkup
+
+A checkup counts once the repository knows it happened. In
+`docs/instruments/<instrument>.md`:
+
+```yaml
+last_bench: 2026-08-16
+bench_notes: "checkup all tiers, zero failures"
+```
+
+then rebuild:
+
+```powershell
+uv run python tools/build_docs.py
+```
+
+The chooser table and the owed list both update themselves. If the
+checkup found something, it belongs in that instrument's note under
+**Bench findings** — every entry there was once a surprise, and the
+notes are the reason the next surprise is a smaller one. The user
+guide's [Running a checkup](../guide/good-data/running-a-checkup.md)
+covers running one; this is the part only a maintainer does.

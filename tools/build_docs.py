@@ -8,7 +8,7 @@ remember to update them: how many drivers there are, what each one's
 envelope is, which have met hardware, and which deviations exist. Each
 was true when written. None announced itself when it stopped being true
 - `HANDOFF.md` said "five hand-written drivers" while the registry held
-nine, and "every driver except the 2450's has been run against its
+nine, and "every driver except one has been run against its
 instrument" thirty-six hours after a wave modified all nine.
 
 So the derived pages are not written. They are computed from the two
@@ -443,8 +443,9 @@ def bench_status(meta: dict) -> tuple[str, str]:
       checkup's answers were about code that no longer exists.
     * `commissioned` - checked, passed, unchanged since.
 
-    `unavailable` was split out of `unverified` on 2026-09-04. The 2450
-    sat in the checkup-owed table reading "never run against its
+    `unavailable` was split out of `unverified` on 2026-09-04. A driver
+    for an instrument not in this lab (since removed) sat in the
+    checkup-owed table reading "never run against its
     instrument" beside seven drivers that genuinely are owed a session,
     which is a to-do list containing one item nobody can ever do. A
     reader cannot tell "nobody has got to this" from "nobody can", and
@@ -806,7 +807,9 @@ def render_chooser() -> str:
         "elsewhere, and what to know at the bench.\n\n"
         "Everything in the table is read from the software's own "
         "declarations about each instrument, so it cannot disagree with "
-        "what the windows will let you do.\n\n"
+        "what the windows will let you do. Words such as compliance, "
+        "NPLC, high-Z and GPIB are explained in "
+        "[Words used in this guide](../glossary.md).\n\n"
         # A class of its own, for a denser type size and labels kept to
         # one line - nine instruments side by side do not fit otherwise.
         '<div class="instrument-matrix" markdown>\n\n'
@@ -1176,6 +1179,7 @@ NAV_TABS = (
         ("Instruments", "guide/instruments"),
         ("Good data", "guide/good-data"),
         ("Troubleshooting", "guide/troubleshooting.md"),
+        ("Words used", "guide/glossary.md"),
     )),
     ("Developer", "developer/index.md", (
         ("Instruments", "instruments"),

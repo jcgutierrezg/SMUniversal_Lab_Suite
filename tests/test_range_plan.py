@@ -162,7 +162,6 @@ def test_an_instrument_without_autorange_widens_rather_than_refusing(check):
 #: put on the wire. The whole point of the wave is that these no longer
 #: overlap.
 AXIS_MARKERS = {
-    "Keithley2450": (":SOUR:CURR:RANG", ":SENS:CURR:RANG"),
     "Keithley2401": (":SOUR:CURR:RANG", ":SENS:CURR:RANG"),
     "KeysightB2901A": (":SOUR:CURR:RANG", ":SENS:CURR:RANG"),
     "GWInstekGSM20H10": ("SOUR:CURR:RANG", "SENS:CURR:DC:RANG"),
@@ -177,9 +176,9 @@ def test_the_source_axis_does_not_send_a_measure_command(
         check, name, driver_cls, transport_factory):
     """The specific confusion this wave removes.
 
-    Before it, asking the 2450 for a current range set a *source* range
-    while asking the B2901A set a *measure* one, and the caller had no
-    way to say which it wanted. Now the source hook must send only the
+    Before it, asking one SCPI driver for a current range set a
+    *source* range while asking the B2901A set a *measure* one, and the
+    caller had no way to say which it wanted. Now the source hook must send only the
     source command and the measure hook only the measure command.
     """
     markers = AXIS_MARKERS.get(name)

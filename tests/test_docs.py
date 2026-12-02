@@ -17,7 +17,7 @@ Four of them, all found by reading the repo against its own docs:
   lines later, that the 2635B was not commissioned.
 * `INSTRUMENTS.md` printed a fabricated `*IDN?` string for the 2635B in
   a code block formatted identically to the real ones.
-* `HANDOFF.md` described the 2450's source/measure range ambiguity as
+* `HANDOFF.md` described a driver's source/measure range ambiguity as
   an open defect needing "a wave of its own". Wave 6d had closed it.
 
 Each of those is now either generated or asserted here. The rule the
@@ -924,7 +924,7 @@ def test_the_docs_do_not_reference_deleted_methods():
     concluding it needs "a wave of its own". Wave 6d-ii deleted both
     methods and fixed it. The document is describing a defect the code
     no longer has - and it is the section a new reader would use to
-    decide whether to trust the 2450.
+    decide whether to trust that driver (since removed).
 
     Exempted in the legacy files precisely because that is what
     `docs-instruments-v1` is for; enforced everywhere the rewrite has

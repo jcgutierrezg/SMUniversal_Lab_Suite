@@ -6,7 +6,7 @@ proof that the driver seam actually holds. The 2611A doesn't speak SCPI
 at all - it speaks TSP, a Lua-flavoured language where you assign to
 attributes instead of sending colon-delimited commands:
 
-    2450 (SCPI):  :SOUR:CURR:LEV 1e-4
+    2400 (SCPI):  :SOUR:CURR:LEV 1e-4
     2611A (TSP):  smu.source.leveli = 1e-4
 
 Same method call from the experiment's point of view. If the abstraction

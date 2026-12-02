@@ -73,7 +73,7 @@ both checkups - see
 | Envelope | 21 V at 1.05 A, **or** 210 V at 105 mA | 21 V at 1.05 A |
 
 The envelope is declared as two corners, as on the
-[Keithley 2450](keithley-2450.md), so a run asking for more than
+[GW Instek GSM-20H10](gwinstek-gsm20h10.md), so a run asking for more than
 105 mA of compliance above 21 V is refused before anything is sent.
 Above 50 V the run asks first, as on every SMU here that can get there.
 

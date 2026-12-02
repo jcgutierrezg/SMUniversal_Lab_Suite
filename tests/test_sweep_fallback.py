@@ -5,12 +5,12 @@ that run one inside the instrument.
 The miniSMU runs its voltage sweeps inside the instrument - one
 command, results in its buffer, timing off its own clock. Most SMUs
 can't. Before this
-fallback existed the IV experiment simply refused to run on a 2450,
+fallback existed the IV experiment simply refused to run on a 2400,
 which defeated the point of having a driver abstraction at all.
 
 BaseSMU now implements the same three-part contract
 (start_linear_sweep / sweep_points_ready / read_sweep) by stepping the
-source point by point on a worker thread. This test drives a 2450 - a
+source point by point on a worker thread. This test drives a 2400 - a
 real driver with no sweep of its own - over a fake transport, and
 checks that the sweep comes back correct through the ordinary path.
 
@@ -24,14 +24,14 @@ from smuniversal_lab_suite.core.transports.base import (
     TransportDesynchronised,
 )
 from smuniversal_lab_suite.drivers.base_smu import BaseSMU
-from smuniversal_lab_suite.drivers.keithley_2450 import Keithley2450
+from smuniversal_lab_suite.drivers.keithley_2400 import Keithley2400
 from smuniversal_lab_suite.drivers.keithley_2611a import Keithley2611A
 
 SAMPLE_OHM = 2200.0
 
 
 class OhmicTransport(Transport):
-    """A fake 2450 holding a plain resistor.
+    """A fake 2400 holding a plain resistor.
 
     Tracks the last sourced level from the SCPI it is sent, and answers
     measurements with the matching Ohm's-law pair. That is what lets the
@@ -67,7 +67,7 @@ class OhmicTransport(Transport):
     def _read(self, timeout_s):
         last = self.sent[-1] if self.sent else ""
         if "IDN" in last.upper():
-            return "KEITHLEY,MODEL 2450,1,1.0"
+            return "KEITHLEY INSTRUMENTS INC.,MODEL 2400,1,1.0"
         if last.upper().startswith(":SYST:ERR?"):
             # An empty queue, as the instrument reports one - not a
             # reading, which the driver would parse as an error code.
@@ -87,9 +87,9 @@ class OhmicTransport(Transport):
 
 
 def test_capability_reporting(check):
-    check("2450 can sweep now", Keithley2450.supports_sweep())
-    check("2450 reports software", Keithley2450.sweep_kind() == "software",
-          Keithley2450.sweep_kind())
+    check("2400 can sweep now", Keithley2400.supports_sweep())
+    check("2400 reports software", Keithley2400.sweep_kind() == "software",
+          Keithley2400.sweep_kind())
     # The 2611A ran its sweep in the instrument until 2026-10-15, when
     # a 100-point sweep at 0.2 s stopped the link: see keithley_2611a.py.
     check("2611A reports software now",
@@ -107,7 +107,7 @@ def test_capability_reporting(check):
 
 def test_software_voltage_sweep(check):
     transport = OhmicTransport()
-    smu = Keithley2450(transport)
+    smu = Keithley2400(transport)
     smu.set_source_function("voltage")
 
     smu.start_linear_sweep("voltage", -1.0, 1.0, 11, 0.0)
@@ -145,7 +145,7 @@ def test_software_voltage_sweep(check):
 
 def test_software_current_sweep(check):
     transport = OhmicTransport()
-    smu = Keithley2450(transport)
+    smu = Keithley2400(transport)
     smu.set_source_function("current")
 
     smu.start_linear_sweep("current", -1e-3, 1e-3, 9, 0.0)
@@ -168,7 +168,7 @@ def test_software_current_sweep(check):
 
 def test_start_does_not_block(check):
     transport = OhmicTransport()
-    smu = Keithley2450(transport)
+    smu = Keithley2400(transport)
     smu.set_source_function("voltage")
 
     began = time.monotonic()
@@ -194,7 +194,7 @@ def test_start_does_not_block(check):
 
 def test_abort_stops_sweep(check):
     transport = OhmicTransport()
-    smu = Keithley2450(transport)
+    smu = Keithley2400(transport)
     smu.set_source_function("voltage")
 
     smu.start_linear_sweep("voltage", 0.0, 1.0, 40, 0.05)   # ~2 s if left alone
@@ -221,7 +221,7 @@ def test_instrument_error_surfaces(check):
             raise IOError("instrument stopped responding")
 
 
-    smu = Keithley2450(BrokenTransport())
+    smu = Keithley2400(BrokenTransport())
     smu.set_source_function("voltage")
     smu.start_linear_sweep("voltage", 0.0, 1.0, 5, 0.0)
 

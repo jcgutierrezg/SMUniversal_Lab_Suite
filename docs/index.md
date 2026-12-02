@@ -27,6 +27,7 @@ and you can ignore it.
 | understand a saved file | [Reading your data](guide/good-data/reading-your-data.md) |
 | check an instrument before trusting it | [Running a checkup](guide/good-data/running-a-checkup.md) |
 | fix something that is not working | [Troubleshooting](guide/troubleshooting.md) |
+| look up a word such as compliance, NPLC or GPIB | [Words used in this guide](guide/glossary.md) |
 
 The **?** button at the top of every window opens that window's page in
 this guide. Every control also explains itself: rest the pointer on it and

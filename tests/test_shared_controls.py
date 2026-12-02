@@ -58,7 +58,7 @@ from smuniversal_lab_suite.core.gui.widgets import (
 from smuniversal_lab_suite.core.run_store import build_sample_csv
 from smuniversal_lab_suite.core.transports.null_transport import NullTransport
 from smuniversal_lab_suite.drivers.dummy_smu import DummySMU
-from smuniversal_lab_suite.drivers.keithley_2450 import Keithley2450
+from smuniversal_lab_suite.drivers.keithley_2401 import Keithley2401
 from smuniversal_lab_suite.drivers.keithley_2611a import Keithley2611A
 from smuniversal_lab_suite.experiments.hall.experiment import HallExperiment
 from smuniversal_lab_suite.experiments.iv_sweep.experiment import (
@@ -140,10 +140,10 @@ def test_presets_track_the_declared_range(check):
     exp = app.experiment
     refresh_nplc(exp.nplc_combo, exp.nplc_var, Keithley2611A(NullTransport()))
     tsp_values = list(exp.nplc_combo["values"])
-    refresh_nplc(exp.nplc_combo, exp.nplc_var, Keithley2450(NullTransport()))
+    refresh_nplc(exp.nplc_combo, exp.nplc_var, Keithley2401(NullTransport()))
     scpi_values = list(exp.nplc_combo["values"])
     check("2611A offers 25 NPLC", "25" in tsp_values, f"{tsp_values}")
-    check("2450 does not", "25" not in scpi_values, f"{scpi_values}")
+    check("2401 does not", "25" not in scpi_values, f"{scpi_values}")
     quiet_destroy(root)
 
     # ---------------------------------------------------------------

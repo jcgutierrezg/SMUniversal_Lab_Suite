@@ -5,7 +5,7 @@ A transport knows *how* bytes travel (GPIB, USB, TCP socket, raw serial).
 It does NOT know what they mean - no SCPI, no TSP, no instrument concepts
 at all. Drivers sit one layer up and decide *what* to send.
 
-Keeping these separate is what lets a Keithley 2450 move from GPIB to a
+Keeping these separate is what lets a Keithley 2400 move from GPIB to a
 serial cable without touching its driver, and lets a Seeed Xiao share the
 same plumbing as an SMU.
 """

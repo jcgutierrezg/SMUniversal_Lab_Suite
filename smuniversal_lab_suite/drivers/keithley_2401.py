@@ -28,7 +28,7 @@ class Keithley2401(Keithley2400Series):
         current_ranges=[1e-6, 1e-5, 1e-4, 1e-3, 1e-2, 1e-1, 1.0],
         # The 2401 is the 20 V member of the 2400 family - it does not
         # have the 200 V range its 2400/2410 siblings do. Declaring the
-        # flat maxima is enough: unlike the 2400 and 2450 there is no
+        # flat maxima is enough: unlike the 2400 and GSM-20H10 there is no
         # high-voltage corner to trade against current, so a single
         # rectangle describes the whole operating region.
         power_envelope=[],

@@ -42,7 +42,6 @@ from test_minismu import FakeTransport as MiniSMUFake
 # Each driver's own fake, reused from the test that already models that
 # instrument's dialect properly. Rebuilding them here would mean two
 # fakes per instrument drifting apart.
-from test_sweep_fallback import OhmicTransport
 from test_u2722a import U2722ATransport
 
 from smuniversal_lab_suite.core.checkup import Checkup, build_report
@@ -53,7 +52,6 @@ from smuniversal_lab_suite.drivers.keithley_236 import Keithley236
 from smuniversal_lab_suite.drivers.keithley_487 import Keithley487
 from smuniversal_lab_suite.drivers.keithley_2400 import Keithley2400
 from smuniversal_lab_suite.drivers.keithley_2401 import Keithley2401
-from smuniversal_lab_suite.drivers.keithley_2450 import Keithley2450
 from smuniversal_lab_suite.drivers.keithley_2611a import Keithley2611A
 from smuniversal_lab_suite.drivers.keithley_2635b import Keithley2635B
 from smuniversal_lab_suite.drivers.keysight_b2901a import KeysightB2901A
@@ -75,8 +73,8 @@ def null_transport():
     return t
 
 
-# The 2611A speaks TSP, and no existing fake models it - the 2450's
-# ohmic fake answers SCPI. Rather than skip the one driver whose reply
+# The 2611A speaks TSP, and no existing fake models it - the SCPI
+# fakes answer SCPI. Rather than skip the one driver whose reply
 # format is most unlike the others, it gets a minimal TSP fake here.
 from smuniversal_lab_suite.core.transports.base import Transport
 
@@ -227,7 +225,6 @@ class TSPTransport(Transport):
 
 
 CASES = [
-    ("Keithley2450", Keithley2450, OhmicTransport),
     ("Keithley2401", Keithley2401, Fake2401),
     ("Keithley2400", Keithley2400, Fake2400),
     ("Keithley2611A", Keithley2611A, TSPTransport),
@@ -409,8 +406,8 @@ def test_the_checkup_never_reconfigures_a_live_instrument(check):
 
     Tier 3 used to change the source function with the output still on
     and rely on the instrument dropping it - which the 2400 family does,
-    and which no manual in the suite states for the 2450, the B2901A or
-    the 2611A. Every driver is checked, from the same CASES table the
+    and which no manual in the suite states for the B2901A or the
+    2611A. Every driver is checked, from the same CASES table the
     rest of this file uses, so a driver added later is covered without
     anyone remembering to add it here.
     """

@@ -111,8 +111,8 @@ class BaseInstrument(ABC):
     #
     # This lived on the GSM driver alone until the B2901A became the
     # second instrument to need it, at which point a diagnostic across
-    # every registered driver found that the 2450, 2401, 2611A and
-    # U2722A all returned both sentinels straight through as data. It is
+    # every registered driver found that the 2401, 2611A, U2722A and a
+    # driver since removed all returned both sentinels straight through as data. It is
     # a property of the protocols rather than of any one instrument, so
     # it belongs here - and a driver written next year gets it without
     # its author having to know the story.
@@ -634,7 +634,7 @@ class BaseInstrument(ABC):
     # Declared, not inferred from LIMITS, because what makes a voltage
     # dangerous at a bench is how the instrument is used there, not only
     # how high it can go. Every SMU here that can exceed 50 V declares
-    # 50 V - the Keithley 487 to 505 V, and the 2450, 2611A, 2635B,
+    # 50 V - the Keithley 487 to 505 V, and the 2400, 2611A, 2635B,
     # GSM-20H10 and B2901A to about 200 V - because none has a working
     # interlock on this bench, so nothing switches it off if the
     # terminals are touched. Decided 2026-10-15: such runs are allowed,

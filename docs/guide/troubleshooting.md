@@ -135,7 +135,8 @@ explain most differences. Then measure a known resistor on both: see
 **Nothing was saved.** Nothing saves automatically. Press **Save
 snapshot → CSV**, and closing a window with unsaved runs asks first. Files
 go into a folder named for today's date inside the one chosen with **Save
-path...**.
+path...** - or, until one is chosen, straight into your **Documents**
+folder.
 
 **A file will not open in Plot saved data.** It is listed with the
 reason, and the rest still open. Only files saved by the suite can be

@@ -58,6 +58,7 @@ from smuniversal_lab_suite.core.gui.widgets import (
     refresh_remote_sense,
     refresh_source_modes,
     require_source_mode,
+    settle_compliance,
 )
 from smuniversal_lab_suite.core.identity import reading_id
 from smuniversal_lab_suite.core.parameters import FixedSourceParameters
@@ -172,7 +173,7 @@ class FixedSourceExperiment(Experiment):
         if refresh_source_modes(self.mode_radios, self.mode_var, driver,
                                 self.log):
             self.on_mode_changed()
-        self._refresh_compliance_values(driver)
+        self._refresh_compliance_values(driver, keep_typed=True)
         refresh_nplc(self.nplc_combo, self.nplc_var, driver, self.log)
         refresh_high_z(self.high_z_check, self.high_z_var, driver, self.log)
         refresh_remote_sense(self.remote_sense_check, self.remote_sense_var,
@@ -195,8 +196,9 @@ class FixedSourceExperiment(Experiment):
             self.log(f"{driver.DISPLAY_NAME}: cannot report a compliance "
                      f"trip. The compliance column will be blank.")
 
-    def _refresh_compliance_values(self, driver=None):
-        """Offer the connected instrument's own range list."""
+    def _refresh_compliance_values(self, driver=None, keep_typed=False):
+        """Offer the connected instrument's own range list. `keep_typed`
+        at Connect - see `settle_compliance()`."""
         driver = driver or self.app.instruments.get("source")
         mode = self.mode_var.get()
         values, menu = compliance_values(
@@ -204,9 +206,13 @@ class FixedSourceExperiment(Experiment):
             else FALLBACK_VOLTAGE_COMPLIANCE)
         self.compliance_combo.config(values=values,
                                      state="readonly" if menu else "normal")
-        if menu and self.compliance_var.get() not in values:
-            # Safest first, by the declaration's convention.
-            self.compliance_var.set(values[0])
+        if menu:
+            # Safest first, by the declaration's convention. Off a menu
+            # this window has always left the typed value alone.
+            settle_compliance(self.compliance_var, values, menu,
+                              keep_typed=keep_typed, log=self.log,
+                              instrument=getattr(driver, "DISPLAY_NAME",
+                                                 "the instrument"))
 
     # ---- form reactions ----
     def on_mode_changed(self):

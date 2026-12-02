@@ -8,7 +8,7 @@ comment says so and says why.
 
 WHAT MAKES THIS INSTRUMENT DIFFERENT FROM THE REST OF THE BENCH
 
-**It reaches 3 A DC.** Double the 2611A, triple the 2450, twenty-five
+**It reaches 3 A DC.** Double the 2611A, triple the 2400, twenty-five
 times the U2722A. If a measurement needs real current, this is the only
 instrument in the suite that can supply it - and the only one that can
 measure it without a shunt.

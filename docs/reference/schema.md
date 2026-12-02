@@ -130,7 +130,8 @@ must not be the thing that promotes a failing driver to commissioned.
 ### `bench_access` separates "nobody has" from "nobody can"
 
 `unverified` used to cover both. `checkup-owed.md` is a to-do list, and
-the 2450 sat in it reading "never run against its instrument" beside
+a driver for an instrument not in this lab (since removed) sat in it
+reading "never run against its instrument" beside
 drivers that genuinely are owed a bench session — one item on the list
 that no amount of waiting will clear, because the hardware is not in
 this lab and there is no access to it.

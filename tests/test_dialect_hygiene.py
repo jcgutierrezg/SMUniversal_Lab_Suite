@@ -104,7 +104,6 @@ ACCEPTS_COMMON = {"tsp", "scpi"}
 #: the judgement the test exists to pin down - inferring it from the
 #: commands would make the check circular.
 FAMILY = {
-    "Keithley2450": "scpi",
     "Keithley2401": "scpi",
     "Keithley2400": "scpi",
     "Keithley2611A": "tsp",

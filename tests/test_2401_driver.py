@@ -1,23 +1,24 @@
 
 """The Keithley 2401 driver.
 
-The 2401 is the same instrument family as the 2450 but an older
-generation, and the SCPI spelling differs in ways that do not announce
-themselves: send a 2450 compliance command to a 2401 and the instrument
-logs an error, ignores it, and carries on with whatever compliance it
-had. Nothing raises. The sweep completes. The numbers are wrong.
+The 2401 speaks SCPI, as the GSM-20H10 and newer Keithley SMUs do, and
+the spellings differ in ways that do not announce themselves: send a
+newer Keithley's source-limit compliance (`:SOUR:VOLT:ILIM`) to a 2401
+and the instrument logs an error, ignores it, and carries on with
+whatever compliance it had. Nothing raises. The sweep completes. The
+numbers are wrong.
 
 So the thing worth testing is not "does it emit SCPI" but "does it emit
-the *2400-series* SCPI, and never the 2450's". That is what this file
-checks, along with the sweep it inherits from BaseSMU.
+the *2400-series* SCPI, and never another dialect's". That is what this
+file checks, along with the sweep it inherits from BaseSMU.
 """
 import time
 
 from smuniversal_lab_suite.core.ranges import AUTO
 from smuniversal_lab_suite.core.transports.base import Transport
 from smuniversal_lab_suite.drivers.base_smu import BaseSMU
+from smuniversal_lab_suite.drivers.gwinstek_gsm20h10 import GWInstekGSM20H10
 from smuniversal_lab_suite.drivers.keithley_2401 import Keithley2401
-from smuniversal_lab_suite.drivers.keithley_2450 import Keithley2450
 from smuniversal_lab_suite.drivers.registry import driver_for_idn
 
 SAMPLE_OHM = 470.0
@@ -131,7 +132,7 @@ def test_identification(check):
           hijack.DISPLAY_NAME if hijack else "None")
 
     # ---------------------------------------------------------------
-    # B. the dialect is the 2400 one, not the 2450 one
+    # B. the dialect is the 2400 one, not another SCPI one
     # ---------------------------------------------------------------
 
 
@@ -146,7 +147,7 @@ def test_dialect_is_2400_series(check):
     sent = " | ".join(t.sent)
 
     check("compliance uses :SENS:CURR:PROT", ":SENS:CURR:PROT" in sent)
-    check("compliance does NOT use the 2450's :SOUR:VOLT:ILIM",
+    check("compliance does NOT use the source-limit :SOUR:VOLT:ILIM",
           "ILIM" not in sent.upper())
     check("sense function is set alongside source", ':SENS:FUNC "CURR"' in sent)
     check("auto-clear is disabled", ":SOUR:CLE:AUTO 0" in sent)
@@ -154,13 +155,13 @@ def test_dialect_is_2400_series(check):
 
     # The distinctness claim, stated directly: drive both models through the
     # same call and confirm the bytes differ.
-    t2450 = Fake2401()
-    Keithley2450(t2450).set_voltage_limit(2.0)
+    t_gsm = Fake2401()
+    GWInstekGSM20H10(t_gsm).set_voltage_limit(2.0)
     t2401 = Fake2401()
     Keithley2401(t2401).set_voltage_limit(2.0)
-    check("2450 and 2401 emit different compliance commands",
-          t2450.sent != t2401.sent,
-          f"{t2450.sent[0].split()[0]} vs {t2401.sent[0].split()[0]}")
+    check("GSM-20H10 and 2401 emit different compliance commands",
+          t_gsm.sent != t2401.sent,
+          f"{t_gsm.sent[0].split()[0]} vs {t2401.sent[0].split()[0]}")
 
     # ---------------------------------------------------------------
     # C. configure() puts it in a safe known state
@@ -303,7 +304,7 @@ def test_compliance_and_ranges_read_back(check):
           f"{smu.read_measure_voltage_range()}")
 
     asked = [s for s in t.sent if s.endswith("?")]
-    check("the queries are 2400-series spellings, not the 2450's",
+    check("the queries are 2400-series spellings, not source-limit ones",
           all("VLIM" not in s.upper() and "ILIM" not in s.upper()
               for s in asked), f"{asked}")
 

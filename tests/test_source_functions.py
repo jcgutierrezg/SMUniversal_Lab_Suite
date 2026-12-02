@@ -22,6 +22,7 @@ from smuniversal_lab_suite.core.gui.widgets import (
     measure_range_for,
     refresh_source_modes,
     require_source_mode,
+    settle_compliance,
 )
 from smuniversal_lab_suite.core.limits import SMULimits
 from smuniversal_lab_suite.core.ranges import AUTO
@@ -194,6 +195,62 @@ def test_a_compliance_menu_is_offered_as_a_menu(check):
     values, menu = compliance_values(None, "voltage", ["1"])
     check("and the fallback with nothing connected",
           (values, menu) == (["1"], False))
+
+
+class _Var:
+    """The two methods of a `tk.StringVar` that `settle_compliance` uses."""
+
+    def __init__(self, value):
+        self.value = value
+
+    def get(self):
+        return self.value
+
+    def set(self, value):
+        self.value = value
+
+
+def _settle(typed, values, menu, keep_typed):
+    var, said = _Var(typed), []
+    settle_compliance(var, values, menu, keep_typed=keep_typed,
+                      log=said.append, instrument="the stand-in")
+    return var.value, said
+
+
+def test_connect_keeps_the_compliance_the_operator_typed(check):
+    """The IV window's 1e-3 was replaced by 0.0001 at every Connect to an
+    instrument whose range list spells it 0.001: the check compared
+    spellings, not values. A newcomer then ran a 1 kOhm sample into a
+    0.1 mA limit without having changed anything."""
+    ranges = ["1e-06", "0.0001", "0.001", "0.1"]
+    check("a range list keeps a typed value it does not list",
+          _settle("1e-3", ranges, False, True) == ("1e-3", []))
+    check("or one between its ranges",
+          _settle("2m", ranges, False, True) == ("2m", []))
+    check("a menu takes it by value, in the menu's spelling",
+          _settle("2.5e-5", ["2.5e-05", "0.0025"], True, True)
+          == ("2.5e-05", []))
+
+    value, said = _settle("1e-3", ["2.5e-05", "0.0025"], True, True)
+    check("a value off the menu is replaced, safest first",
+          value == "2.5e-05", value)
+    check("and the console says so",
+          len(said) == 1 and "1e-3" in said[0] and "the stand-in" in said[0],
+          f"{said}")
+    value, said = _settle("abc", ranges, False, True)
+    check("an unreadable value is replaced by the middle range",
+          value == "0.001" and len(said) == 1, f"{value} {said}")
+
+
+def test_a_mode_change_resets_the_compliance(check):
+    """Amps become volts: the number in the box meant something else."""
+    volts = ["0.2", "2", "20", "200"]
+    check("not listed: the middle of a range list",
+          _settle("1e-3", volts, False, False) == ("20", []))
+    check("not listed: the head of a menu",
+          _settle("1e-3", ["2.5e-05", "0.0025"], True, False)
+          == ("2.5e-05", []))
+    check("listed: kept", _settle("2", volts, False, False) == ("2", []))
 
 
 def test_a_protection_only_compliance_leaves_the_range_to_the_instrument(

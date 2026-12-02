@@ -70,7 +70,6 @@ TRANSPORTS = {
 # instrument it may never find out - so this is chosen from the driver
 # when auto-detection works and left off when it does not.
 ERROR_QUERIES = {
-    "Keithley2450": ":SYST:ERR?",
     "Keithley2401": ":SYST:ERR?",
     "Keithley2611A": "print(errorqueue.next())",
     "GWInstekGSM20H10": "SYST:ERR:ALL?",

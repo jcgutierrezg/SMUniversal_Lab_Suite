@@ -296,8 +296,9 @@ def _real_start_delay_when_marked(request, monkeypatch,
 def _save_folder_is_never_the_real_home(monkeypatch, tmp_path):
     """Point every app built in a test at a throwaway save folder.
 
-    `LabApp` defaults `storage_path` to the user's home directory, which
-    is right in production and wrong in a test: the suite would scan -
+    `LabApp` defaults `storage_path` to `~/Documents` (or `~` where
+    there is none), which is right in production and wrong in a test:
+    the suite would scan -
     and could in principle write to - whatever happens to be sitting in
     the developer's or the CI runner's home.
 

@@ -12,9 +12,10 @@ A. **The dialect is really this instrument's.** Sending 2400-family
    mode it is not in, so a Keithley spelling is logged, ignored, and the
    previous setting stays in force. So these assert the exact strings
    *and* the absence of the other drivers' spellings. Compliance is the
-   sharp case: `:SENS:CURR:PROT` here versus `:SOUR:CURR:ILIM` on a
-   2450, and a sweep run with the compliance silently left at its reset
-   value of 100 µA would clamp and still draw a convincing line.
+   sharp case: `:SENS:CURR:PROT` here versus `:SOUR:CURR:ILIM` on
+   newer Keithley SMUs, and a sweep run with the compliance silently
+   left at its reset value of 100 µA would clamp and still draw a
+   convincing line.
 
 B. **Three reset defaults get overridden.** `*RST` is mandatory on
    connect, so each of these is correct only because it is re-sent
@@ -257,10 +258,10 @@ def sent_matching(transport, fragment):
 def test_compliance_is_sense_side_not_source_side(check):
     """The sharpest dialect difference in the whole driver.
 
-    A 2450 sets compliance as a source limit. Send that spelling here
-    and nothing raises - the command is logged and ignored, and the
-    compliance stays at its 100 µA reset value. A sweep then clamps and
-    still draws a clean line.
+    Newer Keithley SMUs set compliance as a source limit. Send that
+    spelling here and nothing raises - the command is logged and
+    ignored, and the compliance stays at its 100 µA reset value. A
+    sweep then clamps and still draws a clean line.
     """
     transport, smu = fresh()
     smu.set_current_limit(0.05)
@@ -271,7 +272,7 @@ def test_compliance_is_sense_side_not_source_side(check):
           f"sent: {transport.sent}")
     check("voltage compliance is sense-side",
           any(":SENS:VOLT:PROT" in line for line in transport.sent))
-    check("no 2450 source-limit spelling",
+    check("no source-limit spelling",
           not sent_matching(transport, "ILIM"),
           f"found: {sent_matching(transport, 'ILIM')}")
     check("no 2400 :SOUR:CURR:PROT spelling",

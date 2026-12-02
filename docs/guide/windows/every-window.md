@@ -32,7 +32,8 @@ its natural size, as in the pictures.
    table until you save or discard them, so a spoiled run can be deleted
    before anything is written.
 5. **Save.** Press **Save snapshot → CSV**. Nothing reaches the disk until
-   you do.
+   you do. Files go to your **Documents** folder until you choose another
+   with **Save path...**, which also makes a folder for the day inside it.
 
 <!-- generated:controls shared -->
 ## Header strip

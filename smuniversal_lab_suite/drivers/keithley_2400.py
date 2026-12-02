@@ -12,7 +12,7 @@ session on a 2400 says otherwise (see the note in the series file).
 What the extra range changes
 ----------------------------
 The 2400 adds a 200 V source and measure range (±210 V / ±211 V) to the
-2401's three, and with it the same corner the 2450 has: 21 V at 1.05 A,
+2401's three, and with it the same corner the GSM-20H10 has: 21 V at 1.05 A,
 or 210 V at 105 mA, never both - 22 W. The manual's Figure 6-3 draws the
 two boxes. `power_envelope` declares them, so a run asking for 1 A of
 compliance above 21 V is refused before anything is sent.
@@ -51,7 +51,7 @@ class Keithley2400(Keithley2400Series):
         voltage_ranges=[0.2, 2.0, 20.0, 200.0],
         current_ranges=[1e-6, 1e-5, 1e-4, 1e-3, 1e-2, 1e-1, 1.0],
         # 21 V at 1.05 A, or 210 V at 105 mA - not both maxima at once.
-        # The same corner as the 2450's.
+        # The same corner as the GSM-20H10's.
         power_envelope=[(21.0, 1.05), (210.0, 0.105)],
     )
 

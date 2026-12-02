@@ -112,13 +112,35 @@ pre {
   max-width: 1440px;
 }
 
-/* The instrument comparison: nine columns side by side. */
+/* The instrument comparison: every instrument side by side, far wider
+ * than a screen. */
 .instrument-matrix table:not([class]) {
   font-size: 0.68rem;
 }
 
 .instrument-matrix table:not([class]) td:first-child {
   white-space: nowrap;
+}
+
+/* The row names stay in view while the table scrolls sideways, so the
+ * twelfth column still says what its numbers are. Opaque, or the cells
+ * scrolling under them would show through. The theme makes the table
+ * its own scroll box, which never scrolls - the wrapper around it does -
+ * and a sticky cell sticks to the nearest scroll box, so that one goes. */
+.instrument-matrix table:not([class]) {
+  overflow: visible;
+}
+
+.instrument-matrix table:not([class]) th:first-child,
+.instrument-matrix table:not([class]) td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  border-right: 1px solid var(--app-rule);
+}
+
+.instrument-matrix table:not([class]) td:first-child {
+  background-color: var(--md-default-bg-color);
 }
 
 .instrument-matrix table:not([class]) th,
