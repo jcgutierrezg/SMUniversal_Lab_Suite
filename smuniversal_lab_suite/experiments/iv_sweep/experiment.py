@@ -50,6 +50,7 @@ from smuniversal_lab_suite.core.gui.widgets import (
     refresh_remote_sense,
     refresh_source_modes,
     require_source_mode,
+    settle_compliance,
 )
 from smuniversal_lab_suite.core.limits import parse_si
 from smuniversal_lab_suite.core.progress import (
@@ -166,7 +167,7 @@ class IVSweepExperiment(Experiment):
             if text:
                 self.log(f"{driver.DISPLAY_NAME}: {text}")
 
-        self._refresh_compliance_values(driver)
+        self._refresh_compliance_values(driver, keep_typed=True)
         self._refresh_capabilities(driver)
         self.log(f"Ranges loaded from {driver.DISPLAY_NAME}")
 
@@ -210,10 +211,12 @@ class IVSweepExperiment(Experiment):
             self.ovp_combo.config(state="disabled")
             self.ovp_var.set("n/a")
 
-    def _refresh_compliance_values(self, driver=None):
+    def _refresh_compliance_values(self, driver=None, keep_typed=False):
         """Fill the compliance dropdown with values the connected
         instrument can actually reach, in the units the current mode
-        needs."""
+        needs. `keep_typed` at Connect, where the quantity is unchanged
+        and the operator's value should survive - see
+        `settle_compliance()`."""
         if driver is None:
             driver = self.app.instruments.get("source")
         if driver is None or driver.LIMITS is None:
@@ -225,11 +228,11 @@ class IVSweepExperiment(Experiment):
             else FALLBACK_VOLTAGE_COMPLIANCE)
         self.compliance_combo.config(values=values,
                                      state="readonly" if menu else "normal")
-        if self.compliance_var.get() not in values and values:
-            # A menu is ordered safest first; a range list is not, and
-            # its middle is the long-standing starting point.
-            self.compliance_var.set(values[0] if menu
-                                    else values[len(values) // 2])
+        # A menu is ordered safest first; a range list is not, and its
+        # middle is the long-standing starting point.
+        settle_compliance(self.compliance_var, values, menu,
+                          keep_typed=keep_typed, log=self.log,
+                          instrument=driver.DISPLAY_NAME)
 
     # ---- mode handling ----
     def on_mode_changed(self):

@@ -12,10 +12,12 @@ Van der Pauw and Hall each still define a private `_label()` doing this;
 they were written before this module existed and are left alone rather
 than churned. New panels should use these.
 """
+import math
 import tkinter as tk
 from tkinter import ttk
 
 from smuniversal_lab_suite.core.gui.tooltips import HELP, tip
+from smuniversal_lab_suite.core.limits import parse_si
 from smuniversal_lab_suite.core.ranges import AUTO
 
 
@@ -336,6 +338,51 @@ def compliance_values(driver, mode, fallback):
     ranges = (limits.current_ranges if limited == "current"
               else limits.voltage_ranges)
     return [f"{r:g}" for r in sorted(ranges)], False
+
+
+def settle_compliance(var, values, menu, keep_typed=False, log=None,
+                      instrument="the instrument"):
+    """Put a usable value in the compliance box after its list changes.
+
+    `values` and `menu` are what `compliance_values()` returned. With
+    `keep_typed` false - the quantity it limits has just changed, amps
+    for volts or back - anything not already in the list is replaced:
+    the number in the box meant something else a moment ago.
+
+    With `keep_typed` true - the same quantity, a new instrument - the
+    operator's value stays wherever it still means something. On a menu
+    it is matched by value, not by spelling, so `1e-3` finds `0.001`
+    (house rule 9). Off a menu any positive number stays: the list is
+    only a starting point, and a value the instrument cannot reach is
+    refused at Run with a reason. Only a value that cannot stand is
+    replaced, and the console says so, so a compliance never changes
+    without a word.
+    """
+    if not values:
+        return
+    current = var.get().strip()
+    if current in values:
+        return
+    default = values[0] if menu else values[len(values) // 2]
+    if not keep_typed:
+        var.set(default)
+        return
+
+    try:
+        typed = float(parse_si(current))
+    except ValueError:
+        typed = None
+    if typed is not None and typed > 0:
+        if not menu:
+            return
+        for value in values:
+            if math.isclose(float(value), typed, rel_tol=1e-9):
+                var.set(value)
+                return
+    var.set(default)
+    if log is not None and current:
+        log(f"Compliance changed from {current} to {default}: "
+            f"{current} is not a compliance {instrument} offers.")
 
 
 def measure_range_for(driver, compliance):

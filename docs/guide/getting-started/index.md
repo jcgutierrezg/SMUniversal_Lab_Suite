@@ -118,11 +118,19 @@ If it is not, stop and find out why before measuring a real sample.
 [Troubleshooting](../troubleshooting.md) has the usual causes. Save the
 run if you want a record that the setup was checked that day.
 
+**Practising in Demo?** The same steps work without an instrument (see
+below), with two changes, because the simulated sample is 1 kΩ rather
+than 10 kΩ. Set the compliance to `2e-3` (2 mA): at 1 mA, ±1 V across
+1 kΩ sits exactly on the limit and the run is flagged for compliance.
+And expect **R** close to 1 kΩ, not 10 kΩ.
+
 ## Trying it without an instrument
 
 Every window runs without hardware. In **Instruments**, set the
 connection to **Demo** and press **Connect**, or choose **Run demo
-instead** when a connection fails. The readings come from a simulated
+instead** when a connection fails. If nothing is plugged in, the address
+list is empty and **Connect** only asks for an address, so choose
+**Demo** in the connection list first. The readings come from a simulated
 1 kΩ resistor, and the status reads **DEMO - simulated** so a demo run is
 never mistaken for a measurement.
 
