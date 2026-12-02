@@ -9,7 +9,7 @@ import smuniversal_lab_suite.experiments.vanderpauw.experiment as vdp_experiment
 from smuniversal_lab_suite.core.base_app import LabApp
 from smuniversal_lab_suite.core.parameters import VanDerPauwParameters
 from smuniversal_lab_suite.core.transports.base import Transport
-from smuniversal_lab_suite.drivers.keithley_2450 import Keithley2450
+from smuniversal_lab_suite.drivers.keithley_2400 import Keithley2400
 from smuniversal_lab_suite.drivers.keithley_2611a import Keithley2611A
 from smuniversal_lab_suite.experiments.vanderpauw.experiment import (
     VanDerPauwExperiment,
@@ -42,7 +42,7 @@ EXPECTED_OHM = 1234.0
 
 def test_two_dialects_agree(check):
     results = {}
-    for drv_cls, idn in [(Keithley2450, "KEITHLEY,MODEL 2450,1,1.0"),
+    for drv_cls, idn in [(Keithley2400, "KEITHLEY INSTRUMENTS INC.,MODEL 2400,1,1.0"),
                          (Keithley2611A, "Keithley, Model 2611A, 1, 3.0")]:
         root = tk.Tk()
         app = LabApp(root, VanDerPauwExperiment)

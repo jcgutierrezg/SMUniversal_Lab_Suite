@@ -203,13 +203,13 @@ def test_a_connect_teaches_the_dropdown_what_answered():
     try:
         # A GPIB address with nothing recorded against it.
         assert addresses.describe("GPIB0::18::INSTR", PORTS) is None
-        addresses.remember("GPIB0::18::INSTR", "Keithley 2450", PORTS)
-        assert addresses.describe("GPIB0::18::INSTR", PORTS) == "Keithley 2450"
+        addresses.remember("GPIB0::18::INSTR", "Keithley 2400", PORTS)
+        assert addresses.describe("GPIB0::18::INSTR", PORTS) == "Keithley 2400"
 
         # What answered outranks the wiring table, which is somebody's
         # note about how things were plugged in last time.
-        addresses.remember("GPIB0::24::INSTR", "Keithley 2450", PORTS)
-        assert addresses.describe("GPIB0::24::INSTR", PORTS) == "Keithley 2450"
+        addresses.remember("GPIB0::24::INSTR", "Keithley 2400", PORTS)
+        assert addresses.describe("GPIB0::24::INSTR", PORTS) == "Keithley 2400"
     finally:
         addresses.LEARNED.clear()
 

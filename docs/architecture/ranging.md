@@ -19,7 +19,7 @@ An SMU has two quantities and two directions, so it has four ranges:
 
 Before Wave 6d there were two methods, `set_current_range()` and <!-- lint-ok -->
 `set_voltage_range()`, documented as setting a *measurement* range — <!-- lint-ok -->
-and the 2450 driver's `set_current_range()` sent a *source* range. <!-- lint-ok -->
+and one SCPI driver's `set_current_range()` sent a *source* range. <!-- lint-ok -->
 4PP and Van der Pauw called it as though it meant source; IV sweep
 called it the documented way.
 

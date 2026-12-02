@@ -40,7 +40,7 @@ from smuniversal_lab_suite.core.transports.minismu_transport import (
     MiniSMUTransport,
     _version_tuple,
 )
-from smuniversal_lab_suite.drivers.keithley_2450 import Keithley2450
+from smuniversal_lab_suite.drivers.keithley_2401 import Keithley2401
 from smuniversal_lab_suite.drivers.registry import driver_for_idn
 from smuniversal_lab_suite.drivers.undalogic_minismu import (
     FIRMWARE_FOUR_WIRE,
@@ -392,9 +392,10 @@ def test_identification(check):
     idn = "Undalogic,miniSMU MS01,SN0001,v1.5.0"
     check("*IDN? resolves to the miniSMU driver",
           driver_for_idn(idn) is UndalogicMiniSMU, f"got {driver_for_idn(idn)}")
-    check("a 2450 reply still resolves to the 2450",
-          driver_for_idn("KEITHLEY INSTRUMENTS,MODEL 2450,04412345,1.7.12b")
-          is Keithley2450)
+    check("a 2401 reply still resolves to the 2401",
+          driver_for_idn("KEITHLEY INSTRUMENTS INC.,MODEL 2401,4084766,"
+                         "A01 Aug 25 2011")
+          is Keithley2401)
     check("the firmware version is parsed out of the identity",
           smu.firmware() == (1, 5, 0), f"{smu.firmware()}")
 

@@ -10,9 +10,9 @@ fit describes the sentinel and the R-squared describes how well.
 
 **This file exists because the code was wrong.** The handling lived on
 the GSM driver alone. When the B2901A became the second instrument to
-need it, a diagnostic across every registered driver found the 2450,
-2401, 2611A and U2722A all returning both sentinels straight through, in
-both columns. Reading the code had suggested as much; running it settled
+need it, a diagnostic across every registered driver found the 2401,
+2611A, U2722A and a driver since removed all returning both sentinels
+straight through, in both columns. Reading the code had suggested as much; running it settled
 it. The constant then moved to `BaseSMU`.
 
 So the test is written the way it is on purpose - **discovered from the
@@ -54,7 +54,6 @@ EXEMPT = {
 
 #: *IDN? replies, so each driver resolves and configures normally.
 IDNS = {
-    "Keithley2450": "KEITHLEY INSTRUMENTS,MODEL 2450,04412345,1.7.12b",
     "Keithley2401": "KEITHLEY INSTRUMENTS,MODEL 2401,01234567,C32",
     "Keithley2400": "KEITHLEY INSTRUMENTS,MODEL 2400,01234567,C32",
     "Keithley2611A": "Keithley Instruments,MODEL 2611A,1398687,1.4.2",

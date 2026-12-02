@@ -31,8 +31,8 @@ on this instrument produce a tidy, plausible, incorrect dataset:
 3. **A neighbour's spelling.** SCPI instruments log an unrecognised
    command and carry on with the previous setting. So the tests assert
    the exact strings sent, including the channel list and its
-   whitespace, and assert that the 2450, 2401 and GSM spellings are
-   absent.
+   whitespace, and assert that the source-limit, 2401 and GSM spellings
+   are absent.
 
 The instrument is faked; the driver under test is the one that will run
 on the bench.
@@ -42,7 +42,7 @@ import time
 from smuniversal_lab_suite.core.gui.widgets import apply_remote_sense
 from smuniversal_lab_suite.core.transports.base import Transport
 from smuniversal_lab_suite.drivers.gwinstek_gsm20h10 import GWInstekGSM20H10
-from smuniversal_lab_suite.drivers.keithley_2450 import Keithley2450
+from smuniversal_lab_suite.drivers.keithley_2401 import Keithley2401
 from smuniversal_lab_suite.drivers.keysight_u2722a import KeysightU2722A
 from smuniversal_lab_suite.drivers.registry import driver_for_idn
 
@@ -268,9 +268,10 @@ def test_identification(check):
     idn = "Keysight Technologies,U2722A,MY62030002,1.06"
     check("*IDN? resolves to the U2722A driver",
           driver_for_idn(idn) is KeysightU2722A, f"got {driver_for_idn(idn)}")
-    check("a 2450 reply still resolves to the 2450",
-          driver_for_idn("KEITHLEY INSTRUMENTS,MODEL 2450,04412345,1.7.12b")
-          is Keithley2450)
+    check("a 2401 reply still resolves to the 2401",
+          driver_for_idn("KEITHLEY INSTRUMENTS INC.,MODEL 2401,4084766,"
+                         "A01 Aug 25 2011")
+          is Keithley2401)
     check("a GSM reply still resolves to the GSM",
           driver_for_idn("GW INSTEK,GSM-20H10,GEW852313,V1.10")
           is GWInstekGSM20H10)
@@ -352,7 +353,7 @@ def test_channel_list(check):
 def test_dialect_differs_from_its_neighbours(check):
     sent = " | ".join(t.sent)
     check("compliance uses SOUR:CURR:LIM", "SOUR:CURR:LIM" in sent)
-    check("does NOT use the 2450 spelling", "SOUR:VOLT:ILIM" not in sent)
+    check("does NOT use the source-limit spelling", "SOUR:VOLT:ILIM" not in sent)
     check("does NOT use the 2401 spelling", "SENS:CURR:PROT" not in sent)
     check("does NOT use the GSM spelling", "SENS:CURR:DC:PROT:LEV" not in sent)
     check("NPLC has no :DC: infix", "SENS:CURR:NPLC" in sent
@@ -1062,7 +1063,7 @@ def test_sensing_is_wiring(check):
     check("and says what the wiring is",
           KeysightU2722A.fixed_sense() == "4-wire (hardwired)")
     check("the other drivers still declare a real control",
-          Keithley2450.supports_remote_sense_control()
+          Keithley2401.supports_remote_sense_control()
           and GWInstekGSM20H10.supports_remote_sense_control())
 
     t9 = U2722ATransport()
@@ -1085,7 +1086,7 @@ def test_sensing_is_wiring(check):
           apply_remote_sense(smu9, True) == "4-wire (hardwired)")
     # On an instrument that can switch, the same helper reports the choice.
     check("and reports the real choice on an instrument that can switch",
-          apply_remote_sense(Keithley2450(U2722ATransport()), False) == "2-wire")
+          apply_remote_sense(Keithley2401(U2722ATransport()), False) == "2-wire")
 
     # ---------------------------------------------------------------
     # J. a rejected setup stops the run instead of producing data

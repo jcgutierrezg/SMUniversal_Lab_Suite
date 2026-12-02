@@ -15,11 +15,3 @@ This compares a digest of what the driver's **code does** against the `bench_cod
 | - | - | - | nothing owed |
 
 Run `uv run tools/smu_checkup.py --address <addr> --trace`, then copy `last_bench`, `bench_code` and `bench_result` from the report header into the instrument's note and rebuild.
-
-## No checkup is possible
-
-Not owed, and not waiting for anyone. There is no access to these instruments, so no session can be run - the drivers are kept working offline and the rows below will not clear.
-
-| Instrument | Driver | Status | Why |
-|---|---|---|---|
-| Keithley 2450 | `drivers/keithley_2450.py` | unavailable | there is no access to this instrument - it is not in this lab, and the hardware belongs to another group |

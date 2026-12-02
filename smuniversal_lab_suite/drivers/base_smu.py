@@ -2,11 +2,11 @@
 The SMU driver contract.
 
 Every driver implements these methods in its own command dialect. A
-Keithley 2450 speaks SCPI (":SOUR:CURR:LEV 1e-4"); a 2611A speaks TSP
+Keithley 2400 speaks SCPI (":SOUR:CURR:LEV 1e-4"); a 2611A speaks TSP
 ("smu.source.leveli = 1e-4"). Measurement code calls
 `smu.set_current_level(1e-4)` and never learns which.
 
-This is the pin-compatible-part idea: a 2450 and a 2611A aren't the same
+This is the pin-compatible-part idea: a 2400 and a 2611A aren't the same
 chip, but if they present the same footprint, the board around them
 doesn't care.
 

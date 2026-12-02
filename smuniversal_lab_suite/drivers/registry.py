@@ -4,7 +4,7 @@ knows how to drive it.
 
 Every SCPI and TSP instrument answers *IDN? with a string like:
 
-    KEITHLEY INSTRUMENTS,MODEL 2450,04412345,1.7.12b
+    KEITHLEY INSTRUMENTS INC.,MODEL 2401,4084766,A01 Aug 25 2011
 
 so connecting becomes: open the transport, ask who's there, look up the
 driver. Plug in whatever's on the bench and the app works out the rest.
@@ -59,7 +59,6 @@ from smuniversal_lab_suite.drivers.keithley_236 import Keithley236
 from smuniversal_lab_suite.drivers.keithley_487 import Keithley487
 from smuniversal_lab_suite.drivers.keithley_2400 import Keithley2400
 from smuniversal_lab_suite.drivers.keithley_2401 import Keithley2401
-from smuniversal_lab_suite.drivers.keithley_2450 import Keithley2450
 from smuniversal_lab_suite.drivers.keithley_2611a import Keithley2611A
 from smuniversal_lab_suite.drivers.keithley_2635b import Keithley2635B
 from smuniversal_lab_suite.drivers.keithley_6485 import Keithley6485
@@ -80,7 +79,6 @@ from smuniversal_lab_suite.drivers.undalogic_minismu import UndalogicMiniSMU
 #: comes back. Everything here implements `BaseSMU`, and the contract
 #: suites iterate this list rather than the union.
 KNOWN_SMUS = [
-    Keithley2450,
     Keithley2401,
     Keithley2611A,
     Keithley2635B,

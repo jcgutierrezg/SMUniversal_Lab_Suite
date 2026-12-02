@@ -42,7 +42,7 @@ class SMULimits:
     optional fields below carry anything.
 
     `max_voltage` / `max_current` are the headline numbers. `power_envelope`
-    covers the fact that most SMUs can't do both at once: a 2450 does 200 V
+    covers the fact that most SMUs can't do both at once: a 2400 does 200 V
     at ~105 mA *or* 20 V at 1 A, not 200 V at 1 A. Each entry is a
     (max_volts, max_amps) corner of the operating region; a request passes
     if it fits inside at least one corner.

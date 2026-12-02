@@ -320,8 +320,8 @@ output on by itself on a measurement trigger. The driver disables that
 on every reset. If you drive this instrument from your own script rather
 than through the app, **send `:OUTP:ON:AUTO 0` first.**
 
-**Compliance is sense-side here** — `:SENS:CURR:PROT`, where a 2450 uses
-a source limit. Send the Keithley spelling and the B2901A logs it,
+**Compliance is sense-side here** — `:SENS:CURR:PROT`, where newer Keithley
+SMUs use a source limit. Send the Keithley spelling and the B2901A logs it,
 ignores it, and leaves the compliance at its reset value; a sweep that
 then clamps still draws a convincing straight line.
 

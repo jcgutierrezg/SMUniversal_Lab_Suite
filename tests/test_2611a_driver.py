@@ -381,9 +381,9 @@ def test_instruments_without_an_interlock_say_nothing(check):
     """Declared per model, not inferred from the dialect - the note has
     to be absent on instruments that have no such line, or it becomes
     noise everybody learns to skip."""
-    from smuniversal_lab_suite.drivers.keithley_2450 import Keithley2450
+    from smuniversal_lab_suite.drivers.keithley_2401 import Keithley2401
     from smuniversal_lab_suite.drivers.keysight_u2722a import KeysightU2722A
-    for cls in (Keithley2450, KeysightU2722A):
+    for cls in (Keithley2401, KeysightU2722A):
         check(f"{cls.__name__} declares none",
               cls.INTERLOCK_ABOVE_V is None)
         check(f"{cls.__name__} prints nothing",

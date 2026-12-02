@@ -8,11 +8,11 @@ vendor ID, and `gew...` is their serial prefix.
 
 Why this needs its own file
 ---------------------------
-It is SCPI, like the 2450 and the 2401 next door, and it is *nearly*
+It is SCPI, like the 2401 and the U2722A next door, and it is *nearly*
 the 2400 dialect - but "nearly" is the problem. Compare compliance:
 
-    2450    :SOUR:VOLT:ILIM 1e-3
     2401    :SENS:CURR:PROT 1e-3
+    U2722A  :SOUR:CURR:LIM 1e-3
     GSM     :SENS:CURR:DC:PROT:LEV 1e-3
 
 Three spellings of one idea. Send the wrong one and the instrument logs
@@ -24,7 +24,7 @@ class with `if model ==` branches.
 
 Envelope
 --------
-+/-210 V, +/-1.05 A, 22 W, four-quadrant. Same corner shape as the 2450:
++/-210 V, +/-1.05 A, 22 W, four-quadrant. Same corner shape as the 2400:
 21 V at 1.05 A *or* 210 V at 105 mA, never both maxima at once.
 
 Sweeps
@@ -94,7 +94,7 @@ class GWInstekGSM20H10(BaseSMU):
         max_current=1.05,
         # Four source ranges and seven current ranges, per the manual's
         # range tables. Note there is no 20 mV range - the family starts
-        # at 200 mV, unlike the 2450.
+        # at 200 mV, as the 2400 family does.
         voltage_ranges=[0.2, 2.0, 20.0, 200.0],
         current_ranges=[1e-6, 1e-5, 1e-4, 1e-3, 1e-2, 1e-1, 1.0],
         # 22 W four-quadrant: 21 V at 1.05 A, or 210 V at 105 mA
@@ -645,7 +645,7 @@ class GWInstekGSM20H10(BaseSMU):
         """Integration time, on both sense functions.
 
         Note the `:DC:` infix - this family spells the sense subsystem
-        `SENS:CURR:DC:...` where the 2450 and 2401 use `SENS:CURR:...`.
+        `SENS:CURR:DC:...` where the 2400 and 2401 use `SENS:CURR:...`.
         The original sent `SENS:CURR:DC:NPLC 1` and it worked, which
         pins the spelling for the current side; the voltage side is the
         matching form.

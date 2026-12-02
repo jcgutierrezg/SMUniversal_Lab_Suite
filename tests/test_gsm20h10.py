@@ -2,7 +2,7 @@ import time
 
 """The GW Instek GSM-20H10 driver: its dialect, and its sweeps.
 
-1. The dialect really is distinct. Sending 2450 or 2401 syntax to this
+1. The dialect really is distinct. Sending 2401 or source-limit syntax to this
    instrument would not raise - it would be logged, ignored, and the
    previous compliance kept. So the test asserts the exact spellings
    rather than merely that a sweep came back.
@@ -17,7 +17,8 @@ the bench.
 """
 from smuniversal_lab_suite.core.transports.base import Transport
 from smuniversal_lab_suite.drivers.gwinstek_gsm20h10 import GWInstekGSM20H10
-from smuniversal_lab_suite.drivers.keithley_2450 import Keithley2450
+from smuniversal_lab_suite.drivers.keithley_2401 import Keithley2401
+from smuniversal_lab_suite.drivers.keysight_u2722a import KeysightU2722A
 from smuniversal_lab_suite.drivers.registry import driver_for_idn
 
 SAMPLE_OHM = 470.0
@@ -267,9 +268,10 @@ def test_identification(check):
     check("*IDN? resolves to the GSM driver",
           driver_for_idn(idn) is GWInstekGSM20H10,
           f"got {driver_for_idn(idn)}")
-    check("a 2450 reply still resolves to the 2450",
-          driver_for_idn("KEITHLEY INSTRUMENTS,MODEL 2450,04412345,1.7.12b")
-          is Keithley2450)
+    check("a 2401 reply still resolves to the 2401",
+          driver_for_idn("KEITHLEY INSTRUMENTS INC.,MODEL 2401,4084766,"
+                         "A01 Aug 25 2011")
+          is Keithley2401)
 
     # ---------------------------------------------------------------
     # B. the dialect is genuinely its own
@@ -286,15 +288,16 @@ def test_dialect_differs_from_its_neighbours(check):
     sent = " | ".join(gsm_t.sent)
     check("compliance uses SENS:CURR:DC:PROT:LEV",
           "SENS:CURR:DC:PROT:LEV" in sent)
-    check("does NOT use the 2450 spelling", "SOUR:VOLT:ILIM" not in sent)
+    check("does NOT use the source-limit spelling", "SOUR:VOLT:ILIM" not in sent)
     check("does NOT use the 2401 spelling", "SENS:CURR:PROT " not in sent)
     check("NPLC carries the :DC: infix", "SENS:CURR:DC:NPLC" in sent)
 
     k_t = GSMTransport()
-    k = Keithley2450(k_t)
+    k = Keithley2401(k_t)
     k.set_current_limit(1e-3)
-    check("the 2450 driver still sends its own spelling",
-          any("SOUR:VOLT:ILIM" in s for s in k_t.sent))
+    check("the 2401 driver still sends its own spelling",
+          any(":SENS:CURR:PROT" in s and ":DC:" not in s for s in k_t.sent),
+          f"{k_t.sent}")
 
     # ---------------------------------------------------------------
     # C. capability declarations
@@ -306,8 +309,8 @@ def test_capabilities(check):
     check("declares OVP support", GWInstekGSM20H10.supports_ovp())
     check("20 V is the default OVP choice, matching the original's MIN",
           GWInstekGSM20H10.OVP_CHOICES[0] == "20")
-    check("the 2450 has NPLC but no OVP control",
-          Keithley2450.supports_nplc() and not Keithley2450.supports_ovp())
+    check("the 2401 has NPLC but no OVP control",
+          Keithley2401.supports_nplc() and not Keithley2401.supports_ovp())
     check("NPLC clamps above the range",
           GWInstekGSM20H10.clamp_nplc(50) == 10.0)
     check("NPLC clamps below the range",
@@ -483,7 +486,7 @@ def test_compliance_trip(check):
     check("reports True when compliance was hit",
           smu7.compliance_tripped() is True)
     check("a driver with no such query says None, not False",
-          Keithley2450(GSMTransport()).compliance_tripped() is None)
+          KeysightU2722A(GSMTransport()).compliance_tripped() is None)
 
 
 def test_the_trip_query_follows_the_sourced_function(check):

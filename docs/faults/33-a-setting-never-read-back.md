@@ -95,7 +95,7 @@ should try at the bench - is the honest answer until then.
 
 The contract is closed; the per-driver spellings are not. Range readback
 is implemented on the 2611A, 2635B and GSM-20H10 and `unsupported` on
-the 2401, 2450, B2901A and miniSMU; no range readback anywhere is yet
+the 2401, B2901A and miniSMU; no range readback anywhere is yet
 `TRUSTED`. See [technical debt](../open/technical-debt.md).
 
 ## Evidence

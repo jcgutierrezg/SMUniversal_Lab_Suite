@@ -468,7 +468,6 @@ PLANS = {
                       probe_function_change_drops_output_tsp],
     "GWInstekGSM20H10": [probe_source_range_while_sourcing,
                       probe_abort_is_accepted],
-    "Keithley2450": [probe_function_change_drops_output_scpi],
     "Keithley2401": [probe_source_range_while_sourcing,
                       probe_function_change_drops_output_scpi],
     "DummySMU": [],

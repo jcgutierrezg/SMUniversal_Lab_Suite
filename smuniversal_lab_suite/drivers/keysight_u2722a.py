@@ -190,7 +190,7 @@ class KeysightU2722A(BaseSMU):
     SWEEP_KIND = "software"
 
     # Three channels of 20 V and 120 mA each. Flat maxima: unlike the
-    # 2450 and the GSM there is no corner where one maximum costs you
+    # 2400 and the GSM there is no corner where one maximum costs you
     # the other, so no power_envelope is declared.
     LIMITS = SMULimits(
         max_voltage=20.0,
@@ -1145,8 +1145,8 @@ class KeysightU2722A(BaseSMU):
         functions.
 
         Note the spelling: `SENS:CURR:NPLC`, with no `:DC:` infix. The
-        GSM next door needs `SENS:CURR:DC:NPLC` and the 2450 uses yet
-        another form. Send the wrong one and it is logged and ignored.
+        GSM next door needs `SENS:CURR:DC:NPLC`. Send the wrong one and
+        it is logged and ignored.
         """
         value = self.clamp_nplc(nplc)
         self._write(f"SENS:CURR:NPLC {value}")

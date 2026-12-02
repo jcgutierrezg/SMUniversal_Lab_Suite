@@ -446,7 +446,7 @@ def test_an_smu_is_refused_by_nothing(check):
     """
     from test_sweep_fallback import OhmicTransport
 
-    from smuniversal_lab_suite.drivers.keithley_2450 import Keithley2450
+    from smuniversal_lab_suite.drivers.keithley_2400 import Keithley2400
     from smuniversal_lab_suite.experiments.vanderpauw.experiment import (
         VanDerPauwExperiment,
     )
@@ -457,10 +457,10 @@ def test_an_smu_is_refused_by_nothing(check):
                  samples=SampleRegistry())
     try:
         app.connect_role_manual("source", OhmicTransport(), "fake",
-                                Keithley2450)
-        check("a 2450 connects to Van der Pauw", True)
+                                Keithley2400)
+        check("a 2400 connects to Van der Pauw", True)
     except Exception as exc:
-        check("a 2450 connects to Van der Pauw", False,
+        check("a 2400 connects to Van der Pauw", False,
               f"{type(exc).__name__}: {exc}")
     finally:
         try:

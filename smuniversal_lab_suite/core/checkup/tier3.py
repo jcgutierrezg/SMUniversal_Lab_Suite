@@ -208,8 +208,8 @@ class Tier3Checks:
         #
         # This block used to change function with the output still on
         # and rely on the instrument dropping it - which the 2400 family
-        # does, and which no manual in the suite states for the 2450,
-        # the B2901A or the 2611A. Doing it explicitly makes the
+        # does, and which no manual in the suite states for the B2901A
+        # or the 2611A. Doing it explicitly makes the
         # sequence identical on every model instead of depending on an
         # answer nobody has, and it turns the gap into something that
         # can be measured rather than assumed.

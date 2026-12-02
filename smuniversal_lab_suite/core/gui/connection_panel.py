@@ -120,7 +120,7 @@ def _build_row(app, frame, row, role, description):
 
     address_var = tk.StringVar(value="")
     # Narrow at rest and stretched by the grid when there is room: the
-    # labels are short names ("Keithley 2450 - GPIB0::18::INSTR"), and
+    # labels are short names ("Keithley 2400 - GPIB0::23::INSTR"), and
     # a wide minimum here is width the whole window must find on a
     # machine whose fonts run wide - Linux's DejaVu, on CI.
     address_combo = ttk.Combobox(frame, textvariable=address_var, width=16)

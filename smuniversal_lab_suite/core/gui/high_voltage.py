@@ -6,7 +6,7 @@ An instrument declares the level above which this is asked -
 `Experiment.confirm_terminal_voltage()` after Run, with the highest
 voltage the run can reach: a sweep's ends or a held bias when sourcing
 voltage, the compliance when sourcing current. Every SMU here that can
-exceed 50 V declares 50 V - the Keithley 487 to 505 V, the 2450, 2611A,
+exceed 50 V declares 50 V - the Keithley 487 to 505 V, the 2400, 2611A,
 2635B, GSM-20H10 and B2901A to about 200 V - and none has a working
 interlock on this bench. The decision, 2026-10-15, was to allow such
 runs and to make starting one a deliberate act.

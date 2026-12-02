@@ -30,7 +30,7 @@ guest decides to leave.
 
 Keys are physical connections, not driver objects
 -------------------------------------------------
-Two `Keithley2450` instances pointing at the same GPIB address are two
+Two `Keithley2400` instances pointing at the same GPIB address are two
 Python objects and one instrument. Ownership is therefore keyed on the
 connection - the VISA resource string, the COM port, the miniSMU device
 address - so opening a second experiment window cannot create an

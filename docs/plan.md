@@ -152,9 +152,7 @@ ordering is a decision, not a record, and belongs in a conversation.
   differs from tab to tab, so a split now would be a guess at seams.
   **Trigger:** the first fix that has to be made in more than one
   controller. The same trigger applies to the driver pairs the review
-  named: 2611A/2635B, which it advised leaving separate, and
-  2401/2450, where the 2450 has no instrument on hand to check a shared
-  base against.
+  named: 2611A/2635B, which it advised leaving separate.
 
 Nothing is currently blocked on a decision.
 

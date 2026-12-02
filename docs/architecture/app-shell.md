@@ -87,8 +87,8 @@ that decides whether the dual-SMU long bias is one experiment or two.
 
 `connect_role` auto-detects from `*IDN?` through the registry;
 `connect_role_manual` is the fallback when detection fails, which is
-what an instrument with an unread identity gets — see
-[Keithley 2450](../instruments/keithley-2450.md).
+what an instrument that cannot answer `*IDN?` gets — see
+[Keithley 487](../instruments/keithley-487.md).
 
 ## 4. Ownership
 

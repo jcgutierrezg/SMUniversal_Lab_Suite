@@ -68,7 +68,7 @@ against it, counting which files went red.
 
 | Mutation | Files red | Reading |
 |---|---|---|
-| 2450 `:OUTP ON` → `:OUTP 1` | `test_transition_traces` | zero duplication |
+| A driver's `:OUTP ON` → `:OUTP 1` (driver since removed) | `test_transition_traces` | zero duplication |
 | Sign flip in `hall_voltage()` | `test_hall_math`, `test_calculation_golden`, `test_hall_calculation`, `test_hall_demo` | four questions, one formula |
 | Cancellation branch removed from `RunContext.checkpoint()` | `test_run_control`, `test_iv_lifecycle`, `test_4pp_lifecycle`, `test_hall_lifecycle` | the mutation was partial — see below |
 | `cancel_event.set()` → `pass` | the four above plus `test_vdp_lifecycle` | correct partitioning |

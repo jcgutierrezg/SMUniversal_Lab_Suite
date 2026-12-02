@@ -87,24 +87,6 @@ def overrides(cls, name):
 # belongs in the comment beside it.
 
 LEDGER = {
-    "Keithley2450": {
-        "compliance_readback": False,           # UNVERIFIED, no 2450 in this lab
-        "range_readback": False,    # no confirmed query spelling; the SCPI
-                                    # form is a guess and an unanswered
-                                    # query latches the transport
-        "power_limit_readback": False,   # no power-limit setting on this model
-        "source_level_floor": False,     # sub-count behaviour UNMEASURED
-        "renders_not_sourced": False,           # UNVERIFIED, no 2450 in this lab; default (AUTO) assumed
-        "independent_source_range": True,   # :SOUR:*:RANG exists; UNVERIFIED, no 2450 in this lab
-        "has_measure_range": True,
-        "interlock": False,  # no interlock line
-        "nplc": True,
-        "ovp": False,           # 2450 sets protection via source limit, no OVP menu
-        "high_z": True,
-        "remote_sense_control": True,   # :SYST:RSEN
-        "compliance_trip": False,   # no trip query wired up yet; would be :SENS:CURR:PROT:TRIP?
-        "hardware_sweep": False,    # inherits the BaseSMU software sweep
-    },
     "Keithley2401": {
         "compliance_readback": True,    # :SENS:{CURR,VOLT}:PROT?, the query
                                     # form of the two headers
@@ -583,7 +565,6 @@ MEASURE_RANGE_HOOKS = ["_apply_measure_current_range",
 # unnoticed; promote one to the contract if an experiment ever needs to
 # call it without knowing the model.
 INFORMAL = {
-    "set_terminals": ["Keithley2450", "GWInstekGSM20H10"],
     # The console note printed at connect. iv_sweep already calls this
     # via getattr(), so it is a contract in practice - left informal
     # only because the drivers that have nothing to say don't need it.

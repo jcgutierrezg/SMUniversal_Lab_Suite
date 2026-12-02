@@ -126,7 +126,7 @@ def test_an_edit_to_the_dialect_stales_both_drivers(check):
               "drivers/keithley_2400.py", fleet="smu"))
     check("and an unrelated SMU is not fingerprinted with the series",
           "drivers/keithley_2400_series.py" not in provenance.code_paths_for(
-              "drivers/keithley_2450.py", fleet="smu"))
+              "drivers/gwinstek_gsm20h10.py", fleet="smu"))
 
 
 # ---------------------------------------------------------------

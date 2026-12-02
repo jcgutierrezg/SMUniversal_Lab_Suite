@@ -14,8 +14,8 @@ for both:
     resolution is thrown away.
 
 Same units, same word, different jobs. `set_current_range()` meant the
-first on the 2450 and U2722A, the second on the 2401, 2611A, 2635B,
-GSM-20H10 and B2901A, and both on the miniSMU. Nothing produced a wrong
+first on the U2722A and a driver since removed, the second on the
+2401, 2611A, 2635B, GSM-20H10 and B2901A, and both on the miniSMU. Nothing produced a wrong
 number only because every current-sourcing experiment poured and
 measured the same litre - Van der Pauw sources 1 mA and measures that
 same 1 mA, so both readings of the method gave the right answer by

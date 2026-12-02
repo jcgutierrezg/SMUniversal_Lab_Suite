@@ -24,15 +24,14 @@ code ran as `drivers/keithley_2401.py` until 2026-11-18, when it was
 lifted out unchanged so the 2400 could share it. For the 2400, the
 shared command reference only, until its first checkup.
 
-Same family idea as the 2450, but a different generation, and the
-spelling differs in ways that matter. The 2450 says `:SOUR:CURR:VLIM`
-for compliance; the 2400 series says `:SENS:VOLT:PROT` - a *sense*
-keyword for a *source* concept, which reads oddly until you know the
-history. Sending 2450 syntax to a 2400-series instrument does not
-raise: the instrument logs an error, ignores the command, and carries
-on with the previous compliance. That is exactly the failure this
-driver layer exists to prevent, and the reason the 2450 has a file of
-its own rather than a branch in this one.
+Newer Keithley SMUs say `:SOUR:CURR:VLIM` for compliance; the 2400
+series says `:SENS:VOLT:PROT` - a *sense* keyword for a *source*
+concept, which reads oddly until you know the history. Sending the newer
+syntax to a 2400-series instrument does not raise: the instrument logs
+an error, ignores the command, and carries on with the previous
+compliance. That is exactly the failure this driver layer exists to
+prevent, and the reason a different generation gets a file of its own
+rather than a branch in this one.
 
 Command set taken from the working parts of
 `IV_Meas_2611A_2401_-_Long_bias_Dual_SMU.py`.
@@ -114,7 +113,7 @@ class Keithley2400Series(BaseSMU):
     def set_current_limit(self, amps):
         """Current compliance while sourcing voltage.
 
-        2400-series spelling. `:SOUR:VOLT:ILIM` (the 2450 form) is
+        2400-series spelling. `:SOUR:VOLT:ILIM` (the newer source-limit form) is
         silently ignored here.
         """
         self.transport.write(f":SENS:CURR:PROT {amps:.6e}")
@@ -336,14 +335,13 @@ class Keithley2400Series(BaseSMU):
             f":OUTP:SMOD {'HIMP' if high_z else 'NORM'}")
 
     def set_source_delay(self, seconds):
-        """:SOUR:DEL takes seconds on this family, as on the 2450."""
+        """:SOUR:DEL takes seconds on this family."""
         self.transport.write(f":SOUR:DEL {seconds:.6f}")
 
     NPLC_RANGE = (0.01, 10.0)
 
     def set_nplc(self, nplc):
-        """Integration time. Same spelling as the 2450 here - NPLC is
-        one of the places the two generations agree."""
+        """Integration time, in power-line cycles: `:SENS:CURR:NPLC`."""
         value = self.clamp_nplc(nplc)
         self.transport.write(f":SENS:CURR:NPLC {value:.4f}")
         self.transport.write(f":SENS:VOLT:NPLC {value:.4f}")
