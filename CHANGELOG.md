@@ -41,6 +41,35 @@ The work up to Wave 7 was organised as numbered waves adopting one code
 review. That adoption ended with Wave 7; the numbering continues from
 Wave 8 as a plain sequence number for a unit of work.
 
+## 1.1.17 - A first session for somebody new to the suite
+
+*2026-12-02*
+
+- **Connect keeps the compliance you typed.** The IV sweep compared the
+  box with the instrument's list by spelling, so `1e-3` did not match
+  `0.001` and became `0.0001` at every Connect, without a word. A value
+  is now kept wherever it still means something, matched by value on a
+  menu, and a value that has to be replaced is named in the console.
+  Fixed sourcing matches a menu by value the same way. Changing the
+  source mode still resets the box.
+- **The connection status shows the whole name.** It was fixed at 13
+  characters, which cut "DEMO - simulated" and every longer model name.
+- **Files save to `~/Documents`** until Save path... is used, or to the
+  home folder where there is no Documents folder.
+- **The Keithley 2450 is removed** - driver, registry entry and notes. It
+  was never in this lab and could never be checked.
+- **The plotter is "Plot saved data"** on its card and title bar, as the
+  guide calls it.
+- **`visa_doctor` speaks to a newcomer:** it says when no vendor VISA is
+  installed and that GPIB needs one, hides pyvisa-py's `pip install`
+  hints, and answers a missing library with `uv sync`.
+- **User guide:** a glossary, *Words used in this guide*; *Which
+  instrument for which measurement* for every instrument, per window;
+  *Running a checkup* rewritten for a user, with recording it moved to
+  the commissioning round; the first-measurement recipe says what changes
+  in Demo; and the instrument table keeps its row names in view while it
+  scrolls sideways.
+
 ## 1.1.16 - The stage's port list leaves out COM1 and COM3
 
 *2026-12-02*
