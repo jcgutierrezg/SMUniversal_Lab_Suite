@@ -10,6 +10,7 @@ import tkinter as tk
 import pytest
 
 from smuniversal_lab_suite.core.base_app import LabApp
+from smuniversal_lab_suite.core.gui import temp_panel
 from smuniversal_lab_suite.core.gui.temp_panel import open_stage_window
 from smuniversal_lab_suite.core.identity import SampleRegistry
 from smuniversal_lab_suite.core.ownership import InstrumentOwnership
@@ -45,6 +46,21 @@ def test_the_reading_is_in_the_window_and_the_controls_are_not(app, check):
           app._temp_controls == [])
     check("and no window has been built",
           getattr(app, "temp_window", None) is None)
+
+
+def test_the_port_list_leaves_out_com1_and_com3(app, check, monkeypatch):
+    monkeypatch.setattr(
+        temp_panel.SerialTransport, "list_available",
+        classmethod(lambda cls: ["COM1", "COM3", "COM4", "com3", "COM13"]))
+    app.temp_port_var.set("")
+    open_stage_window(app)
+    temp_panel._refresh_ports(app)
+    app.root.update()
+    offered = list(app.temp_port_combo["values"])
+    check("COM1 and COM3 are not offered, in either case",
+          offered == ["COM4", "COM13"], offered)
+    check("the first port offered is the one picked",
+          app.temp_port_var.get() == "COM4", app.temp_port_var.get())
 
 
 def test_opening_twice_raises_the_same_window(app, check):

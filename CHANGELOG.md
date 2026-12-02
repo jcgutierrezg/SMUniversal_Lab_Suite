@@ -41,6 +41,26 @@ The work up to Wave 7 was organised as numbered waves adopting one code
 review. That adoption ended with Wave 7; the numbering continues from
 Wave 8 as a plain sequence number for a unit of work.
 
+## 1.1.16 - The stage's port list leaves out COM1 and COM3
+
+*2026-12-02*
+
+- **COM1 and COM3 are no longer offered for the temperature stage.** The
+  stage is on neither, so the port dropdown in the Stage window skips
+  them, in either case, and picks the first port that is left. The
+  "serial port(s) available" log line counts only the ports offered.
+
+## 1.1.15 - The Keithley 6485 at the bench
+
+*2026-11-30 to 2026-12-01*
+
+- **The 6485 passed its checkup** on the bench: 71 pass, 0 warn, 0 fail,
+  with its integration-time and range readbacks trusted on bench
+  evidence. Its range readback answers 105% of the range's name, and is
+  now read back as the name. The note records the bench answers.
+- **The 34401A passed its re-run** after the meter base changed, so no
+  checkup is owed.
+
 ## 1.1.15 - The Keithley 6485 picoammeter, driver only
 
 *2026-11-19*

@@ -63,6 +63,17 @@ from smuniversal_lab_suite.devices.temperature_control import (
 # and it's slow enough to be invisible in CPU terms.
 POLL_MS = 200
 
+#: Serial ports never offered for the stage (decided 2026-12-02): the
+#: stage is not on either, so listing them only invites the wrong pick.
+#: Compared without regard to case.
+IGNORED_STAGE_PORTS = frozenset({"COM1", "COM3"})
+
+
+def stage_ports(ports):
+    """`ports` without the ones in `IGNORED_STAGE_PORTS`, order kept."""
+    return [port for port in ports
+            if str(port).strip().upper() not in IGNORED_STAGE_PORTS]
+
 #: What the stage is doing, as a label style. Heating and cooling carry
 #: meaning of their own, so - like the carrier types - they keep their
 #: own hues in both modes rather than taking the experiment's accent.
@@ -243,9 +254,10 @@ def _refresh_ports(app):
     Also runs once at start-up, when the stage window does not exist:
     the log line is worth having in every session, because "0 serial
     port(s) available" is the first thing to read when a stage that was
-    plugged in does not appear.
+    plugged in does not appear. The count is of the ports offered, after
+    `IGNORED_STAGE_PORTS` is taken out.
     """
-    ports = SerialTransport.list_available()
+    ports = stage_ports(SerialTransport.list_available())
     combo = getattr(app, "temp_port_combo", None)
     if combo is not None:
         try:
