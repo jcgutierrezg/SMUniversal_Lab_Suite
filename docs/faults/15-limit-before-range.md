@@ -40,8 +40,9 @@ range is itself what destroys the compliance -
 
 ## Status
 
-Closed on the U2722A. The coupling it is one half of is open in general;
-see fault 23.
+Closed on the U2722A. `tests/test_range_before_limit.py` now pins the
+order in every experiment. The coupling it is one half of remains a
+property of the instruments; see fault 23, since closed in the code.
 
 ## Evidence
 

@@ -31,8 +31,8 @@ pytestmark = [pytest.mark.gui]
 
 
 #: Every real SMU that can exceed 50 V. The simulated one is left out -
-#: there is nothing behind it - and so are the load, which only sinks,
-#: and the supplies, which stop at 35 V.
+#: there is nothing behind it - and so are the loads, which only sink,
+#: and the supplies, which stop at 36 V.
 HAZARDOUS = {"Keithley487", "Keithley236", "Keithley2400",
              "Keithley2611A", "Keithley2635B", "GWInstekGSM20H10",
              "KeysightB2901A", "KeysightB2987A"}

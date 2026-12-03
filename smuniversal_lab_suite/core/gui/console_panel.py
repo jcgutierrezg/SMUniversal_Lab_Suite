@@ -4,8 +4,8 @@ The log every window keeps, and the window it is read in.
 The console used to be a panel at the foot of the window, folded away by
 a checkbox. It is useful during a run and dead weight the rest of the
 time, and on a 1080p screen it was costing ~180 px of the scarcest thing
-the layout has. So it is now a window of its own, opened from the button
-in the header strip.
+the layout has. So it is now a window of its own, opened from the
+Console button at the right of the window's top row.
 
 **Nothing is lost while it is closed.** The lines are the log's, not the
 widget's: `ConsoleLog` holds them, `app.log()` appends to it from any
@@ -80,7 +80,8 @@ class ConsoleLog:
 
 
 def build_console_controls(app, parent):
-    """The Console button and the tooltip switch, for the header strip.
+    """The Console button and the tooltip switch, for the right of the
+    top row (beside the Instruments panel, under any stage strip).
 
     Returns the frame. Sets `app.console_btn`.
     """

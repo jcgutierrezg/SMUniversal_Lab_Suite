@@ -11,7 +11,7 @@ package.
 
 That third column is the one this note was asked for. `core/` has grown
 to the point where several files look like dead code from outside, and
-one of them genuinely is never called — deliberately. Reading it does
+one of them genuinely does nothing unless asked — deliberately. Reading it does
 not say so.
 
 | Module | Holds | Called by | Without it |
@@ -26,8 +26,8 @@ not say so.
 | `core/parameters.py` | Immutable per-run parameter snapshots, SI-suffixed | every experiment | a widget edited mid-run changes what the run claims it did. See [Units: SI inside, convert only at the edges](../rules/05-si-inside.md) |
 | `core/validation.py` | Shared validators for operator-typed fields | every setup panel | `2.5` in an integer box silently becomes 2. See [Operator input goes through `core.validation`](../rules/06-validate-operator-input.md) |
 | `core/units.py` | The unit convention and `UNIT_SUFFIXES` | parameters, the unit test | suffixes get invented per experiment |
-| `core/run_store.py` | `Run`, `RunStore`, the CSV writer, `unique_filename` | every experiment | runs are written as they complete. See [Results and saving — no auto-save, ever](../rules/03-no-auto-save.md) |
-| `core/checkup/` | `Checkup` - the tiered commissioning probe, one module per tier plus `base` and `report`; `probe_levels_for()` - the levels it sources, reconciled against each driver's envelope; `LoadCheckup` and `SupplyCheckup` - the same three tiers for the fleets whose premise differs, chosen by `checkup_for()` | `tools/smu_checkup.py` | a driver is trusted because its tests pass, which is not the same claim. And one probe level for every instrument is a level some instrument cannot express - see [A test level the instrument cannot express](../faults/34-a-probe-the-instrument-cannot-express.md) |
+| `core/run_store.py` | `Run`, `RunStore`, the CSV writer (`unique_filename` is `LabApp`'s) | every experiment | runs are written as they complete. See [Results and saving — no auto-save, ever](../rules/03-no-auto-save.md) |
+| `core/checkup/` | `Checkup` - the tiered commissioning probe, one module per tier plus `base` and `report`; `probe_levels_for()` - the levels it sources, reconciled against each driver's envelope; `LoadCheckup`, `SupplyCheckup` and `MeterCheckup` - the same three tiers for the fleets whose premise differs, chosen by `checkup_for()` | `tools/smu_checkup.py` | a driver is trusted because its tests pass, which is not the same claim. And one probe level for every instrument is a level some instrument cannot express - see [A test level the instrument cannot express](../faults/34-a-probe-the-instrument-cannot-express.md) |
 | `core/readback.py` | The five states an instrument's answer about its own state can be in, and which of them is a pass | `BaseSMU.verify_compliance/verify_range/verify_power_limit`, `core/checkup/` | a setting is a request until something reads it back, and a readback nobody has verified is not evidence. See [A setting reported from the command that was sent](../faults/33-a-setting-never-read-back.md) |
 | `core/provenance.py` | `head_commit()`, `firmware_from_idn()`, `describe()` - which code and which firmware a bench report describes | `tools/smu_checkup.py`, via `core/checkup/`'s report header | a finding is a claim about a version of the code *and* a version of the instrument, and reports recorded neither. Comparing a clean 2026-08-06 GSM-20H10 checkup against a six-failure 2026-08-18 one cost five rounds of hypotheses that a commit sha answers in one line |
 | `core/addresses.py` | `GPIB_MAP`, `USB_IDS`, `SERIAL_IDS`, `keep()`, `label()`, `filtered()` | `core/gui/connection_panel.py` | the dropdown listed whatever a scan returned - TCPIP entries invented by a network scan, phantom motherboard COM ports, `::RAW` duplicates - and spelled the real ones `USB0::8580::125::gew852313::0::INSTR`. Bench wiring, not a fact about the instruments: a wrong entry mislabels a row and nothing more, because identity still comes from `*IDN?` at connect |
@@ -38,9 +38,9 @@ not say so.
 | `core/clamping.py` | `detect_clamping()` and its four tuning constants | `Experiment.check_clamping()`, called by every experiment before it commits | a run that ran into its compliance fits and averages as neatly as one that did not. Reads the data rather than asking the instrument, so it works where there is no compliance flag. The thresholds live here and nowhere else |
 | `core/event_log.py` | JSON Lines record of how every run ended | `experiments/base_experiment.py`, via a sink injected into `RunController` | a cancelled or failed run would leave no trace once the window closed. Records *that* a run happened, never what it measured |
 | `core/launcher.py` | `WINDOWS`, the picker, `main()`, `needs_instrument_lock()` | `main.py`, and the `smu-lab-suite` console script | the application would have no importable entry point. A console script must name `module:function`, and pointing one at `main.py` would install a top-level `main` into site-packages |
-| `core/single_instance.py` | machine-wide lock, taken by `main.py` before any window, and given back when the CSV plotter is chosen - it opens no instrument | `main.py` | two copies could each open the same instruments, each believing it controlled the output state. The lock is held by the OS, not written down, so a crash cannot leave it stuck |
+| `core/single_instance.py` | machine-wide lock, taken by `core/launcher.py`'s `main()` before any window, and given back when the CSV plotter is chosen - it opens no instrument | `core/launcher.py` | two copies could each open the same instruments, each believing it controlled the output state. The lock is held by the OS, not written down, so a crash cannot leave it stuck |
 | `core/version.py` | `__version__`, `app_version()`, `build_id()` | `core/run_store.py`, `core/event_log.py` | stored files could not say which code wrote them. Not read from packaging metadata: `importlib.metadata` needs an installed distribution, and neither a checkout nor a frozen `.exe` is one. The version alone was not enough either — `0.1.0` did not move across every behaviour-changing wave, so `build_id()` welds the commit on (`0.1.0+g5e7308eff34a`, `.dirty` on a modified tree, `+unknown` where it cannot be determined), reusing `core/provenance.py`'s `head_commit()` rather than asking git a second way |
-| `core/thread_guard.py` | Tk-access-from-a-worker diagnostic | **nothing, by design** - opt-in and off | nothing at runtime. It is instrumentation, which is why it looks like dead code |
+| `core/thread_guard.py` | Tk-access-from-a-worker diagnostic | `core/launcher.py`'s `launch()` via `install_from_environment()`, which does nothing unless `SMULAB_TK_THREAD_GUARD` is set - opt-in and off | nothing at runtime. It is instrumentation, which is why it looks like dead code |
 | `core/gui/connection_panel.py` | One row per role the experiment declares | every experiment | each experiment writes its own connection UI |
 | `core/gui/console_panel.py` | The shared scrolling log | `LabApp`, for every tab | see [The console stays](../rules/02-console-stays.md) |
 | `core/gui/temp_panel.py` | The stage panel | experiments that list it in `PANELS` | see [The temperature stage is one line](../rules/04-temperature-stage.md) |
@@ -96,7 +96,8 @@ drifts is the one nobody is watching.
 
 ## A module that looks deletable and is not
 
-`core/thread_guard.py` has no callers because it is opt-in
+`core/thread_guard.py`'s only runtime caller, `launch()`, installs it
+just when `SMULAB_TK_THREAD_GUARD` is set: it is opt-in
 instrumentation, off by default. It answers "is anything still reading
 Tk from a worker?" and exists because that question was once answered
 wrongly — see [`app.ui()` is a queue, not a direct callback](../rules/08-ui-is-a-queue.md).

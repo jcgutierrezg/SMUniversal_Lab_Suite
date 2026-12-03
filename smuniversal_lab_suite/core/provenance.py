@@ -84,18 +84,6 @@ def head_commit(root=None):
         return (None, False, [])
 
 
-#: Version-ish fields inside an `*IDN?` reply. Deliberately loose: the
-#: replies in this lab are
-#:
-#:   KEITHLEY INSTRUMENTS INC.,MODEL 2401,4084766,A01 Aug 25 2011 ...
-#:   Keithley Instruments Inc., Model 2611A, 1314733, 2.2.2
-#:   GWInstek,GSM-20H10,GEW852313,V1.16
-#:   Keysight Technologies,B2901A,MY51142365,3.1.1645.5820
-#:   Undalogic Ltd,miniSMU MS01 v1.1,lunar-tuvok-7966,v1.4.6(6b82396)
-#:
-#: - five vendors, five shapes, and the miniSMU carries two version-like
-#: fields. So this reports what it found rather than parsing a grammar
-#: that does not exist.
 #: Every driver's verification depends on more than its own file. A
 #: change to the shared base class changes the software sweep, the
 #: sentinel handling and `apply_ranges()` for every driver that inherits
@@ -127,7 +115,8 @@ def head_commit(root=None):
 #: and the docs build, which compares one. Two copies of this list would
 #: drift, and the symptom would be a driver reported current against a
 #: dependency set nobody had checked.
-#: And they are named **per fleet**, because the two do not share a
+#:
+#: And they are named **per fleet**, because the fleets do not share a
 #: contract below `BaseInstrument`.
 #:
 #: A load's behaviour comes from `base_load.py` and none of it from
@@ -363,6 +352,18 @@ def code_fingerprint(paths, root=None):
     return digest.hexdigest()[:FINGERPRINT_LENGTH]
 
 
+#: Version-ish fields inside an `*IDN?` reply. Deliberately loose: the
+#: replies in this lab include
+#:
+#:   KEITHLEY INSTRUMENTS INC.,MODEL 2401,4084766,A01 Aug 25 2011 ...
+#:   Keithley Instruments Inc., Model 2611A, 1314733, 2.2.2
+#:   GWInstek,GSM-20H10,GEW852313,V1.16
+#:   Keysight Technologies,B2901A,MY51142365,3.1.1645.5820
+#:   Undalogic Ltd,miniSMU MS01 v1.1,lunar-tuvok-7966,v1.4.6(6b82396)
+#:
+#: - one shape per vendor, and the miniSMU carries two version-like
+#: fields. So this reports what it found rather than parsing a grammar
+#: that does not exist.
 _VERSION_FIELD = re.compile(r"^v?\d+(\.\d+)+", re.IGNORECASE)
 
 #: A whole whitespace-separated token that is unmistakably a version:

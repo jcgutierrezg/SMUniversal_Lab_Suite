@@ -9,7 +9,8 @@ needs, which is why the Copy button insists on precisely that set.
 
 The two groups sit on separate rows rather than one long one: they are
 set together at the bench, but a single row made this the widest thing in
-the left column and pushed the whole window past 1920 px.
+the left column and pushed the whole window past its width budget
+(`MAX_WIDTH` in `tests/test_layout.py`, 1600 px).
 """
 import tkinter as tk
 from tkinter import ttk

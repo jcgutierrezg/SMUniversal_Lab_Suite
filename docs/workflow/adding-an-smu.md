@@ -73,7 +73,8 @@ the driver layer and section 2 above is the test for that.
    you to declare it. The panel reads the *declaration* to decide whether to
    offer a control, so a working feature nobody declared stays greyed out
    forever and nothing reports it.
-3. **Register it** in `KNOWN_DRIVERS`.
+3. **Register it** in `KNOWN_SMUS`; `KNOWN_DRIVERS` is derived from the
+   fleets and picks it up.
 4. **Add it to `LEDGER`** in `tests/test_driver_contract.py`, recording each
    capability as `True` or `False` with a comment saying why for the Falses.
    The test fails until you do, on purpose.
@@ -213,8 +214,8 @@ uv run tools/smu_checkup.py --address <address> --trace
 ```
 
 **Half the faults this project has found came from this step**, and none
-were reachable from the offline suite. Record `last_bench` and
-`bench_notes` in the note and rebuild; the chooser table and
+were reachable from the offline suite. Record `last_bench`,
+`bench_notes`, `bench_code` and `bench_result` in the note and rebuild; the chooser table and
 [checkup-owed](../open/checkup-owed.md) update themselves.
 
 Expect the commissioning of a *new* driver to find faults in the *old*

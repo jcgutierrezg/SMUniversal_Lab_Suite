@@ -13,7 +13,7 @@ often the reset default - and produces numbers that look entirely
 ordinary.
 
 The realistic route in is copy-paste. Two TSP drivers sit next to each
-other in the tree; so do four SCPI ones. A line lifted from the wrong
+other in the tree; so do several SCPI ones. A line lifted from the wrong
 neighbour is invisible on review, passes every test that checks a
 command is *present*, and only shows up as a measurement that is quietly
 wrong.

@@ -19,8 +19,7 @@ Adding a model:
        is the point: it makes you decide what happens to the other
        drivers when this one gains something they lack.
 Nothing in experiments/ changes. Full walkthrough in
-docs/workflow/adding-an-smu.md,
-"Adding the next SMU".
+docs/workflow/adding-an-smu.md.
 
 Four fleets, one lookup
 -----------------------

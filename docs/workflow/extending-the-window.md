@@ -25,8 +25,9 @@ Do not override `build_panels()`. If something has to happen once the widgets
 exist, override `on_panels_built()`, which it calls at the end. The reasoning,
 and the pixel budget a new panel has to stay inside, are
 [house rule 1](../rules/01-landscape-layout.md) — including the part that is
-easy to miss: **add the experiment to `tests/test_layout.py`'s list or it is
-not covered.**
+easy to miss: **add the experiment to `tests/test_layout.py`'s `WINDOWS`
+list**, which `test_every_launcher_window_is_measured` checks against the
+launcher.
 
 ## A new experiment
 

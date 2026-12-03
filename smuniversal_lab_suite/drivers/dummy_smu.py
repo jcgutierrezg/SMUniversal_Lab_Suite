@@ -40,7 +40,7 @@ class DummySMU(BaseSMU):
     DISPLAY_NAME = "Dummy SMU (simulated)"
 
     # Simulates an instrument-side sweep, so demo mode exercises the
-    # hardware path. The software fallback in BaseSMU is covered
+    # hardware path. The software sweep in BaseInstrument is covered
     # separately by test_sweep_fallback.py.
     SWEEP_KIND = "hardware"
 

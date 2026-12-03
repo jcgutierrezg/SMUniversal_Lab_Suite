@@ -14,7 +14,7 @@ its own history stops being a plan.
 
 Deliberately a boundary, not a list. Per-wave contents and the review
 issues each one closed are in `CHANGELOG.md`; repeating them here is how
-the four documents this vault replaced started disagreeing with
+the four documents this site replaced started disagreeing with
 themselves.
 
 | | |

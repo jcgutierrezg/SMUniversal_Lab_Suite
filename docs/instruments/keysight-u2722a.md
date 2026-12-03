@@ -267,7 +267,7 @@ failure mode in the suite, and exactly how a working U2722A goes missing.
 
 ### 2026-09-14 - commissioning round: clean
 
-The record this instrument's `last_bench` now points at. Run at commit
+The record this instrument's `last_bench` pointed at until 2026-09-16. Run at commit
 `702023916de6`, fingerprint `5864c4b6123f`: **66 pass, 0 warn, 0 fail,
 10 skip** - identical counts to 2026-09-04.
 
@@ -321,7 +321,7 @@ Descriptive measurements from the round of 2026-09-04, run at commit
 into `last_bench` / `bench_code` / `bench_result`: the readback fix that
 followed changed `smuniversal_lab_suite/drivers/base_smu.py`, which every driver's
 fingerprint covers, so this round no longer describes the code that is
-running. A fresh round is owed once the driver work lands.
+running. A fresh round was owed once the driver work landed.
 
 | Measured | Value |
 |---|---|
@@ -741,7 +741,7 @@ ranges are decades until the last one, so the 10 mA range's ceiling does
 not meet the 120 mA range's floor and there is a real gap in between.
 Either is refused before the output comes on, with a message naming the
 ranges that would work. For a sample needing less than 100 nA of
-protection, this is the wrong instrument; see [choosing an SMU](../guide/instruments/index.md).
+protection, this is the wrong instrument; see [Which instrument for which measurement](../guide/instruments/index.md#which-instrument-for-which-measurement).
 
 **Switching sourcing mode mid-session is now safe.** The instrument is
 reset when you connect, not between runs, so a compliance used to
@@ -858,6 +858,3 @@ assert it; the frontmatter above still records the last physical run.
   `channel` argument defaulting to 1, which is what the original
   hardcoded. Two channels driving two roles at once is the dual-SMU
   experiment in disguise, and that is still unported.
-- The exact commissioning date was not recorded, so this driver reads as
-  stale regardless of what has changed. Worth closing on the next bench
-  session — see [checkup-owed](../open/checkup-owed.md).

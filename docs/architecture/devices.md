@@ -49,8 +49,8 @@ an integration time and an input resistance, each read back.
 A load is **not** a `BaseSMU` subclass, and the reason is not tidiness:
 `issubclass(load, BaseSMU)` would be true, so any guard written against
 that would wave it through in the dangerous direction. The same holds
-for a supply. The registry keeps `KNOWN_SMUS`, `KNOWN_LOADS` and
-`KNOWN_SUPPLIES` separate and identifies from the union, so the SMU
+for a supply. The registry keeps `KNOWN_SMUS`, `KNOWN_LOADS`,
+`KNOWN_SUPPLIES` and `KNOWN_METERS` separate and identifies from the union, so the SMU
 contract suites are never asked to grade a load or a supply against
 questions that do not apply to it.
 

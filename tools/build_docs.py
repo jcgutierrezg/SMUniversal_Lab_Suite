@@ -13,7 +13,7 @@ instrument" thirty-six hours after a wave modified all nine.
 
 So the derived pages are not written. They are computed from the two
 things that cannot drift from the code: the driver classes themselves,
-and git history.
+and a digest of the code each one runs.
 
     drivers/*.py  LIMITS + capability declarations
           |
@@ -23,7 +23,7 @@ and git history.
           |          +--> docs/guide/instruments/<name>.md     "at a glance" block
           |          +--> docs/open/checkup-owed.md     verification status
           |
-    git log -1 -- <driver>, <base_smu.py>
+    provenance.code_fingerprint(<driver>, shared code)  vs  note's bench_code
           |
           +--> "has this driver changed since its last checkup?"
 
@@ -422,13 +422,13 @@ def driver_facts() -> dict[str, dict]:
 
 
 # --------------------------------------------------------------------------
-# Facts from git
+# Facts from the checkups: has the code moved since the last one?
 # --------------------------------------------------------------------------
 
 def bench_status(meta: dict) -> tuple[str, str]:
     """Derive (status, reason) for one driver. Never hand-written.
 
-    Five states:
+    The states:
 
     * `unavailable` - there is no access to the instrument, so no
       checkup can be run at all. Declared by hand in `bench_access`,
@@ -442,6 +442,8 @@ def bench_status(meta: dict) -> tuple[str, str]:
     * `stale` - it was checked, and the code has changed since. The
       checkup's answers were about code that no longer exists.
     * `commissioned` - checked, passed, unchanged since.
+    * `unknown` - the driver file the note names is missing, so there is
+      no code to compare.
 
     `unavailable` was split out of `unverified` on 2026-09-04. A driver
     for an instrument not in this lab (since removed) sat in the
@@ -779,10 +781,10 @@ FLEET_ORDER = ["smu", "load", "supply", "meter"]
 def render_chooser() -> str:
     """The comparison matrix, plus a preserved block of human guidance.
 
-    Features as rows and instruments as columns: nine narrow columns
-    read better than twenty wide ones, and a row is the question an
-    operator comes with - which of these reaches 3 A, which measures
-    below a nanoamp.
+    Features as rows and instruments as columns: a column of short
+    values stays narrow however many instruments there are, and a row
+    is the question an operator comes with - which of these reaches
+    3 A, which measures below a nanoamp.
     """
     notes = sorted(guide_notes().items(),
                    key=lambda item: (
@@ -811,7 +813,7 @@ def render_chooser() -> str:
         "NPLC, high-Z and GPIB are explained in "
         "[Words used in this guide](../glossary.md).\n\n"
         # A class of its own, for a denser type size and labels kept to
-        # one line - nine instruments side by side do not fit otherwise.
+        # one line - the whole fleet side by side does not fit otherwise.
         '<div class="instrument-matrix" markdown>\n\n'
         f"{head}\n{sep}\n" + "\n".join(rows) + "\n\n</div>\n\n"
         "**Read *Checked against the instrument* first.** *re-check* "
@@ -892,8 +894,9 @@ def render_checkup_owed() -> str:
         "| Instrument | Driver | Status | Why |\n|---|---|---|---|\n"
         f"{body}\n\n"
         "Run `uv run tools/smu_checkup.py --address <addr> --trace`, then "
-        "copy `last_bench`, `bench_code` and `bench_result` from the "
-        "report header into the instrument's note and rebuild.\n"
+        "copy from the report header into the instrument's note: the "
+        "**When** date as `last_bench`, the `bench_code` line, and the "
+        "**Result** as `bench_result` (`pass` or `fail`). Then rebuild.\n"
         f"{no_access}"
     )
 

@@ -1,9 +1,10 @@
 """
 Driving a Van der Pauw run from a test, on the main thread.
 
-Shared rather than copied because three files need it - `test_saving`,
-`test_hall_handoff` and `test_demo_mode` - and a harness that drifts
-between them is a harness that stops testing the same thing. Same
+Shared rather than copied because several files need it -
+`test_saving`, `test_demo_mode` and `test_rs_handoff` among them - and
+a harness that drifts between them is a harness that stops testing the
+same thing. Same
 reasoning as `stage_blocking_smu.py`; imported by bare name, the way
 pytest puts the tests directory on the path.
 """

@@ -23,7 +23,6 @@ from hypothesis import strategies as st
 from smuniversal_lab_suite.core import identity
 from smuniversal_lab_suite.core.identity import (
     SESSION_ID,
-    TAIL_WIDTHS,
     SampleRef,
     SampleRegistry,
     format_run_id,
@@ -185,26 +184,9 @@ def test_one_session_still_relies_on_the_counter(check):
 
 
 # ------------------------------------------------------------------
-# reading old identifiers back
+# reading identifiers back
 # ------------------------------------------------------------------
-def test_old_narrow_identifiers_still_parse(check):
-    """Stored CSVs carry 8-character tails, and they are the record.
-
-    A reader that only accepted what it writes would be a reader that
-    cannot open last year's data - a worse failure than the collision
-    the widening fixes, because it is certain rather than unlikely.
-    """
-    for old, kind in (("smp-20260808-a3f19c2b", "smp"),
-                      ("rec-20260808-9b2c4d61", "rec"),
-                      ("sav-20260808-1c4e77b2", "sav"),
-                      ("res-20260808-5e1d7f04", "res")):
-        parsed = parse_object_id(old)
-        check(f"{old} parses", parsed is not None, repr(parsed))
-        check(f"{old} is a {kind}", parsed and parsed.kind == kind)
-        check(f"{old} keeps its date", parsed and parsed.date == "20260808")
-
-
-def test_new_wide_identifiers_parse_too(check):
+def test_identifiers_minted_now_parse(check):
     for mint in (new_sample_id, new_record_id, new_save_id, new_result_id):
         value = mint()
         parsed = parse_object_id(value)
@@ -212,43 +194,46 @@ def test_new_wide_identifiers_parse_too(check):
         check("the tail is the wide one", parsed and len(parsed.tail) == 16)
 
 
-def test_the_recogniser_is_built_from_the_widths_it_claims(check):
+def test_the_recogniser_is_built_from_the_width_it_mints(check):
     """So widening the tail again cannot leave the reader behind.
 
     That is the shape of mistake that makes a file unreadable by the
     code that wrote it, and it is invisible until somebody opens an old
     file - which is exactly when nobody is in a position to fix it.
     """
-    for width in TAIL_WIDTHS:
-        value = f"smp-20260808-{'a' * width}"
-        check(f"width {width} accepted", parse_object_id(value) is not None,
-              value)
+    value = f"smp-20260808-{'a' * identity._TAIL}"
+    check(f"width {identity._TAIL} accepted",
+          parse_object_id(value) is not None, value)
+
+
+def test_the_retired_narrow_identifiers_are_refused(check):
+    """The 8-character tails were retired on 2026-09-02, before the
+    first supported CSV (2026-09-16), so the reader no longer takes
+    them."""
+    for old in ("smp-20260808-a3f19c2b", "rec-20260808-9b2c4d61",
+                "sav-20260808-1c4e77b2", "res-20260808-5e1d7f04"):
+        check(f"{old} refused", parse_object_id(old) is None,
+              repr(parse_object_id(old)))
 
 
 def test_the_recogniser_refuses_what_is_not_an_identifier(check):
-    """A "yes" to anything is not a check. Widths between the two
-    supported ones are refused rather than truncated to a prefix."""
+    """A "yes" to anything is not a check. A wrong width is refused
+    rather than truncated to a prefix."""
     for text in ("", "smp-20260808-a3f19c2", "smp-20260808-a3f19c2b7",
-                 "xyz-20260808-a3f19c2b", "smp-2026080-a3f19c2b",
-                 "smp-20260808-A3F19C2B", "not an id"):
+                 "smp-20260808-a3f19c2b7d4e6f811",
+                 "xyz-20260808-a3f19c2b7d4e6f81",
+                 "smp-2026080-a3f19c2b7d4e6f81",
+                 "smp-20260808-A3F19C2B7D4E6F81", "not an id"):
         check(f"{text!r} refused", parse_object_id(text) is None,
               repr(parse_object_id(text)))
 
 
-def test_old_run_ids_still_parse_and_say_they_have_no_session(check):
-    """`None`, not `""`.
-
-    "This identifier predates sessions" is a fact about a stored file.
-    It must not read as "this run recorded a blank session", which
-    would be a fact about a bug.
-    """
-    parsed = parse_run_id("ossila_4pp-0007-20260808T143012")
-    check("it parses", parsed is not None, repr(parsed))
-    check("the name survives", parsed and parsed.name == "ossila_4pp")
-    check("the sequence is a number", parsed and parsed.sequence == 7)
-    check("the moment survives", parsed and parsed.when == "20260808T143012")
-    check("and the session is absent, not blank",
-          parsed and parsed.session is None, repr(parsed))
+def test_run_ids_without_a_session_are_refused(check):
+    """Run identifiers gained their session on 2026-09-02, before the
+    first supported CSV, so one without it is not a current shape."""
+    text = "ossila_4pp-0007-20260808T143012"
+    check(f"{text!r} refused", parse_run_id(text) is None,
+          repr(parse_run_id(text)))
 
 
 def test_new_run_ids_round_trip(check):

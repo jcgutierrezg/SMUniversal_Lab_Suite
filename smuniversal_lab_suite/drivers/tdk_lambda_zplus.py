@@ -184,7 +184,10 @@ class TDKLambdaZPlus(BaseSupply):
     #: Held after every write. Not measured either way: every write in
     #: both probe sittings was followed by at least 150 ms before the
     #: next, and the MP710772 lost writes sent back to back. The first
-    #: checkup is where a shorter one can be tried.
+    #: checkup (2026-11-17) answered its burst check 10 of 10 unpaced,
+    #: which shows the link survives unpaced writes, not that every
+    #: write landed - so the pause stays until a check that reads the
+    #: settings back says it can go.
     WRITE_DELAY_S = 0.05
 
     ROLE_CAVEATS = {

@@ -29,7 +29,7 @@ Tiers 1, 2 and 3 all passing. What is still open is in
 
 The upstream package is GPL-2.0-only. Local bench use copies none of its
 implementation into this repository, but redistributing or bundling the
-optional dependency has to respect that licence.
+dependency has to respect that licence.
 
 ## Windows prerequisite
 
@@ -64,7 +64,7 @@ invisibly.**
 The hardware is optional; the software tests are not. Beyond the normal
 [Delivering work](../workflow/delivering-work.md) rules, mutate each
 guarantee separately and require a red test for each: make direct GPIB
-the default, move its package into normal dependencies, remove the
+the default, unpin its package from `0.1.0`, remove the
 timeout restoration, change the device-clear command, break the shared
 GPIB ownership key, and make a normal VISA refresh probe the direct
 adapter.

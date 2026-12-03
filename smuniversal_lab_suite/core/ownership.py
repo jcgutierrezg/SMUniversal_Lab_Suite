@@ -48,8 +48,8 @@ The manager is a process-wide singleton (`default_ownership()`), because
 "application-wide" means every experiment window in this process shares
 one. Two *separate* Python processes cannot see each other's claims -
 VISA itself will usually refuse the second connection, but that is the
-instrument's doing, not this module's. Running two copies of the suite
-against one bench remains a bad idea.
+instrument's doing, not this module's. A second copy of the suite on
+one machine is refused at launch by `core/single_instance.py`.
 """
 from __future__ import annotations
 
@@ -292,7 +292,7 @@ def default_ownership():
 
     `LabApp` takes an ownership manager as a constructor argument and
     falls back to this, so a test can inject a clean one and the
-    application gets the shared instance without having to thread it
-    through `main.py`.
+    application gets the shared instance without the launcher having to
+    thread it through.
     """
     return _DEFAULT

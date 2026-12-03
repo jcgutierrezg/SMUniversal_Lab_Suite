@@ -206,7 +206,7 @@ reason - see the note in `core/addresses.py`.
 
 ### 2026-09-14 - commissioning round: clean
 
-The record this instrument's `last_bench` now points at. Run at commit
+The record this instrument's `last_bench` pointed at until 2026-09-16. Run at commit
 `702023916de6`, fingerprint `92fdbbe3e782`: **61 pass, 2 warn, 0 fail,
 14 skip** - identical counts to 2026-09-04.
 
@@ -264,7 +264,7 @@ Descriptive measurements from the round of 2026-09-04, run at commit
 into `last_bench` / `bench_code` / `bench_result`: the readback fix that
 followed changed `smuniversal_lab_suite/drivers/base_smu.py`, which every driver's
 fingerprint covers, so this round no longer describes the code that is
-running. A fresh round is owed once the driver work lands.
+running. A fresh round was owed once the driver work landed.
 
 | Measured | Value |
 |---|---|
@@ -552,5 +552,3 @@ streaming desynchronising the connection. The suite does not stream.
   deviation 32. An email to Undalogic is the cheap route; a resolution
   scan against a known source at each setting is the route that does not
   need them. Fixing the range would buy resolution on small sweeps.
-- The exact commissioning date was not recorded, so this driver reads as
-  stale regardless — see [checkup-owed](../open/checkup-owed.md).

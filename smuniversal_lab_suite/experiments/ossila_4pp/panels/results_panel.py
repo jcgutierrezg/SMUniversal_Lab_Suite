@@ -22,9 +22,9 @@ def build_results_panel(exp, parent):
     frame = ttk.LabelFrame(exp.col_right, text="Results", padding=6)
     frame.pack(fill="both", expand=True)
 
-    # Four rows, not the six the other experiments use. This column
-    # carries three panels rather than two - results, calculation and
-    # plot - and height is the scarce dimension. The table scrolls.
+    # Four rows, fewer than any other experiment's table. This column
+    # stacks three panels - results, calculation and plot - and height
+    # is the scarce dimension. The table scrolls.
     exp.tree = ttk.Treeview(frame, columns=COLUMNS, show="tree headings",
                             height=4)
     exp.tree.heading("#0", text="")

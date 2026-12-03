@@ -1,9 +1,9 @@
 """Regenerate the golden reference files under `tests/golden/`.
 
 Run this **only** when a method's version has been deliberately bumped
-in `core.calculation.METHODS`, and read what changed before committing:
-the whole point of the golden files is that they do not move on their
-own. Regenerating them to make a red test go green throws away the
+in `smuniversal_lab_suite.core.calculation.METHODS`, and read what
+changed before committing: the whole point of the golden files is that
+they do not move on their own. Regenerating them to make a red test go green throws away the
 guard the version numbers exist to provide.
 
     uv run python tools/make_goldens.py
@@ -17,7 +17,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-# Both, and in this order: `core` is imported from the project root,
+# Both, and in this order: `smuniversal_lab_suite` is imported from the
+# project root,
 # `golden_cases` by bare name from the tests directory - which is how
 # pytest sees it, and how `stage_blocking_smu` is already imported. One
 # spelling in both places means the module cannot be found by the tool

@@ -52,7 +52,8 @@ dependencies = [
 ]
 
 [project.scripts]
-# The only name the suite puts on the path besides its own namespace. A
+# One of the two names the suite puts on the path besides its own
+# namespace (the other is the GUI script below). A
 # console script entry point must be importable, and installing a
 # top-level module - `main`, or `core`, `drivers` and the rest as it once
 # did - puts it in a namespace every other package also wants.
@@ -132,9 +133,10 @@ ignore = [
     # Deferred with a reason and a count in docs/open/technical-debt.md.
     "B905",             # zip() without strict=
     "S110", "S112",     # try/except/pass and try/except/continue
-    # B007 (5): an unused loop variable. Cosmetic.
+    # B007 (6 on 2026-12-03): an unused loop variable. Cosmetic.
     "B007",
-    # S101 (539): `assert`, every one in a test. Ignored globally rather
+    # S101 (830 on 2026-12-03, and it grows with every test): `assert`,
+    # every one in a test. Ignored globally rather
     # than per-file because conftest.py, the harnesses under tests/ and
     # the golden builders all legitimately assert too.
     "S101",

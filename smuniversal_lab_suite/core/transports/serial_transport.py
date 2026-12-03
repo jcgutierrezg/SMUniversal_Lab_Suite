@@ -2,10 +2,13 @@
 Raw pyserial transport.
 
 Kept for two reasons:
-  1. Plain serial devices that aren't VISA instruments at all - the
-     Seeed Xiao temperature controller being the immediate one.
+  1. Instruments behind a plain USB-serial bridge that VISA does not
+     need to be involved with - the Korad-dialect electronic loads.
   2. A fallback for an SMU on a serial cable when a VISA layer isn't
      installed or isn't cooperating.
+
+The temperature stage does not use this class beyond
+`list_available()`; `devices/temperature_control.py` says why.
 
 For SMUs, prefer VisaTransport. This is the escape hatch, not the
 default.
@@ -36,7 +39,9 @@ class SerialTransport(Transport):
         """Open a serial port. `address` is a port name - 'COM3' on
         Windows, '/dev/ttyACM0' on Linux."""
         if serial is None:
-            raise RuntimeError("pyserial is not installed. Run: pip install pyserial")
+            raise RuntimeError(
+                "pyserial is missing, though every install should have "
+                "it. Run: uv sync")
 
         self.close()
         self.ser = serial.Serial(

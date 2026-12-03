@@ -2,10 +2,11 @@
 IV sweep arithmetic: straight-line fit, resistance, R².
 
 Ported from the regression block in IV_Meas_2611A_-_Development.py. The
-maths is unchanged - same np.polyfit, same R² from the residual and
-total sums of squares - but it lives here instead of inline in the
-measurement routine, so it can be tested against known data without an
-instrument or a GUI.
+maths is unchanged - the least-squares line the original's np.polyfit
+computed, and R² from the residual and total sums of squares - but it
+lives here instead of inline in the measurement routine, so it can be
+tested against known data without an instrument or a GUI. The sums are
+written out rather than handed to numpy; see `linear_fit`.
 
 Two things the original did that are preserved deliberately:
 

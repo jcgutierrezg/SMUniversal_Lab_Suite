@@ -5,9 +5,9 @@ See `docs/architecture/calculation-provenance.md`.
 
 Why this exists
 ---------------
-Sample association currently rests entirely on the text in a sample-name
+Sample association used to rest entirely on the text in a sample-name
 box. That text is editable, non-unique, and read at whatever moment the
-code happens to read it. Three consequences follow, and all three are
+code happens to read it. Three consequences followed, and all three were
 silent:
 
 * two different physical samples both labelled `ITO_1` merge into one
@@ -68,12 +68,13 @@ a collision and re-draws, because the check costs nothing and the
 failure would be baffling. The check is process-local and always was;
 it is a backstop, not the guarantee. The guarantee is the width.
 
-Old identifiers stay readable
------------------------------
-Stored CSVs carry 8-character tails and run identifiers with no session
-part, and those files are the scientific record. `parse_object_id` and
-`parse_run_id` accept both widths and both run shapes; only the new one
-is ever written.
+Only the current shapes are read
+--------------------------------
+The 8-character tails and the run identifiers with no session part were
+both retired on 2026-09-02, before the first CSV this suite still
+supports (2026-09-16). `parse_object_id` and `parse_run_id` therefore
+accept exactly what is minted here and refuse the older shapes rather
+than carrying a reader for files that are no longer supported.
 
 Why a run identifier carries a session
 --------------------------------------
@@ -118,12 +119,6 @@ from dataclasses import dataclass
 #: Length of the random tail, in hex characters. 16 is 64 bits; see the
 #: table in the module docstring for why 8 was not enough.
 _TAIL = 16
-
-#: Tail widths that have ever been written, newest first. Readers accept
-#: all of them; only `_TAIL` is minted. Stored files are the scientific
-#: record and a reader that rejects last year's identifiers is a reader
-#: that cannot open last year's data.
-TAIL_WIDTHS = (16, 8)
 
 #: This process, as 64 random bits.
 #:
@@ -250,36 +245,32 @@ def split_reading_id(text):
 #: Prefixes minted above, so a recogniser cannot drift from the minters.
 ID_PREFIXES = ("smp", "rec", "sav", "res")
 
-#: Built from `TAIL_WIDTHS` rather than written out, so widening the
-#: tail again cannot leave the reader behind - which is the shape of
-#: mistake that would make a file unreadable by the code that wrote it.
+#: Built from `_TAIL` rather than written out, so widening the tail
+#: again cannot leave the reader behind - which is the shape of mistake
+#: that would make a file unreadable by the code that wrote it.
 _OBJECT_ID = re.compile(
     rf"(?P<kind>{'|'.join(ID_PREFIXES)})-(?P<date>\d{{8}})-"
-    rf"(?P<tail>{'|'.join(f'[0-9a-f]{{{w}}}' for w in TAIL_WIDTHS)})")
+    rf"(?P<tail>[0-9a-f]{{{_TAIL}}})")
 
-#: The session part is optional, which is what makes every run
-#: identifier in every stored file written before this change still
-#: parse. Only the form with a session is ever written.
+#: The session part is required: it has been in every run identifier
+#: written since 2026-09-02.
 _RUN_ID = re.compile(
     r"(?P<name>.+)-(?P<sequence>\d{4,})-(?P<when>\d{8}T\d{6})"
-    r"(?:-(?P<session>[0-9a-f]{16}))?")
+    r"-(?P<session>[0-9a-f]{16})")
 
 #: What `parse_object_id` returns. `kind` is one of `ID_PREFIXES`.
 ObjectId = namedtuple("ObjectId", "kind date tail")
 
-#: What `parse_run_id` returns. `session` is `None` for an identifier
-#: minted before run identifiers carried one.
+#: What `parse_run_id` returns.
 RunId = namedtuple("RunId", "name sequence when session")
 
 
 def parse_object_id(text):
-    """`ObjectId('smp', '20260808', 'a3f19c2b')`, or None.
+    """`ObjectId('smp', '20260808', 'a3f19c2b7d4e6f81')`, or None.
 
-    Accepts every tail width in `TAIL_WIDTHS`, not only the one being
-    minted. Stored CSVs are the scientific record and they carry the
-    8-character tails written before the widening; a reader that
-    rejected them would be a reader that cannot open last year's data,
-    which is a worse failure than the collision the widening fixes.
+    Accepts the tail width being minted and no other. The 8-character
+    tails written before the widening predate every supported file -
+    see the module docstring.
 
     Returns the parts as strings. The date is not converted to a
     `date`, because an identifier is an opaque label whose readability
@@ -297,12 +288,9 @@ def parse_object_id(text):
 def parse_run_id(text):
     """`RunId('ossila_4pp', 7, '20260808T143012', '3f9a...')`, or None.
 
-    The inverse of `format_run_id`, and it accepts both shapes: with a
-    session, and without. Without is what every run identifier stored
-    before the session was added looks like, and `session` is `None`
-    there rather than an empty string - "this identifier predates
-    sessions" is a fact, and it must not read as "this run had a blank
-    session".
+    The inverse of `format_run_id`. An identifier without a session
+    part predates every supported file and is refused - see the module
+    docstring.
     """
     match = _RUN_ID.fullmatch(str(text))
     if not match:

@@ -6,8 +6,8 @@ It does NOT know what they mean - no SCPI, no TSP, no instrument concepts
 at all. Drivers sit one layer up and decide *what* to send.
 
 Keeping these separate is what lets a Keithley 2400 move from GPIB to a
-serial cable without touching its driver, and lets a Seeed Xiao share the
-same plumbing as an SMU.
+serial cable without touching its driver, and lets an electronic load on
+a USB-serial bridge share the same plumbing as an SMU on GPIB.
 """
 import re
 import threading
@@ -59,20 +59,21 @@ class TransportDesynchronised(RuntimeError):
     This codebase swallows failed queries in a lot of places, and it is
     right to: `read_error()` returning code 0 after a dropped reply is
     correct, because being unable to *ask* about errors is not evidence
-    that a command failed. There are 18 such handlers across the
-    drivers, and every one of them would swallow this too, so each names
-    this class and re-raises it first.
+    that a command failed. Such handlers are spread across the drivers,
+    and every one of them would swallow this too, so each names this
+    class and re-raises it first.
 
     Making it a BaseException would have removed the need to remember -
-    and would also have skipped `RunSession.close()`'s cleanup handler,
-    which is where `confirm_output_off()` runs. Guaranteeing the
-    de-energise by bypassing the de-energise. The run would never return
-    to IDLE and the app would wedge with no crash to explain it.
+    and would also have skipped the run's cleanup in
+    `RunContext.__exit__`, which is where the output is put away and
+    ownership released. Guaranteeing the de-energise by bypassing the
+    de-energise. The run would never return to IDLE and the app would
+    wedge with no crash to explain it.
 
     So the rule is enforced where a missed site is cheap to fix instead:
     `tests/test_desync_not_swallowed.py` walks every `try` containing a
     `.query()` and fails if a broad handler does not re-raise this
-    first. The nineteenth site is caught by CI, not by the bench.
+    first. The next new site is caught by CI, not by the bench.
     """
 
 

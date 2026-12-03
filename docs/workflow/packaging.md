@@ -32,8 +32,8 @@ nowhere else.
 ## One namespace
 
 Everything the wheel installs is under `smuniversal_lab_suite`, and the
-only other name it puts on the path is the `smu-lab-suite` console
-script. Until Wave E the packages were installed as top-level `core`,
+only other names it puts on the path are the `smu-lab-suite` console
+script and its windowless twin, `smu-lab-suite-gui`. Until Wave E the packages were installed as top-level `core`,
 `devices`, `drivers` and `experiments` — names at least as generic as the
 `main` this project had already refused to install, and free to collide
 with any other package in a shared environment. `main.py` stays at the
@@ -87,7 +87,7 @@ false of this one, whose `artifacts` key is for pulling in files that
 *version control excludes*. The line did nothing. Mutation testing
 caught it: emptying the key changed no wheel.
 
-The line is gone. The lesson is the one this vault exists for — a rule
+The line is gone. The lesson is the one these docs exist for — a rule
 believed to be doing the work, and not doing it, protects nothing while
 looking like it does — and it is why the test inspects a real built
 wheel rather than reading the configuration.
@@ -218,7 +218,7 @@ Two models, and they are genuinely different:
 | Needs on the bench machine | git, uv | nothing |
 | Updating | `git pull` | rebuild and copy |
 | Docs and `docs/guide/` pages | present, in step with the code | absent |
-| `checkup-owed.md` | meaningful — it derives from `git log` | meaningless, no history |
+| `checkup-owed.md` | meaningful — it compares the drivers' code fingerprints | absent, with the other docs |
 | Link from a running copy to its commit | the checkout itself | `BUILD_COMMIT`, baked in at freeze time |
 
 That last row is why `smuniversal_lab_suite/core/version.py` holds the version in code rather
@@ -285,8 +285,8 @@ than at the moment somebody needs the answer.
 
 For the **clone** model the tag buys nothing the checkout does not
 already have. The bench machine's own `git` answers "which commit is
-this?" exactly, `docs/open/checkup-owed.md` derives staleness from the
-history that is present, and `build_id` reads the same tree. A tag is
+this?" exactly, `docs/open/checkup-owed.md` compares the code in the
+checkout against the fingerprints the checkups recorded, and `build_id` reads the same tree. A tag is
 one more thing to forget, and forgetting it would degrade nothing.
 
 For the **frozen** model it is the only mechanism that works, and for a

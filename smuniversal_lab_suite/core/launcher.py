@@ -3,8 +3,9 @@
 Why this is a module in `core/` rather than the body of `main.py`
 -----------------------------------------------------------------
 The project is installable, and an installed project wants a
-**console script**: after `uv pip install -e .` somebody types
-`smu-lab-suite` from any directory and the application opens. That is
+**console script**: `uv sync` installs the project into its environment,
+and from then on `smu-lab-suite` (or `uv run smu-lab-suite` from the
+checkout) opens the application. That is
 what most people actually wanted from "ship it as an `.exe`" - a thing
 you run without knowing where the code lives - and it costs a line of
 configuration rather than a bundled copy of the interpreter.
@@ -37,6 +38,7 @@ from smuniversal_lab_suite.core.single_instance import (
     AlreadyRunning,
     SingleInstance,
 )
+from smuniversal_lab_suite.core.thread_guard import install_from_environment
 from smuniversal_lab_suite.experiments.fixed_source.experiment import (
     FixedSourceExperiment,
 )
@@ -158,9 +160,18 @@ def launch(spec, paths=()):
 
         plotter(paths)
         return
+    # The thread-affinity tell-tale, when SMULAB_TK_THREAD_GUARD asks
+    # for it. Installed before the window so nothing built in it escapes
+    # the guard; pointed at the window's console once there is one, so a
+    # violation is seen on a windowless shortcut too.
+    guard = install_from_environment()
     root = tk.Tk()
     apply_window_icon(root)
-    LabApp(root, spec)
+    app = LabApp(root, spec)
+    if guard is not None:
+        guard.log = app.log
+        app.log("[thread-guard] on: reads and writes of Tk variables "
+                "from a worker thread are logged here")
     maximize(root)
     root.mainloop()
 

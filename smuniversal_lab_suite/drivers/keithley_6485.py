@@ -7,8 +7,8 @@ Written from the *Model 6485 Picoammeter Instruction Manual* (2001,
 unit had been asked anything. The first bench probe (2026-11-30) has
 since answered the manual's open points; what it settled is marked
 *measured*, as the 34401A's were. The command and reset tables are in
-`docs/reference/manuals/6485-commands.md`, and the bench answers will go
-in the note, `docs/instruments/keithley-6485.md`.
+`docs/reference/manuals/6485-commands.md`, and the bench answers are in
+the note, `docs/instruments/keithley-6485.md`.
 
 It joins as a driver only (decided 2026-11-19): it is refused by every
 experiment (see `BaseMeter.ROLE_CAVEATS`). The role a picoammeter is

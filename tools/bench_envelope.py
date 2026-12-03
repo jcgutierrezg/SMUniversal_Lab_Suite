@@ -40,10 +40,12 @@ against the envelope phase's RSD at the same NPLC before reading it as
 a source floor: if they coincide, the answer is "quieter integration
 needed", not "here is the count".
 
-The floor is *measured*, not predicted. No driver here declares its
-converter bits, so where one count falls is exactly what is unknown.
+The floor is *measured*, not predicted. Most drivers'
+`SOURCE_COUNTS_PER_RANGE` were fitted from walks like this one rather
+than taken from a datasheet, so the walk cannot take its answer from
+the driver.
 Halving from full scale brackets the crossing, and the crossing is the
-number a deviation-54 equivalent would need.
+number a deviation-54 equivalent needs.
 
 Nothing is predicted from the load resistance. The load is measured with
 one of these instruments, so using it to judge them is circular. The
@@ -482,9 +484,9 @@ def sign_test(driver, level, axis=None, settle=SETTLE_READINGS):
                 # The driver refused before energising anything, which
                 # is the best possible answer to this question - it is
                 # the floor, stated by the driver rather than inferred
-                # from readings. Only the U2722A does this today
-                # (deviation 54), and the first version of this tool
-                # crashed on the one instrument that gets it right.
+                # from readings. The U2722A did it first (deviation 54),
+                # and the first version of this tool crashed on it; every
+                # driver that declares SOURCE_COUNTS_PER_RANGE now does.
                 return {"commanded": "refused", "positive": None,
                         "negative": None, "scatter": None,
                         "settle_shift": None}

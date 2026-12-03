@@ -12,6 +12,23 @@ This compares a digest of what the driver's **code does** against the `bench_cod
 
 | Instrument | Driver | Status | Why |
 |---|---|---|---|
-| - | - | - | nothing owed |
+| Aim-TTi TSX1820P | `drivers/aimtti_tsx_p.py` | stale | the code has changed since the 2026-11-09 checkup |
+| Aim-TTi TSX3510P | `drivers/aimtti_tsx_p.py` | stale | the code has changed since the 2026-11-09 checkup |
+| GW Instek GSM-20H10 | `drivers/gwinstek_gsm20h10.py` | stale | the code has changed since the 2026-11-09 checkup |
+| Keithley 236 | `drivers/keithley_236.py` | stale | the code has changed since the 2026-11-17 checkup |
+| Keithley 2400 | `drivers/keithley_2400.py` | stale | the code has changed since the 2026-11-19 checkup |
+| Keithley 2401 | `drivers/keithley_2401.py` | stale | the code has changed since the 2026-11-19 checkup |
+| Keithley 2611A | `drivers/keithley_2611a.py` | stale | the code has changed since the 2026-11-09 checkup |
+| Keithley 2635B | `drivers/keithley_2635b.py` | stale | the code has changed since the 2026-11-09 checkup |
+| Keithley 487 | `drivers/keithley_487.py` | stale | the code has changed since the 2026-11-09 checkup |
+| Keithley 6485 | `drivers/keithley_6485.py` | stale | the code has changed since the 2026-12-01 checkup |
+| Keysight 34401A | `drivers/keysight_34401a.py` | stale | the code has changed since the 2026-12-01 checkup |
+| Keysight B2901A | `drivers/keysight_b2901a.py` | stale | the code has changed since the 2026-11-09 checkup |
+| Keysight B2987A | `drivers/keysight_b2987a.py` | stale | the code has changed since the 2026-11-18 checkup |
+| Keysight U2722A | `drivers/keysight_u2722a.py` | stale | the code has changed since the 2026-11-09 checkup |
+| Multicomp Pro 72-13200 | `drivers/multicomp_72_13200.py` | stale | the code has changed since the 2026-11-17 checkup |
+| Multicomp Pro MP710772 | `drivers/multicomp_mp710772.py` | stale | the code has changed since the 2026-11-17 checkup |
+| TDK-Lambda Z36-24 | `drivers/tdk_lambda_zplus.py` | stale | the code has changed since the 2026-11-17 checkup |
+| Undalogic miniSMU MS01 | `drivers/undalogic_minismu.py` | stale | the code has changed since the 2026-11-09 checkup |
 
-Run `uv run tools/smu_checkup.py --address <addr> --trace`, then copy `last_bench`, `bench_code` and `bench_result` from the report header into the instrument's note and rebuild.
+Run `uv run tools/smu_checkup.py --address <addr> --trace`, then copy from the report header into the instrument's note: the **When** date as `last_bench`, the `bench_code` line, and the **Result** as `bench_result` (`pass` or `fail`). Then rebuild.

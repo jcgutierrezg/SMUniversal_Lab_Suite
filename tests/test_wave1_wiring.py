@@ -5,7 +5,7 @@ Three things land in `LabApp` and are checked here:
 * **constructor injection** - the driver registry and the ownership
   manager are handed to the app rather than imported by it. That was the
   last remaining violation of the one-way dependency rule (the registry
-  imports all seven driver modules, so `core` reaching for it made core
+  imports every driver module, so `core` reaching for it made core
   depend on drivers), and it is what lets these tests run against a
   registry holding a single fake.
 * **a failed mandatory reset** blocks runs on that instrument instead
@@ -95,8 +95,8 @@ class ResetFailsSMU(DummySMU):
 class FakeRegistry:
     """A registry holding exactly one driver, injected per test.
 
-    The point of injection: nothing here imports the real seven-driver
-    registry, and swapping which driver `identify()` returns is a
+    The point of injection: nothing here needs the real registry and
+    every driver behind it, and swapping which driver `identify()` returns is a
     constructor argument rather than a monkeypatch.
     """
 

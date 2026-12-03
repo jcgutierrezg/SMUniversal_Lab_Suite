@@ -6,10 +6,10 @@ See `docs/architecture/core-modules.md` and house rule 5,
 
 Why this exists
 ---------------
-Worker threads currently read Tk variables while a run is in progress,
-and some values - a sample name, a geometry - have historically been
-read when the run *finished* rather than when it started. Two failures
-follow, and neither announces itself:
+Worker threads used to read Tk variables while a run was in progress,
+and some values - a sample name, a geometry - were read when the run
+*finished* rather than when it started. Two failures follow from that,
+and neither announces itself:
 
 * the operator adjusts a field to set up the next measurement, and the
   one still running silently changes behaviour or metadata;

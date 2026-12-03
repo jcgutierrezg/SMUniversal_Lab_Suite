@@ -32,7 +32,8 @@ stop arguing about whether it was.
 
 Using it
 --------
-Off by default. The demo-mode cancellation matrix turns it on,
+Off by default. Tests turn it on around runs driven on a worker
+thread - `tests/test_4pp_lifecycle.py` and `tests/test_iv_identity.py` -
 where every code path runs and no instrument is at risk::
 
     from smuniversal_lab_suite.core.thread_guard import ThreadAffinityGuard, install_tk_guard
@@ -42,7 +43,10 @@ where every code path runs and no instrument is at risk::
     assert not guard.violations, guard.report()
 
 Or set `SMULAB_TK_THREAD_GUARD=1` in the environment before starting the
-app, which installs it in logging mode for a bench session.
+app, which installs it in logging mode for a bench session: `launch()`
+in `core/launcher.py` calls `install_from_environment()` before it
+builds a measurement window and sends each violation to that window's
+console. `strict` (or `raise`) instead of `1` installs it in strict mode.
 
 `strict=True` raises `ThreadAffinityError` at the offending call instead
 of recording it. That is the right mode for a test and the wrong mode

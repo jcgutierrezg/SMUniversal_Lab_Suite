@@ -85,12 +85,14 @@ the open output lets dielectric absorption recharge a capacitive sample
 to an unexpected voltage, so `output_off()` sets 0 V first, holds it
 long enough to discharge, then opens the relay.
 
-Not yet confirmed at the bench - each is in the instrument note
+What the bench settled, and what it left - details in the note
 ---------------------------------------------------------------
-The three status words and the reading format are as the manual's
-figures draw them, and nothing has yet compared them with a real reply.
-Nor is it known whether a range change glitches the output, or how long
-a source step takes to settle.
+The status words and the reading format match the manual's figures on
+the unit, and the U0 readbacks follow settings made at the front panel
+(2026-10-15). At 50 V and below, a source step settles before the
+first reading and a source range change at 0 V moves nothing. Above
+50 V nothing has been measured: how long a step to 500 V takes to
+settle, and whether `DISCHARGE_HOLD_S` is enough from there.
 """
 import re
 import time
@@ -198,8 +200,10 @@ class Keithley487(BaseSMU):
     # warning (core/gui/high_voltage.py).
     HAZARDOUS_ABOVE_V = 50.0
 
-    # Nothing has measured the source converter's bottom count, and
-    # there is no current source to have one.
+    # There is no current source to have a bottom count. The voltage
+    # source's behaviour near zero has been measured (see the note) but
+    # no floor is declared: that waits on the fleet-wide decision about
+    # voltage-axis floors.
     SUB_COUNT_LEVELS = {"current": BaseSMU.SUB_COUNT_NOT_APPLICABLE,
                         "voltage": BaseSMU.SUB_COUNT_UNMEASURED}
 

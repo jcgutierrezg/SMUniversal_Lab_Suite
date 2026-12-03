@@ -1,23 +1,19 @@
-import pytest
-
-pytestmark = [pytest.mark.gui]
-
-
 """Cross-driver contract: what every driver must do, and a signed-off
 record of where they legitimately differ.
 
 WHY THIS EXISTS
 ---------------
 Drivers are the one place in this codebase where the same idea gets
-written five times. That is deliberate - three SCPI dialects and a TSP
-one genuinely cannot share an implementation - but it means a change to
-one driver leaves four behind, silently. The originals died of exactly
+written once per instrument. That is deliberate - several SCPI dialects,
+TSP and Keithley's older device-dependent commands genuinely cannot
+share an implementation - but it means a change to one driver leaves
+the others behind, silently. The originals died of exactly
 this: six drifting copies of LabeledEntry, and function families
 suffixed _2611/_2401 that differed only where somebody had fixed one.
 
 So this file is not "assert all drivers are identical". They aren't, and
-shouldn't be: the 2611A integrates to 25 NPLC where the SCPI boxes stop
-at 10, and only the GSM has overvoltage protection. Demanding parity
+shouldn't be: the TSP instruments integrate to 25 NPLC where the 2400
+family stops at 10, and only the GSM has overvoltage protection. Demanding parity
 would force fake capabilities, which is worse than having none.
 
 WHAT IT DOES INSTEAD
@@ -28,7 +24,7 @@ reality and fails on any disagreement in either direction.
 
 That makes the ledger the thing you have to edit. Add `set_nplc` to a
 new driver and the test fails until the ledger says so. Add a brand-new
-capability to one driver and the test fails for the other four until
+capability to one driver and the test fails for every other one until
 each is either implemented or explicitly recorded as "not supported".
 Either way the decision gets made once, on purpose, rather than
 discovered on the bench a year later.
@@ -52,6 +48,8 @@ The checks, in order:
 import inspect
 import tkinter as tk
 
+import pytest
+
 from smuniversal_lab_suite.core.base_app import LabApp
 from smuniversal_lab_suite.core.transports.null_transport import NullTransport
 from smuniversal_lab_suite.drivers.base_smu import BaseSMU
@@ -62,6 +60,8 @@ from smuniversal_lab_suite.drivers.registry import (
 from smuniversal_lab_suite.experiments.iv_sweep.experiment import (
     IVSweepExperiment,
 )
+
+pytestmark = [pytest.mark.gui]
 
 
 def overrides(cls, name):
@@ -309,9 +309,8 @@ LEDGER = {
         "remote_sense_control": True,   # :SENS:REM, and it resets to OFF
         "compliance_trip": True,    # :SENS:CURR:PROT:TRIP?
         "hardware_sweep": False,    # the staircase is documented and
-                                    # deliberately not wired up until this
-                                    # instrument has been on a bench - the
-                                    # GSM's cost three bench-found deviations
+                                    # deliberately not wired up: the lab
+                                    # steps sweeps from the PC (2026-10-15)
     },
     "UndalogicMiniSMU": {
         "compliance_readback": False,   # not a gap in this driver: minismu_py

@@ -72,7 +72,9 @@ both is no.
 Say which. A skip whose detail names the *driver* as the subject
 ("nothing in this driver asks for it, and the header would be X") reads
 as work; the same skip naming the instrument reads as physics. That
-wording lives in `smuniversal_lab_suite/core/checkup/tier2.py`.
+wording belongs in `smuniversal_lab_suite/core/checkup/tier2.py` (as of
+2026-12 the `unsupported` details there and in `drivers/base_smu.py`
+still name the instrument, not the driver).
 
 And on the drivers, the standing rule that produced the silence is
 narrower than it was being applied. It is *a query nobody has confirmed
@@ -87,7 +89,7 @@ vendor library exposes setters and no getters at all.
 
 Closed on the 2401, 2611A, 2635B and B2901A, which gained compliance and
 range readbacks in the states they had earned - `unverified`, never
-`confirmed`. Open, and correctly `unsupported`, on the U2722A's ranges
+`confirmed` (all four have since been marked `TRUSTED` on both). Open, and correctly `unsupported`, on the U2722A's ranges
 and on both subjects for the miniSMU.
 
 ## Evidence

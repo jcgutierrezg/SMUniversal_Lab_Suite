@@ -24,8 +24,9 @@ Three lines, and `tests/test_parameters.py` enforces the second.
    site. See `FourPointProbeParameters.as_math_geometry()`.
 
 `test_every_numeric_field_declares_its_unit` walks every class in
-`PARAMETER_CLASSES`. **Add new parameter classes to that list** or they
-are not covered.
+`PARAMETER_CLASSES`, which is discovered rather than listed: every
+`RunParameters` subclass defined in `core/parameters.py`. **Define new
+parameter classes there** or they are not covered.
 
 Why it earns a rule: the original Van der Pauw notebook mixed seconds
 and milliseconds in one settle delay (deviation 1), and the 4PP original

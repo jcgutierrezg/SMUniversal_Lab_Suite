@@ -1,5 +1,5 @@
 """
-Commission an SMU before trusting it.
+Commission an instrument before trusting it.
 
     uv run tools/smu_checkup.py --demo
     uv run tools/smu_checkup.py --list
@@ -8,15 +8,18 @@ Commission an SMU before trusting it.
     uv run tools/smu_checkup.py --address GPIB0::26::INSTR --transport gpib-hs --tiers 1 --trace
 
 Connects, auto-detects the driver exactly as the app does, walks the
-whole BaseSMU contract, and writes a Markdown report plus a JSON sidecar
-next to it.
+contract of the driver's fleet - SMU, electronic load, power supply or
+meter, each with its own checkup - and writes a Markdown report plus a
+JSON sidecar next to it.
 
-*** NOTHING SHOULD BE CONNECTED TO THE OUTPUT TERMINALS. ***
+*** FOR AN SMU OR A SUPPLY, NOTHING SHOULD BE CONNECTED TO THE OUTPUT. ***
 
 The checks expect open-circuit behaviour, because an open circuit is a
 DUT whose answers are known in advance: 0.1 V should draw no current,
 and a sourced current should ride into the voltage limit. With a sample
-attached those checks report warnings that are not faults.
+attached those checks report warnings that are not faults. A load is
+the exception: it sinks, so its live checks need a source across its
+input, and the tool asks for one instead.
 
 Options:
     --address ADDR     what to connect to
@@ -27,6 +30,12 @@ Options:
     --list             list addresses each transport can see, and exit
     --demo             run against the simulated instrument, no hardware
     --quiet            only print the summary
+    --nplc N           integration time for the tier 3 measurements
+    --trace            record every command and reply in the report
+    --driver NAME      choose the driver by display name, for an
+                       instrument that does not answer *IDN?
+    --sample-connected something is attached: skip the open-circuit
+                       checks rather than warn about them
 """
 import argparse
 import json
@@ -546,7 +555,8 @@ def main():
             # Worth its own message: the instrument is alive and
             # answering, so this is a MODEL_IDS problem rather than a
             # connection one, and the reply is the thing needed to fix
-            # it. Two drivers currently carry provisional MODEL_IDS.
+            # it - a new unit, or new firmware, answering in a form no
+            # driver's MODEL_IDS has seen.
             print(f"Connected and it replied, but no driver claims it:\n"
                   f"  {exc}\n"
                   f"Add that string's model field to the right driver's "

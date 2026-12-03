@@ -48,7 +48,7 @@ So the live plots do not keep a figure style of their own. They borrow
 `plotter/style.py` outright - its surface, its categorical order, its
 axis chrome and its reserved state colour for the fit line - through
 `theme.style_axes()` and friends. `core` importing from `plotter` is
-safe because `plotter/style.py` is a leaf: constants and three
+safe because `plotter/style.py` is a leaf: constants and six small
 functions, importing nothing but numpy.
 
 Only the toolbar under a plot follows the mode, because it is window

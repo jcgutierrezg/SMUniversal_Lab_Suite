@@ -10,18 +10,21 @@ Sequence per run:
     1. Confirm the switch-box position AND the magnet polarity
     2. Configure the SMU (current source, 4-wire, ranges, compliance)
     3. Output ON
-    4. Measure an averaged block at +I, then one at -I
-    5. Record V+ and V- as a row
-    6. Output OFF
+    4. Sweep the current from Start to Stop through zero
+       (`FourContactExperiment._sweep`)
+    5. Output OFF
+    6. Average each half of the sweep into V+ and V-, and record them
+       as a row
 
-Four runs make a full dataset - Pos1+, Pos1-, Pos2+, Pos2- - and those
+Four runs make a full dataset - PosC+, PosC-, PosD+, PosD- - and those
 four rows feed the eight voltages the calculation needs.
 
 Relationship to Van der Pauw
 ----------------------------
 The two share their instrument setup, their polarity-reversal habit, and
 their corner diagram, and the shared parts have been factored out
-(core/gui/corner_diagram.py, core/gui/temp_panel.py, core.limits.parse_si).
+(experiments/four_contact.py, core/gui/corner_diagram.py,
+core.limits.parse_si).
 
 What is *not* shared is what they do with the readings, and that is the
 real difference between them. Van der Pauw averages the two polarities
@@ -29,8 +32,9 @@ into one resistance. Hall keeps them apart, because reversing the current
 is one of the two reversals its eight-term average depends on - averaging
 them here would cancel exactly the signal being measured.
 
-Two deliberate deviations from the original are flagged at
-_measure_polarity() and run_pressed() below.
+Two deliberate deviations from the original are flagged: the delay in
+seconds (DEVIATION 1, in `four_contact.py`) and nine significant figures
+for the voltages (DEVIATION 2, at `VOLTAGE_FIGURES` below).
 """
 import math
 from tkinter import messagebox
@@ -1024,11 +1028,12 @@ class HallExperiment(FourContactExperiment):
         })
 
         # The sheet resistance, when it was carried over rather than
-        # typed, enters as an *upstream result* and not as four more
-        # source runs. See `UpstreamResult` for why the distinction is
-        # load-bearing: folded into `sources`, Van der Pauw's Pos1-4
-        # would be refused by `require_set()` as unexpected combinations
-        # and the header would claim twelve runs behind eight voltages.
+        # typed, enters as an *upstream result* and not as more source
+        # runs. See `UpstreamResult` for why the distinction is
+        # load-bearing: folded into `sources`, Van der Pauw's PosA and
+        # PosB would be refused by `require_set()` as unexpected
+        # combinations, and the header would count Van der Pauw's runs
+        # among those behind the eight voltages.
         upstream = self.rs_upstream()
 
         calc = CalculationInput(

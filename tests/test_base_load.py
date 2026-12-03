@@ -1,4 +1,4 @@
-"""The load contract's own semantics, before any load exists.
+"""The load contract's own semantics, apart from any one load.
 
 `BaseLoad` is a contract rather than a driver, so what is testable here
 is the part it implements on every driver's behalf - and that part is

@@ -64,7 +64,7 @@ Joining as a current meter made `BaseMeter` read current as well as
 voltage: a pair of range methods, `set_voltage_range()` and
 `set_current_range()`, and a neutral layer the checkup uses so it does
 not care which quantity a meter reads. That changed `base_meter.py`, so
-the 34401A reads stale until its next checkup.
+the 34401A read stale until its re-check on 2026-12-01.
 
 Written from the *Model 6485 Picoammeter Instruction Manual* (2001)
 before the unit had been asked anything, then checked against it with a

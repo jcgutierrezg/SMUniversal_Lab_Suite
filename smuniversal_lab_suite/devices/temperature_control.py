@@ -252,10 +252,6 @@ class TemperatureController:
             raw=snapshot.raw,
         )
 
-    def read_temperature(self):
-        """Latest temperature in °C, or None if faulted / nothing yet."""
-        return self.status().temp_c
-
     # ---- commands ----
     def set_setpoint(self, temperature_c):
         """Send a new PID target. Raises ValueError outside the stage's

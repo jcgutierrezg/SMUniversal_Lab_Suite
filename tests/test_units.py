@@ -2,13 +2,11 @@
 to floats, since a mis-parsed label would silently source the wrong
 current.
 
-Wave 2 repointed the import. This used to reach `parse_si` through
-`experiments.vanderpauw.experiment._parse_si`, a three-line alias for
-the same function - so a guarantee that belongs to `core` was being
-verified through one experiment's private back door, and deleting that
-alias would have looked like it broke unit parsing. `_parse_si` still
-exists for the Van der Pauw call sites; it is simply no longer the way
-this property is checked.
+The function under test is `core.limits.parse_si`, imported directly.
+This once went through `experiments.vanderpauw.experiment._parse_si`, a
+three-line alias for it - so a guarantee that belongs to `core` was
+verified through one experiment's private back door. Wave 2 repointed
+the import, and the alias has since been deleted as dead code.
 """
 from smuniversal_lab_suite.core.limits import format_amps, format_volts
 from smuniversal_lab_suite.core.limits import parse_si as _parse_si

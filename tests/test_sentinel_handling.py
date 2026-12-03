@@ -245,12 +245,13 @@ def test_no_driver_returns_a_sentinel_as_data(driver, label, payload, check):
 def test_a_real_reading_is_never_mistaken_for_one(check):
     """The threshold has to be above everything an SMU can produce.
 
-    The largest quantity any instrument in this suite sources is 210 V,
-    and the smallest current it measures is around 10 fA. Neither is
-    within thirty orders of magnitude of the threshold, which is what
-    makes a blanket magnitude test safe here.
+    The largest quantity any instrument in this suite sources is about
+    a kilovolt, and the smallest current it resolves is far below a
+    picoamp. Neither is within thirty orders of magnitude of the
+    threshold, which is what makes a blanket magnitude test safe here.
     """
-    for value in (210.0, -210.0, 3.03, 1e-14, 0.0, -1e-14, 1e30):
+    for value in (1000.0, -1000.0, 210.0, -210.0, 3.03, 1e-14, 0.0,
+                  -1e-14, 1e30):
         check(f"{value:g} survives", BaseSMU.drop_sentinel(value) == value)
     for value in (9.91e37, -9.91e37, 9.9e37, 1e38):
         check(f"{value:g} is dropped", BaseSMU.drop_sentinel(value) is None)

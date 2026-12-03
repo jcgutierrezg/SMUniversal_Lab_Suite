@@ -26,9 +26,9 @@ linear model holds and the fitted rate means something. If they curve,
 the model is wrong and the number derived from it should not be relied
 on however well two points happened to agree.
 
-*** Nothing connected to the output. It sources nothing; it only reads.
-    But an unconnected instrument is the one whose readings are
-    predictable. ***
+*** Nothing connected to the output. It switches the output on at 0 V
+    and only reads. But an unconnected instrument is the one whose
+    readings are predictable. ***
 """
 import argparse
 import math

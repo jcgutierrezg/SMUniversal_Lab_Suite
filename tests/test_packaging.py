@@ -66,8 +66,8 @@ def test_app_runs_without_minismu_importable():
 
     `MiniSMUTransport.connect()` imports it lazily so that case fails at
     connect time, naming the instrument, rather than stopping the whole
-    application from starting - which would take four working
-    instruments down with the fifth.
+    application from starting - which would take every working
+    instrument down with the one whose library is broken.
     """
     script = (
         "import sys\n"

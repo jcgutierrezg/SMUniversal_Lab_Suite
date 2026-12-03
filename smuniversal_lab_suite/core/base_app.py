@@ -199,11 +199,14 @@ class LabApp:
     Two collaborators are handed in rather than imported:
 
     `registry`
-        Which drivers exist. Importing it here was the last violation of
-        the one-way dependency rule - the registry imports all seven
-        driver modules, so `core` reaching for it made core depend on
-        drivers. The default argument keeps `main.py` unchanged while
-        letting a test hand over a registry holding one fake.
+        Which drivers exist. Reaching for it was the last violation of
+        the one-way dependency rule - the registry imports every driver
+        module, so `core` reaching for it made core depend on drivers.
+        Injection confines that, for the window, to one line: the
+        default, imported at the top of this module, keeps the launcher
+        (`core/launcher.py`) simple while letting a test hand over a
+        registry holding one fake. (The checkup, which exists to commission
+        real drivers, imports the registry itself.)
 
     `ownership`
         Who is allowed to command which instrument. Shared across every
@@ -1146,7 +1149,7 @@ class LabApp:
             return []
         prefix = f"{sample_name}_"
         return [os.path.join(self.storage_path, name) for name in entries
-                if name.startswith(prefix) and name.endswith((".csv", ".txt"))]
+                if name.startswith(prefix) and name.endswith(".csv")]
 
     def _ask_summary_collision(self, sample_name, count, when):
         """The three-way question. Returns 'same', 'separate' or

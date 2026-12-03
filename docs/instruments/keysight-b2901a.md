@@ -42,7 +42,7 @@ fleet: smu
 
 # Keysight B2901A
 
-The highest-current instrument on the bench, and **the first driver here
+The highest-current SMU on the bench, and **the first driver here
 written with no original lab script behind it.** Nothing below is a
 departure from working code — each is a decision made from the command
 reference, written down so the reasoning outlives whoever made it.
@@ -166,7 +166,7 @@ asserts against.
 
 ### 2026-09-14 - commissioning round: clean
 
-The record this instrument's `last_bench` now points at. Run at commit
+The record this instrument's `last_bench` pointed at until 2026-09-16. Run at commit
 `702023916de6`, fingerprint `49fc6ec40496`: **72 pass, 2 warn, 0 fail,
 5 skip**, first attempt.
 
@@ -228,7 +228,7 @@ Descriptive measurements from the round of 2026-09-04, run at commit
 into `last_bench` / `bench_code` / `bench_result`: the readback fix that
 followed changed `smuniversal_lab_suite/drivers/base_smu.py`, which every driver's
 fingerprint covers, so this round no longer describes the code that is
-running. A fresh round is owed once the driver work lands.
+running. A fresh round was owed once the driver work landed.
 
 | Measured | Value |
 |---|---|
@@ -325,11 +325,10 @@ SMUs use a source limit. Send the Keithley spelling and the B2901A logs it,
 ignores it, and leaves the compliance at its reset value; a sweep that
 then clamps still draws a convincing straight line.
 
-**It resets to 2-wire.** The other switchable instruments do too, but
-this one is worth naming because it is the newest driver and the least
-exercised.
+**It resets to 2-wire.** The Keithley 2400 and 2401, by contrast, reset
+to 4-wire.
 
-**It is the only instrument here above 1 A**, and the second-best choice
+**It is the only SMU here above 1.5 A**, and the second-best choice
 after the GSM for compliance-critical work.
 
 ## Open questions

@@ -443,7 +443,7 @@ def _a_gui_test_never_reaches_a_real_dialog(request, monkeypatch):
 
     Why it is shaped this way
     -------------------------
-    The companion guard above catches a recorder *stolen* by another
+    The companion guard below catches a recorder *stolen* by another
     file. It cannot catch a seam nobody patched at all, because there is
     no owner to disagree with. This one asks the other question: at the
     end of a GUI test, did anything reach the real module?
@@ -508,7 +508,7 @@ def _dialog_recorder_belongs_to_this_file(request):
 
     The fault this exists for
     -------------------------
-    Nine test files replace `messagebox` on the shared modules -
+    Many GUI test files replace `messagebox` on the shared modules -
     `core.base_app`, `experiments.base_experiment` and the experiment
     packages - and they do it **at import time**, each with its own
     recorder object. Import two of those files into one process and the
@@ -532,10 +532,10 @@ def _dialog_recorder_belongs_to_this_file(request):
     --------------------------------
     The obvious guard - "fail if more than one GUI module was imported
     into this process" - is wrong, and wrong in the direction that would
-    have broken the suite. `run_tests.py`'s non-GUI pass is
+    have broken the suite. `run_tests.py`'s serial non-GUI pass is
     `pytest tests/ -m "not gui"`, and pytest *imports* every module it
     collects before deselecting any of them. So the correct command
-    imports all twenty-five GUI files into one process, every time.
+    imports every GUI file into one process, every time.
     Counting imports would have failed it.
 
     What actually matters is narrower and is what is checked here: at

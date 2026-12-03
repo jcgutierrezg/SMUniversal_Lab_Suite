@@ -77,6 +77,8 @@ disagreeing with itself. `tools/smu_checkup.py` exists to find them.
 | 27 | [A direct GPIB-USB-HS link that never asserts IFC](27-direct-gpib-hs-missing-ifc.md) |
 | 33 | [A setting reported from the command that was sent](33-a-setting-never-read-back.md) |
 | 34 | [A test level the instrument cannot express](34-a-probe-the-instrument-cannot-express.md) |
+| 41 | [A measurement recorded without the configuration it was taken in](41-a-measurement-recorded-without-its-configuration.md) |
+| 43 | [A flag read instead of the value it flags](43-a-flag-standing-in-for-the-value.md) |
 | 48 | [A drain that was doing a second job](48-a-drain-that-was-doing-a-second-job.md) |
 
 ## Found while writing a driver from a manual, or writing the tests
@@ -122,13 +124,14 @@ residue of.
 
 ## Found by reading a commissioning report against its own body
 
-Both came out of the 2026-09-04 round, and neither is a defect in an
+All three came out of the 2026-09-04 round, and neither is a defect in an
 instrument or in a driver. They are defects in what the report *said*
 about instruments that were working — which is the failure mode a
 commissioning tool has instead of a wrong reading.
 
 | # | Fault |
 |---|---|
+| 42 | [A driver's silence reported as the instrument's](42-a-drivers-silence-read-as-the-instruments.md) |
 | 44 | [A summary that contradicts the body it summarises](44-a-summary-that-contradicts-its-own-body.md) |
 | 45 | [One message standing in for two different gaps](45-one-message-for-two-different-gaps.md) |
 

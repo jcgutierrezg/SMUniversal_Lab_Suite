@@ -32,9 +32,9 @@ For the reason a load is not: `issubclass(supply, BaseSMU)` would be
 true, and the SMU contract suites would then grade it on a four-axis
 `RangePlan`, a source converter's bottom count and a high-Z output-off -
 questions that do not apply, answered in a ledger where every `False`
-means "this model lacks this feature". All three fleets sit on
-`BaseInstrument`; `drivers/registry.py` keeps three lists and identifies
-from their union.
+means "this model lacks this feature". Every fleet sits on
+`BaseInstrument`; `drivers/registry.py` keeps one list per fleet and
+identifies from their union.
 
 By invitation
 -------------

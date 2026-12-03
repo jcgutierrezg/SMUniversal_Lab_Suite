@@ -4,11 +4,12 @@ The rule is short and the consequence is not: *discarding a cancelled
 run's readings must not also remove the evidence that a cancellation
 or a fault occurred.*
 
-Today a run that is cancelled, or that fails, or - worst - that ends
-with the output not confirmed off, produces a `TerminalStatus`, prints
-one line to the console, appends to a fifty-entry in-memory ring, and is
-gone when the window closes. Every field this log records is already
-computed elsewhere. None of them survived the session.
+Before this module, a run that was cancelled, or that failed, or -
+worst - that ended with the output not confirmed off, produced a
+`TerminalStatus`, printed one line to the console, appended to a
+fifty-entry in-memory ring, and was gone when the window closed. Every
+field this log records is already computed elsewhere. None of them
+survived the session.
 
 That is the whole of this module: a sink, not new logic.
 
@@ -172,11 +173,11 @@ def _stable_repr(value, depth=0):
 def _as_fields(parameters):
     """A parameter snapshot as a plain dict, whatever shape it arrived in.
 
-    Three experiments pass a typed parameters dataclass and the IV sweep
-    passes a plain dict, and `RunContext` stores whichever it was given
-    without converting. A fingerprint that only understood mappings
-    would return `""` for three experiments out of four - and would do
-    it silently, so the log would look complete while the field that
+    Every experiment but the IV sweep passes a typed parameters dataclass;
+    the IV sweep passes a plain dict, and `RunContext` stores whichever
+    it was given without converting. A fingerprint that only understood
+    mappings would return `""` for most experiments - and would do it
+    silently, so the log would look complete while the field that
     answers "were these configured the same?" was empty on most lines.
     """
     if parameters is None:

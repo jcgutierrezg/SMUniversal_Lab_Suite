@@ -9,9 +9,8 @@ The wave plan states the proof for this module in one line:
 
 `test_snapshot_is_immune_to_later_edits` is that, done exhaustively -
 it walks every field rather than checking the two somebody remembered.
-`assert_snapshot_immune` is factored out because Waves 3 and 5 need the
-same proof for the other three experiments and should not each rewrite
-it.
+`assert_snapshot_immune` is factored out so the same proof can be
+pointed at any parameter class without being rewritten.
 
 The second half of the file is the units check. It is a meta-test in
 the spirit of `test_meta.py`: rather than asserting that some particular
@@ -20,9 +19,11 @@ say what unit it is in. A convention a test cannot check is a convention
 that drifts on the first busy afternoon.
 """
 import dataclasses
+import inspect
 
 import pytest
 
+from smuniversal_lab_suite.core import parameters as parameters_module
 from smuniversal_lab_suite.core import units
 from smuniversal_lab_suite.core.identity import SampleRegistry
 from smuniversal_lab_suite.core.parameters import (
@@ -31,10 +32,22 @@ from smuniversal_lab_suite.core.parameters import (
     RunParameters,
 )
 
-# every concrete parameter class Wave 2 ships. Waves 3 and 5 add the
-# other experiments here; the meta-tests below then cover them with no
-# further edits, which is the point of listing them in one place.
-PARAMETER_CLASSES = [RunParameters, FourPointProbeParameters]
+# Every parameter class in `core/parameters.py`, found rather than
+# listed. A hand-kept list stopped at the first two classes and the
+# meta-tests below never saw the other four; discovery means a class
+# added later is covered with no edit here.
+PARAMETER_CLASSES = sorted(
+    (cls for _name, cls in inspect.getmembers(parameters_module,
+                                              inspect.isclass)
+     if issubclass(cls, RunParameters)
+     and cls.__module__ == parameters_module.__name__),
+    key=lambda cls: cls.__name__)
+
+
+def test_every_experiment_parameter_class_is_found():
+    """The discovery above has to find all six, or it is the hand-kept
+    list again by another route."""
+    assert len(PARAMETER_CLASSES) >= 6, [c.__name__ for c in PARAMETER_CLASSES]
 
 
 def _sample():
@@ -66,9 +79,8 @@ def _fourpp(**overrides):
 def assert_snapshot_immune(snapshot, mutate):
     """Take a before-picture, run `mutate`, assert nothing moved.
 
-    Shared with Waves 3 and 5, where `mutate` will be "set every Tk
-    variable in the panel to a different value". Compares field by field
-    rather than with `==` so a failure names the field that moved.
+    Compares field by field rather than with `==` so a failure names
+    the field that moved.
     """
     before = {f.name: getattr(snapshot, f.name)
               for f in dataclasses.fields(snapshot)}
@@ -213,8 +225,19 @@ def test_geometry_round_trips_through_the_boundary():
 # ------------------------------------------------------------------
 #: Fields that carry no physical quantity. Listed explicitly so that
 #: adding one is a deliberate act rather than a silent exemption.
-UNITLESS_FIELDS = {"sample", "dataset", "mode", "captured_at",
-                   "schema_version"}
+UNITLESS_FIELDS = {
+    "sample", "dataset", "mode", "captured_at", "schema_version",
+    # flags
+    "high_z", "contact_check", "remote_sense",
+    # labels: a contact position, a field direction, an OVP menu entry
+    "position", "field_sign", "ovp",
+    # Fixed Source. `level` and `compliance` change unit with `mode`
+    # (amps or volts, the class docstring says which), so no single
+    # suffix is true of them; `minimum_fraction` is dimensionless. All
+    # three are written into the run's metadata under these names, so a
+    # rename is a file-format change rather than a tidy-up.
+    "level", "compliance", "minimum_fraction",
+}
 
 
 @pytest.mark.parametrize("cls", PARAMETER_CLASSES)
@@ -224,8 +247,8 @@ def test_every_numeric_field_declares_its_unit(cls):
     A field called `thickness` is a promise with no terms - metres,
     millimetres or microns depending on which panel it came from. This
     is the test that makes `thickness_m` the only spelling that gets
-    past review, and it covers experiments added in later waves for
-    free, provided they are listed in `PARAMETER_CLASSES`.
+    past review, and it covers a parameter class added later for free,
+    because `PARAMETER_CLASSES` is discovered rather than listed.
     """
     undeclared = []
     for f in dataclasses.fields(cls):

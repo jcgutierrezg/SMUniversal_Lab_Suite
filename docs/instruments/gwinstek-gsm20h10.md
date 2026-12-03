@@ -315,7 +315,12 @@ Two things found on the way:
   2026-08-20 was, and the 200 V range that did not take on 2026-09-11.
   **The refusal still happens and still beeps** once per axis, on any
   run whose compliance is higher than the one already set; the range in
-  force afterwards is the one asked for.
+  force afterwards is the one asked for. Both codes are listed in
+  `ERRORS_NOT_FROM_OUTPUT_OFF`, so `confirm_output_off()` notes them
+  rather than calling the shutdown uncertain: `+824` since
+  [fault 48](../faults/48-a-drain-that-was-doing-a-second-job.md),
+  `+826` since 2026-12-03, on the evidence of this round and the
+  checkup traces since.
 - **A latched session can leave the instrument unreachable.** After one
   run latched, ten fresh connections in a row failed `*IDN?` with
   `VI_ERROR_IO`; a power cycle cleared it. **Not repeated:** later the
@@ -343,10 +348,13 @@ sweep. `tools/probes/20h10_doubled_sweep.txt` and
 
 So a poll never reads a sweep part-way, and the harm was confined to
 shorter sweeps - but a fixed 5 s budget on that waiting query would
-have failed any sweep longer than 5 s. `read_sweep()` now keeps the
+have failed any sweep longer than 5 s. `read_sweep()` then kept the
 first N readings of the sweep that was armed, `sweep_points_ready()`
-caps the count at N, and the query's budget is sized from the sweep
-(`_sweep_wait_budget()`). Confirmed in the 16:08 checkup: 60 readings
+capped the count at N, and the query's budget was sized from the sweep
+(`_sweep_wait_budget()`). The GSM's versions of all three went when the
+staircase sweep was retired on 2026-10-15: sweeps are stepped from the
+PC now (`BaseInstrument`'s software sweep), and the driver turns buffer
+storage off (`TRAC:FEED:CONT NEV`). Confirmed in the 16:08 checkup: 60 readings
 held for its 5-point sweep, 55 discarded. `TRAC:POIN?`, `TRIG:COUN?`,
 `ARM:COUN?` and `SOUR:SWE:POIN?` all answer on V1.16, which nothing had
 asked before.
@@ -360,7 +368,7 @@ attempt.
 
 ### 2026-09-14 - commissioning round: clean on the fourth attempt
 
-The record this instrument's `last_bench` now points at. Run at commit
+The record this instrument's `last_bench` pointed at until 2026-09-16. Run at commit
 `702023916de6`, fingerprint `098699572dad`: **72 pass, 3 warn, 0 fail,
 5 skip** - the same counts as 2026-09-04, and the same three warnings.
 
@@ -435,8 +443,9 @@ the output at 30.5 µV: the source stops resolving there.
 **Readback.** The measure-current range passed every leg — a range set
 from the front panel was named, and two bus changes were followed. The
 measure-voltage range named the front-panel range but stayed on it when
-the bus asked for 200 V; the error queue was not read, so why is open,
-and `RANGE_READBACK_TRUSTED` stays False. Both compliance limits
+the bus asked for 200 V; the error queue was not read. The `+826`
+voltage-range refusal found on 2026-09-16 (above) very likely explains
+it. `RANGE_READBACK_TRUSTED` stays False. Both compliance limits
 refused a write ten times the maximum (`-222`) and kept reporting the
 value that survived — the flag set on 2026-08-20, confirmed by a second
 method.
@@ -454,8 +463,8 @@ Descriptive measurements from the round of 2026-09-04, run at commit
 into `last_bench` / `bench_code` / `bench_result`: the readback fix
 that followed changed `smuniversal_lab_suite/drivers/base_smu.py`, which every driver's
 fingerprint covers, so this round no longer describes the code that is
-running. A fresh round is owed once the driver work lands, and those
-fields get set from its report headers.
+running. A fresh round was owed once the driver work landed, and those
+fields were set from its report headers.
 
 | Measured | Value |
 |---|---|
@@ -538,11 +547,13 @@ five spellings — full table in
 So it is not a long-versus-short mnemonic rule. `TRAC:FEED?` returns
 `SENSe1`; writing `SENSe1` back is refused.
 
-`BUFFER_FEED_TOKENS` in the driver probes `SENS1`, `SENSe1`, `SENS` in
-order and caches the first accepted, so the driver already lands on
-`SENS`. **The two `-140`s that appear in every GSM checkup trace are
-that probe working, not a fault.** Recorded because they read exactly
-like a defect, and did: a whole bench session was spent on them.
+`BUFFER_FEED_TOKENS` in the driver probed `SENS1`, `SENSe1`, `SENS` in
+order and cached the first accepted, so the driver landed on `SENS`.
+**The two `-140`s that appeared in every GSM checkup trace were that
+probe working, not a fault.** Recorded because they read exactly like a
+defect, and did: a whole bench session was spent on them. The probe
+went with the staircase sweep on 2026-10-15; nothing selects a buffer
+feed now.
 
 `:TRACe:FEED?` exists, is undocumented in the manual section, and
 answers in ~10 ms. Nothing uses it. It is the only way to know what the

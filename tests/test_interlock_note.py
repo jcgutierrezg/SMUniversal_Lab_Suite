@@ -1,7 +1,3 @@
-import pytest
-
-pytestmark = [pytest.mark.gui]
-
 """The interlock note reaches every experiment, and says it once.
 
 The 200 V source range on both TSP instruments will not energise unless
@@ -19,13 +15,10 @@ quietly:
      already. Wiring it per experiment would mean the others silently
      lacking it.
 
-     Note that `begin_run()` currently reaches 4PP, Van der Pauw and
-     Hall. **IV sweep is not on the run lifecycle yet** - that is Wave 6
-     in docs/plan.md - so it gets the same fact by the older route, the
-     connect-time `sweep_note()` hook, which carries the interlock line
-     on both TSP drivers. Coverage is complete but arrives two different
-     ways, so when Wave 6 migrates IV sweep, check the note still
-     appears rather than assuming the new seam replaced the old one.
+     Every experiment runs through `begin_run()`, so every experiment
+     gets it. The IV sweep also prints the connect-time `sweep_note()`,
+     which carries the interlock line on both TSP drivers - a second
+     route that predates this one, not a replacement for it.
 
   B. It is printed ONCE per session, not once per run. A warning
      repeated on every run is a warning operators learn to skip, and
@@ -34,6 +27,7 @@ quietly:
 """
 import tkinter as tk
 
+import pytest
 from test_2611a_driver import TSPTransport
 
 from smuniversal_lab_suite.core.base_app import LabApp
@@ -45,6 +39,8 @@ from smuniversal_lab_suite.drivers.keithley_2635b import Keithley2635B
 from smuniversal_lab_suite.experiments.vanderpauw.experiment import (
     VanDerPauwExperiment,
 )
+
+pytestmark = [pytest.mark.gui]
 
 
 def _params(app):
@@ -73,7 +69,7 @@ def _console(app):
 def test_the_note_reaches_a_non_iv_experiment(driver_cls, check):
     """Van der Pauw, not IV sweep. The pre-existing connect-time note
     was only ever wired into IV sweep, so a driver fact printed there
-    reaches one experiment out of four."""
+    reaches no other experiment."""
     root = tk.Tk()
     app = LabApp(root, VanDerPauwExperiment)
     exp = app.experiment
@@ -111,7 +107,7 @@ def test_it_is_said_once_not_once_per_run(check):
 
 def test_an_instrument_without_one_stays_quiet(check):
     """Declared per model. If this leaked onto every driver it would be
-    noise on six instruments that have no such line."""
+    noise on every instrument that has no such line."""
     root = tk.Tk()
     app = LabApp(root, VanDerPauwExperiment)
     exp = app.experiment

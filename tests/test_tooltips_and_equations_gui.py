@@ -2,8 +2,9 @@
 
 Two properties matter more than the wording:
 
-* **tooltips are off until asked for**, because guidance that cannot be
-  turned off is in the way of everyone who has learned the panel;
+* **tooltips are on by default and can be switched off**, because
+  guidance that cannot be turned off is in the way of everyone who has
+  learned the panel;
 * **the numbers are withheld while a result is stale**, for the same
   reason `calculated_fields()` withholds them from the file. A formula
   filled in from inputs that have since moved is self-consistent and

@@ -51,8 +51,10 @@ stale** and silently stopped reaching the CSV — no error, no dialog,
 just a header with no sheet resistance in it.
 
 `signature_difference()` now reports a *disjoint field set* as a wiring
-fault rather than an edit, and every wired experiment has a
-`test_..._is_never_stale` regression guard. **Add one.**
+fault rather than an edit, and every wired experiment has a regression
+guard that a fresh result is not stale: `test_a_fresh_result_is_never_stale`
+for Van der Pauw and Hall, and the first half of the 4PP's
+`test_a_result_goes_stale_when_its_inputs_change`. **Add one.**
 
 ## Upstream is not sources
 

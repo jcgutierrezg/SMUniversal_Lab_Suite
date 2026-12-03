@@ -169,6 +169,8 @@ nav:
       - faults/27-direct-gpib-hs-missing-ifc.md
       - faults/33-a-setting-never-read-back.md
       - faults/34-a-probe-the-instrument-cannot-express.md
+      - faults/41-a-measurement-recorded-without-its-configuration.md
+      - faults/43-a-flag-standing-in-for-the-value.md
       - faults/48-a-drain-that-was-doing-a-second-job.md
       - faults/16-one-range-list-for-two.md
       - faults/17-unsent-defaults.md
@@ -189,13 +191,11 @@ nav:
       - faults/38-a-contract-method-that-was-not-abstract.md
       - faults/39-an-override-that-dropped-its-guard.md
       - faults/40-a-document-holding-state-git-owns.md
+      - faults/42-a-drivers-silence-read-as-the-instruments.md
       - faults/44-a-summary-that-contradicts-its-own-body.md
       - faults/45-one-message-for-two-different-gaps.md
       - faults/46-a-typed-number-beside-the-si-unit.md
       - faults/47-one-column-name-written-twice.md
-      - faults/41-a-measurement-recorded-without-its-configuration.md
-      - faults/42-a-drivers-silence-read-as-the-instruments.md
-      - faults/43-a-flag-standing-in-for-the-value.md
     - Architecture:
       - architecture/index.md
       - architecture/core-modules.md

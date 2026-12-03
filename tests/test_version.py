@@ -129,7 +129,7 @@ def _no_git(monkeypatch):
 
 
 def test_a_clean_checkout_stamps_its_commit(check, monkeypatch):
-    """`0.1.0+g5e7308eff34a` - the version, and the code behind it.
+    """`<version>+g5e7308eff34a` - the version, and the code behind it.
 
     Twelve hex characters, the same width `core.provenance` prints in a
     checkup report header, so a stored file and a bench report can be
@@ -185,7 +185,7 @@ def test_a_frozen_build_with_no_stamp_says_unknown(check, monkeypatch):
     """Explicit, not absent, and not a crash.
 
     An omitted key reads as "this writer did not record builds";
-    `0.1.0+unknown` reads as "this writer records builds and could not
+    `<version>+unknown` reads as "this writer records builds and could not
     determine one". Those are different facts about the file, and a
     provenance stamp that silently vanishes is the failure this field
     exists to remove.

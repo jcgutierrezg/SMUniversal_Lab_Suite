@@ -7,8 +7,8 @@ estimates of one quantity: reversing the current is one of the two
 reversals the eight-term average needs, so both numbers are carried
 forward into the calculation individually.
 
-Ticking exactly four rows - Pos1+, Pos1-, Pos2+, Pos2- - enables the
-Copy button.
+Copy takes exactly four ticked rows - PosC+, PosC-, PosD+, PosD- - and
+refuses any other selection.
 """
 from tkinter import ttk
 
@@ -66,6 +66,6 @@ def build_results_panel(exp, parent):
                command=exp.clear_output).pack(side="left")
     results_help(exp, frame, buttons,
                  "Put the four ticked runs' voltages into the "
-                 "calculation. It takes exactly Pos1 and Pos2 at + and - "
+                 "calculation. It takes exactly PosC and PosD at + and - "
                  "field, one run each, and refuses anything else rather "
                  "than half-fill the boxes.")

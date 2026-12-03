@@ -230,7 +230,7 @@ drivers here.
 
 ### 2026-09-14 - commissioning round: clean
 
-The record this instrument's `last_bench` now points at. Run at commit
+The record this instrument's `last_bench` pointed at until 2026-09-16. Run at commit
 `702023916de6`, fingerprint `068e3c754fd9`: **72 pass, 3 warn, 0 fail,
 4 skip**, first attempt.
 
@@ -295,7 +295,7 @@ Descriptive measurements from the round of 2026-09-04, run at commit
 into `last_bench` / `bench_code` / `bench_result`: the readback fix that
 followed changed `smuniversal_lab_suite/drivers/base_smu.py`, which every driver's
 fingerprint covers, so this round no longer describes the code that is
-running. A fresh round is owed once the driver work lands.
+running. A fresh round was owed once the driver work landed.
 
 | Measured | Value |
 |---|---|
@@ -468,8 +468,6 @@ query answering a write it accepted proves nothing either way.
 - **The 100 pA measure range is unreachable from the app.** Fixing it
   needs a `measure_current_ranges` field on `SMULimits` and a dropdown
   to feed from it — a shared-layer change wanting its own wave.
-- **The driver has changed since 13 August** (Wave 6d added per-axis
-  ranging hooks) and has not been re-checked. See [checkup-owed](../open/checkup-owed.md).
 - **The 2600B reset table is not yet transcribed** into
   [the manual extracts](../reference/manuals/index.md), so the table above is
   reconstructed from the driver and the decision record rather than

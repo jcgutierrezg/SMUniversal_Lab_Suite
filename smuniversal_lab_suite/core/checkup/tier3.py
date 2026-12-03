@@ -417,9 +417,11 @@ class Tier3Checks:
         """A short sweep through whichever path this driver uses.
 
         Deliberately runs the same three-method sequence the experiments
-        use rather than a shortcut, because on the miniSMU and the GSM
-        that sequence is where the hardware path lives, and a hardware
-        sweep that never starts is invisible from a single measure().
+        use rather than a shortcut, because on a driver with a hardware
+        sweep (`sweep_kind()`) that sequence is where the hardware path
+        lives, and a hardware sweep that never starts is invisible from a
+        single measure(). On a software sweep it exercises the
+        PC-stepped engine every other driver shares.
         """
         driver = self.driver
         kind = driver.sweep_kind()
@@ -531,9 +533,9 @@ class Tier3Checks:
                     f"stepping. It may be clamped, or clipped by its range")
         self.check_queue(3, "the sweep")
 
-        # Drivers set their sweep note during read_sweep() when
-        # something needed saying - the GSM records how many points came
-        # back as NAN or over-range and were dropped. Tier 1 reads this
+        # A driver can set its sweep note during read_sweep() when
+        # something needed saying - how many points came back as a
+        # sentinel and were dropped, for instance. Tier 1 reads this
         # note too, but that is before any sweep has run, so the
         # interesting version only exists now. Without this, a short
         # sweep looks like an unexplained shortfall when the driver
@@ -909,7 +911,7 @@ class Tier3Checks:
         threshold is a *verdict*, not a reason to stop looking.
 
         So the exit condition is now settling alone: two consecutive
-        readings within `SETTLE_TOLERANCE_V` of each other, or the
+        readings within `_settle_tolerance()` of each other, or the
         budget. `self._ramping` says which, and the caller decides what
         the settled value means.
         """

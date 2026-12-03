@@ -158,8 +158,8 @@ Then set the driver's `RANGE_READBACK_TRUSTED`,
 `COMPLIANCE_READBACK_TRUSTED` or `POWER_LIMIT_READBACK_TRUSTED` and
 record it in the contract ledger with the date.
 
-The same applies to the two `sub-count ... levels` warnings each
-instrument carries. They say the converter's bottom count has never been
+The same applies to the `sub-count ... levels` warning on each axis
+whose `SUB_COUNT_LEVELS` is still `unmeasured`. It says the converter's bottom count has never been
 measured on that model — which matters because below one count a
 commanded level is offset residue whose sign is not the one asked for,
 and that has been measured on exactly one instrument here. The step is:
@@ -229,11 +229,14 @@ have no panel and no readback warnings, so neither needs this tool.
 ## Recording a checkup
 
 A checkup counts once the repository knows it happened. In
-`docs/instruments/<instrument>.md`:
+`docs/instruments/<instrument>.md`, with `bench_code` and
+`bench_result` copied from the report header:
 
 ```yaml
 last_bench: 2026-08-16
 bench_notes: "checkup all tiers, zero failures"
+bench_code: <the bench_code line from the report header>
+bench_result: pass
 ```
 
 then rebuild:

@@ -11,6 +11,8 @@ something to hold a rail or drive a heater while an SMU measures - and
 only Fixed sourcing vs time accepts it.
 
 <!-- generated:glance tdk-lambda-z36-24 -->
+> **The software for this instrument has changed since it was last checked against it.** The code has changed since the 2026-11-17 checkup. The measurement may be fine; nobody has confirmed it. Run a checkup first - see [Running a checkup](../good-data/running-a-checkup.md).
+
 | At a glance | |
 |---|---|
 | Maximum voltage | 36 V |
@@ -26,7 +28,7 @@ only Fixed sourcing vs time accepts it.
 | Can disconnect when off (high-Z) | no |
 | Says when it hits compliance | yes |
 | Connection | USB serial |
-| Checked against the instrument | yes |
+| Checked against the instrument | **re-check** |
 | Runs Van der Pauw + Hall | **no** |
 | Runs IV sweep | **no** |
 | Runs Fixed sourcing vs time | yes |

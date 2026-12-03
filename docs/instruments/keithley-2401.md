@@ -81,7 +81,7 @@ nothing here, and the 2400's firmware C22 refuses it.
 GSM's were: the 2401 spelled its reset `configure()`, so there was no single name for the app to
 call, and nothing called either. Deviation 19.
 
-The third one has a consequence that reads as a dead instrument — see
+`:SOUR:CLE:AUTO 0` has a consequence that reads as a dead instrument — see
 below.
 
 ## Decisions and deviations
@@ -148,7 +148,7 @@ nobody has to re-derive it.
 
 ### 2026-09-16 - a range wider than the compliance is refused
 
-The record `last_bench` points at: re-run at `5d32980234ae`,
+The record `last_bench` pointed at until 2026-11-09: re-run at `5d32980234ae`,
 fingerprint `1b4595a9e2a5`, **73 pass, 2 warn, 0 fail, 5 skip**.
 
 The first run that day, at `3c2164e`, failed the checkup's new tier 2
@@ -181,7 +181,7 @@ write pacing is declared.
 
 ### 2026-09-14 - commissioning round: clean
 
-The record this instrument's `last_bench` now points at. Run at commit
+The record this instrument's `last_bench` pointed at until 2026-09-16. Run at commit
 `702023916de6`, fingerprint `0e82874b3a47`: **70 pass, 2 warn, 0 fail,
 5 skip**, first attempt.
 
@@ -237,7 +237,7 @@ Descriptive measurements from the round of 2026-09-04, run at commit
 into `last_bench` / `bench_code` / `bench_result`: the readback fix that
 followed changed `smuniversal_lab_suite/drivers/base_smu.py`, which every driver's
 fingerprint covers, so this round no longer describes the code that is
-running. A fresh round is owed once the driver work lands.
+running. A fresh round was owed once the driver work landed.
 
 | Measured | Value |
 |---|---|

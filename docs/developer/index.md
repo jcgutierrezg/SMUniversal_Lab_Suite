@@ -114,7 +114,7 @@ noticing:
 | Page | Derived from |
 |---|---|
 | `docs/guide/instruments/index.md` | driver `LIMITS` and capability declarations, and each experiment's `ROLE_REQUIRES` |
-| [checkup-owed](../open/checkup-owed.md) | `bench_code` in each note vs a digest of the driver's contents |
+| [checkup-owed](../open/checkup-owed.md) | `bench_code` in each note vs a digest of the code the driver runs - its file and its base classes, comments and docstrings excluded |
 | [deviation-index](../reference/deviation-index.md) | `# DEVIATION n` markers in the source |
 | the generated block in each instrument note | the driver class |
 

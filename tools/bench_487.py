@@ -1,10 +1,11 @@
 """
 One sitting with the Keithley 487: the questions its checkup cannot ask.
 
-The checkup passes on the 487. What it cannot settle is in the
-instrument note's *Open questions*, and every one needs either a hand on
-the front panel or something across the terminals. This asks them all,
-in two parts, and records what came back.
+Every one of these needs either a hand on the front panel or something
+across the terminals, which the checkup cannot have. This asks them all,
+in two parts, and records what came back. The answers, at 50 V and
+below, are in the instrument note's bench-sitting sections; this is how
+to ask again.
 
     uv run tools/bench_487.py --address GPIB0::3::INSTR
 
@@ -26,8 +27,9 @@ LOs joined. It asks for the value, and chooses its levels from it.
   7. The smallest voltage step: plus and minus small levels around zero,
      and whether the current follows the sign.
 
-Nothing goes above 50 V. A step to 500 V needs a closed fixture with
-the interlock, and is a separate, deliberate session.
+Nothing goes above 50 V. A step to 500 V would need a closed fixture
+with the interlock, and none is planned: runs above 50 V go through the
+high-voltage warning instead.
 
 It does not interpret. Every step records what was asked and the raw
 answer, with the time; the few headlines at the top of the report are

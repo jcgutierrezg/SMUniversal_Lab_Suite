@@ -151,7 +151,9 @@ about 0.26 s - all with nothing attached. `SETTLING_S` is 0.5 s.
   output going on, because the register clears when the cause does.
   The supply also files 320-327 in the error queue.
 - **Writes are paced 50 ms.** Not measured either way; the probe left at
-  least 150 ms after every write. The first checkup can try less.
+  least 150 ms after every write. The first checkup's burst check
+  showed the link survives unpaced writes but not that every write
+  landed, so 50 ms stays (see below).
 - **The setpoint readback is not trusted yet.** A value set at the front
   panel has to be read back over the bus first, as was done for the
   TSX-Ps.

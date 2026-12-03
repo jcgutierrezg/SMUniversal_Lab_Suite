@@ -22,7 +22,9 @@ otherwise.
 **What membership rests on.** For the 2401, a commissioned driver: this
 code ran as `drivers/keithley_2401.py` until 2026-11-18, when it was
 lifted out unchanged so the 2400 could share it. For the 2400, the
-shared command reference only, until its first checkup.
+shared command reference and a passed checkup (2026-11-19) - but no
+readback or envelope session yet, so its trust flags and floor stay
+unearned.
 
 Newer Keithley SMUs say `:SOUR:CURR:VLIM` for compliance; the 2400
 series says `:SENS:VOLT:PROT` - a *sense* keyword for a *source*
@@ -39,7 +41,7 @@ Command set taken from the working parts of
 **No sweep methods here, deliberately.** The family can sweep in
 hardware, but the original script's attempt at it is commented out
 above a working point-by-point loop, so it was evidently abandoned
-rather than finished. `BaseSMU` provides the software sweep - the same
+rather than finished. `BaseInstrument` provides the software sweep - the same
 step/settle/measure loop the script ended up using - so these drivers
 inherit a working sweep for free. If someone later needs the
 instrument's own sweep for tighter timing, add the three sweep methods
@@ -387,7 +389,8 @@ class Keithley2400Series(BaseSMU):
         """Pop one entry off the instrument's error queue.
 
         Returns (code, message); code 0 means the queue was empty. A
-        failed read reports 0 as well - see BaseSMU.read_error for why.
+        failed read reports 0 as well - see BaseInstrument.read_error
+        for why.
         """
         try:
             reply = self.transport.query(":SYST:ERR?", timeout_s=3.0)
@@ -430,7 +433,8 @@ class Keithley2400Series(BaseSMU):
 
         A reading in compliance still parses - the numbers are real, the
         instrument simply couldn't reach the requested level. Detecting
-        that is the caller's job via the status field if it ever matters.
+        that is `compliance_tripped()`'s job, through the protection
+        trip queries rather than this reply's status field.
         """
         if not reply:
             return (None, None)
@@ -447,7 +451,7 @@ class Keithley2400Series(BaseSMU):
                 except ValueError:
                     pass
         # No-reading sentinels become None in place. See
-        # BaseSMU.drop_sentinel.
+        # BaseInstrument.drop_sentinel.
         nums = [Keithley2400Series.drop_sentinel(n) for n in nums]
         if len(nums) >= 2:
             return (nums[0], nums[1])

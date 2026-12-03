@@ -29,9 +29,9 @@ import os
 import sys
 import warnings
 
-from smuniversal_lab_suite.core.transports.base import TransportDesynchronised
-
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from smuniversal_lab_suite.core.transports.base import TransportDesynchronised
 
 PATTERNS = ("?*::INSTR", "?*")
 BACKENDS = ("", "@py")

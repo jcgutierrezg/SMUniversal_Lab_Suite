@@ -50,8 +50,8 @@ registered in `KNOWN_LOADS`.
 Since 2026-11-17 its command set lives in `drivers/korad_load.py`,
 shared with the [MP710772](multicomp-mp710772.md) - another Korad design,
 which a bench probe showed speaks the same dialect. The move changed no
-behaviour, but it changed the code this note's checkup was taken on, so
-a checkup is owed.
+behaviour, but it changed the code this note's checkup was taken on; the
+checkup on the shared base, the same day, gave the same result.
 
 ## Why it is here
 
@@ -451,9 +451,7 @@ temperature stage.
 
 ## Open questions
 
-In priority order. The first still changes the driver.
-
-In priority order. The first two change the driver.
+In priority order.
 
 1. **A CV sweep lands on the 120 V ceiling, and that costs 30 mV.**
    Not a bug — a consequence of the plan shape. `RangePlan.for_sourcing`
@@ -488,7 +486,7 @@ In priority order. The first two change the driver.
    is across the load's terminals, so the range and the output-on guard
    would need thinking through first.
 
-Note the trap in running these: `tools/scpi_console.py` checks the error
-queue after every write, and this instrument has none — so every command
-will look accepted. Nothing in the console's output is evidence a
+Note the trap in running these: this instrument has no error queue, so
+`tools/scpi_console.py` has nothing to check after a write, and says so
+when it connects. Nothing in the console's output is evidence a
 command landed; read the setting back instead.

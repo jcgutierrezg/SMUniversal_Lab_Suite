@@ -26,7 +26,8 @@ source converter whose bottom count a level can fall below.
 Everything that is true of any bench instrument on a transport - the
 identity, the no-reading sentinel, the readback grading, the software
 sweep engine, the optional-capability declarations the GUI reads - lives
-in `base_instrument.py`, which an electronic load sits on too. See there
+in `base_instrument.py`, which the load, supply and meter fleets sit on
+too. See there
 for why the fork exists and where the line runs.
 """
 from abc import abstractmethod
@@ -470,7 +471,7 @@ class BaseSMU(BaseInstrument):
     #: Per quantity, what is known about levels below one count.
     #:
     #: The default is `unmeasured` on both axes, which is the honest
-    #: answer for six of the eight drivers here and must stay the
+    #: answer for most axes of most drivers here and must stay the
     #: default: a driver that says nothing has to read as "nobody
     #: looked", never as "fine".
     SUB_COUNT_LEVELS = {"current": SUB_COUNT_UNMEASURED,
@@ -589,13 +590,17 @@ class BaseSMU(BaseInstrument):
         """Remember what a source range was set to, or that it is unknown.
 
         Called from `apply_ranges()`, which is the contract entry point
-        for ranging. A driver hook invoked directly - as
-        `tools/bench_envelope.py` does - bypasses this, and then
-        `source_level_floor()` falls back to the narrowest-range bound
-        rather than the exact one. That is the direction that under-
-        refuses rather than over-refuses, which is the right way round
-        for a bookkeeping miss: a false refusal stops a run that would
-        have been fine.
+        for ranging. A driver hook invoked directly bypasses this, and
+        then `source_level_floor()` falls back to the narrowest-range
+        bound rather than the exact one. That is the direction that
+        under-refuses rather than over-refuses, which is the right way
+        round for a bookkeeping miss: a false refusal stops a run that
+        would have been fine.
+
+        `tools/bench_envelope.py` uses that fallback on purpose: its
+        sub-count pass goes through `apply_ranges()` and then calls this
+        with `None`, so it can walk below the exact floor it is there to
+        find.
         """
         self._source_range_state()[quantity] = (
             float(value) if isinstance(value, (int, float))
@@ -725,9 +730,11 @@ class BaseSMU(BaseInstrument):
         The default here renders it as `AUTO`, which is what every
         driver did before the distinction existed - so the five
         instruments the 2026-08-18 commissioning round found unharmed
-        keep exactly the behaviour they were commissioned with. The two
-        that were harmed override `_render_not_sourced` and say what
-        they need instead; see the contract ledger.
+        keep exactly the behaviour they were commissioned with. Of the
+        two that were harmed, the GSM-20H10 overrides
+        `_render_not_sourced` to say what it needs instead, and the
+        U2722A is fixed by the one-knob reconciliation below; see the
+        contract ledger.
 
         Overriding is a per-instrument decision because the axis means
         different things on different instruments. On the 2611A and
@@ -791,7 +798,9 @@ class BaseSMU(BaseInstrument):
 
         A driver overriding this is making a claim about its instrument
         that was checked at the bench, and the contract ledger records
-        which. Two do: the GSM-20H10 and the U2722A.
+        which. The GSM-20H10 does. The U2722A deliberately does not: on a
+        shared knob the marker is resolved by `RangePlan.widest()` before
+        any hook sees it (see the comment in `keysight_u2722a.py`).
         """
         return AUTO if value is NOT_SOURCED else value
 

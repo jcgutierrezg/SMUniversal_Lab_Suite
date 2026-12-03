@@ -1,15 +1,17 @@
 """Instrument checkup - what the offline test suite cannot prove.
 
 `tests/` proves every driver has the right *shape* and sends the right
-strings to a fake. It cannot prove a real instrument agrees. Every
-command spelling in the U2722A and miniSMU drivers was written from a
-manual and has never been answered by hardware; the ones in the older
-drivers were read off working scripts but have since been reordered,
-retimed and re-ranged.
+strings to a fake. It cannot prove a real instrument agrees: a command
+spelling written from a manual, or one read off a working script and
+since reordered, retimed and re-ranged, is only a claim until hardware
+has answered it.
 
 This module is the other half: it drives a connected instrument through
-the whole BaseSMU contract and asks, at every step, whether the
-instrument understood. `tools/smu_checkup.py` is the front end.
+its fleet's whole contract and asks, at every step, whether the
+instrument understood. `Checkup` below is the source-measure unit's;
+`checkup_for()` picks the load, supply or meter checkup instead where
+the driver belongs to one of those fleets. `tools/smu_checkup.py` is
+the front end.
 
 ---------------------------------------------------------------------
 IT ASSUMES NOTHING IS CONNECTED TO THE OUTPUT

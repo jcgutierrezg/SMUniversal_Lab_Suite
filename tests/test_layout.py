@@ -21,6 +21,11 @@ import sys
 import tkinter as tk
 
 from smuniversal_lab_suite.core.base_app import LabApp
+from smuniversal_lab_suite.core.launcher import PLOTTER
+from smuniversal_lab_suite.core.launcher import WINDOWS as LAUNCHER_WINDOWS
+from smuniversal_lab_suite.experiments.fixed_source.experiment import (
+    FixedSourceExperiment,
+)
 from smuniversal_lab_suite.experiments.hall.experiment import HallExperiment
 from smuniversal_lab_suite.experiments.iv_sweep.experiment import (
     IVSweepExperiment,
@@ -42,16 +47,14 @@ MAX_WIDTH = 1600
 MAX_HEIGHT = 860
 MIN_ASPECT = 1.2                 # landscape, not portrait
 
-# One entry per *window*, not per experiment. Wave 5b added the fifth:
-# Van der Pauw and Hall hosted together in one tabbed window, which is
-# the tallest and widest thing the suite builds and therefore the one
-# most worth a tripwire.
+# One entry per *window*, not per experiment. Van der Pauw and Hall
+# hosted together in one tabbed window is the tallest and widest thing
+# the suite builds and therefore the one most worth a tripwire. Each
+# experiment is also measured alone, so a regression is pinned to the
+# experiment that caused it rather than to the pair.
 WINDOWS = [VanDerPauwExperiment, HallExperiment, IVSweepExperiment,
-           Ossila4PPExperiment,
+           Ossila4PPExperiment, FixedSourceExperiment,
            [VanDerPauwExperiment, HallExperiment]]
-
-# Kept under its old name: several other files import it.
-EXPERIMENTS = WINDOWS[:4]
 
 # Which column each panel is expected to land in. Checked by widget
 # parentage rather than by reading the source, so moving a panel without
@@ -88,7 +91,34 @@ EXPECTED_COLUMN = {
         "tree": "col_right",
         "plot_toolbar": "col_right",
     },
+    FixedSourceExperiment: {
+        "compliance_combo": "col_left",
+        "run_btn": "col_mid",
+        "finish_btn": "col_mid",
+        "tree": "col_right",
+        "plot_toolbar": "col_right",
+    },
 }
+
+
+def _as_set(spec):
+    return frozenset([spec] if isinstance(spec, type) else spec)
+
+
+def test_every_launcher_window_is_measured():
+    """The launcher, not this file, decides which windows exist.
+
+    A window the chooser offers and this file does not build is a
+    window whose size nothing checks - which is how Fixed Source went
+    unmeasured from the day it was added.
+    """
+    offered = {_as_set(spec) for _label, spec in LAUNCHER_WINDOWS.values()
+               if spec != PLOTTER}
+    measured = {_as_set(spec) for spec in WINDOWS}
+    missing = offered - measured
+    assert not missing, (
+        f"launcher windows with no layout check: "
+        f"{[sorted(c.__name__ for c in m) for m in missing]}")
 
 
 def _column_of(exp, widget):

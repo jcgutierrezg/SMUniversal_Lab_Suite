@@ -196,7 +196,8 @@ def triangular_current_list(start_current, stop_current, points):
     to the same current shows whether the material returns to where it
     started. Only the middle leg is the measurement; the outer legs
     bring the sample to the start point and back to zero, so
-    `middle_slice()` below picks the measurement out again.
+    `FourPointProbeParameters.middle_slice` (core/parameters.py) picks
+    the measurement out again.
 
     Returns (levels, middle_start_index, middle_length).
     """

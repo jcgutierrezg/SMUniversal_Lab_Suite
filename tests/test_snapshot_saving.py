@@ -158,7 +158,7 @@ def test_a_build_that_cannot_be_determined_says_so(check, monkeypatch):
 
     A frozen `.exe` with no stamp and no git is the case this is
     written for. An absent `build_id` would read as "written by a
-    version that did not record builds"; `0.1.0+unknown` reads as
+    version that did not record builds"; `<version>+unknown` reads as
     "written by one that could not determine one". Silently omitting
     the stamp is the exact failure this field exists to remove.
     """

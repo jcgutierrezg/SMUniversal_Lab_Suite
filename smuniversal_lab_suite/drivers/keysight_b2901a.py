@@ -9,9 +9,10 @@ comment says so and says why.
 WHAT MAKES THIS INSTRUMENT DIFFERENT FROM THE REST OF THE BENCH
 
 **It reaches 3 A DC.** Double the 2611A, triple the 2400, twenty-five
-times the U2722A. If a measurement needs real current, this is the only
-instrument in the suite that can supply it - and the only one that can
-measure it without a shunt.
+times the U2722A. If a measurement needs real current from a
+source-measure unit, this is the one - the power supplies and the
+electronic loads go further, but they are auxiliaries or sinks, not
+SMUs.
 
 **Its compliance lives on the sense side.** `:SENS:CURR:PROT`, not a
 source limit. The mental model is genuinely different from the Keithleys
@@ -76,7 +77,7 @@ buffer setting that only applies before arming, and an element list
 accepted and ignored - and on 2026-10-15 both the GSM's and the 2611A's
 hardware sweeps were retired, because neither answered a progress query
 until the sweep had finished. The lab prefers consistent over fast. The
-software sweep inherited from BaseSMU reads back every level it
+software sweep inherited from BaseInstrument reads back every level it
 sources.
 """
 from smuniversal_lab_suite.core.limits import SMULimits
@@ -94,9 +95,8 @@ class KeysightB2901A(BaseSMU):
     # driver dropdown, which is an inconvenience; a wrongly claimed one
     # gets silently wrong limits, which is not.
     #
-    # NOT YET CONFIRMED AGAINST A REAL REPLY. This is the model
-    # designation as printed, not an observed *IDN?. First thing to
-    # check at the bench - `tools/visa_doctor.py` prints it.
+    # Confirmed on the bench: this lab's unit answers
+    #     Keysight Technologies,B2901A,MY51142365,3.1.1645.5820
     MODEL_IDS = ["B2901A"]
     DISPLAY_NAME = "Keysight B2901A"
 
@@ -122,9 +122,9 @@ class KeysightB2901A(BaseSMU):
         power_envelope=[(6.0, 3.03), (21.0, 1.515), (210.0, 0.105)],
     )
 
-    # NAN_THRESHOLD is inherited from BaseSMU - see the module
-    # docstring here for what this instrument does, and base_smu.py for
-    # why every driver gets the same threshold.
+    # NAN_THRESHOLD is inherited from BaseInstrument - see the module
+    # docstring here for what this instrument does, and
+    # base_instrument.py for why every driver gets the same threshold.
 
     # 4E-4 to 100 at 50 Hz, 4.8E-4 to 120 at 60 Hz, per the command
     # reference. Declared for 50 Hz - the narrower of the two, so a
@@ -191,9 +191,7 @@ class KeysightB2901A(BaseSMU):
         leave nobody able to say which spelling the instrument acted on,
         and the second send would silently redefine the function list
         set by the first. So this asks instead: send one, then read back
-        `:SENS:FUNC:ON:COUN?` and expect 2. That is the GSM's
-        `_probe_sweep_support()` pattern applied to a documentation
-        ambiguity rather than a hardware one - a command that returns a
+        `:SENS:FUNC:ON:COUN?` and expect 2 - a command that returns a
         fact beats a command that returns silence.
 
         If neither spelling gives exactly two enabled functions, the

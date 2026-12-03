@@ -10,6 +10,8 @@ the shortest integration time in the fleet and a dependable compliance
 report.
 
 <!-- generated:glance keysight-b2901a -->
+> **The software for this instrument has changed since it was last checked against it.** The code has changed since the 2026-11-09 checkup. The measurement may be fine; nobody has confirmed it. Run a checkup first - see [Running a checkup](../good-data/running-a-checkup.md).
+
 | At a glance | |
 |---|---|
 | Maximum voltage | 210 V |
@@ -25,7 +27,7 @@ report.
 | Can disconnect when off (high-Z) | yes |
 | Says when it hits compliance | yes |
 | Connection | GPIB (GPIB-USB adapter) |
-| Checked against the instrument | yes |
+| Checked against the instrument | **re-check** |
 | Runs Van der Pauw + Hall | yes |
 | Runs IV sweep | yes |
 | Runs Fixed sourcing vs time | yes |
@@ -37,8 +39,8 @@ How it compares with the others: [Instruments](index.md).
 
 ## Choose it for
 
-- **Currents above 1.5 A**, up to 3 A at up to 6 V. Nothing else here
-  that can source goes past 1.5 A.
+- **Currents above 1.5 A**, up to 3 A at up to 6 V. No other SMU here
+  goes past 1.5 A.
 - **Fast readings.** Its shortest integration time is the shortest in the
   fleet.
 - **Compliance-critical work.** It reports a compliance hit reliably;

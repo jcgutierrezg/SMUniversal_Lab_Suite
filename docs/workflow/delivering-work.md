@@ -54,15 +54,16 @@ on demand, that is the signal to build a diagnostic instead.
 
 ## The version number
 
-`MAJOR.SESSION.PUSH`, held in `core/version.py` and mirrored in
+`MAJOR.MILESTONE.PUSH`, held in `core/version.py` and mirrored in
 `pyproject.toml` and `uv.lock` (`tests/test_version.py` fails if the
 first two disagree; `uv lock` updates the third).
 
 - **MAJOR** belongs to the project owner. It moves when they say so, and
   never as part of other work. It moved to 1 on 2026-09-26, with 1.0.0.
-- **SESSION** is the working session. Session 9 is `0.9.x`; the first
-  push of a new session sets the middle digit to that session's number
-  and the last digit to 1.
+- **MILESTONE** also moves only when the project owner says so, and the
+  last digit goes back to 0 with it. It moved to 1 on 2026-11-16, with
+  1.1.0, which began the new-instrument line. (Before 1.0.0 it was the
+  working session's number: session 9 was `0.9.x`.)
 - **PUSH** goes up by one with every push to GitHub, in the commit being
   pushed, so the code on the remote carries its own number. The one
   exception is driver work that needs several pushes to test one change
@@ -70,7 +71,7 @@ first two disagree; `uv lock` updates the third).
   push that finishes the change.
 
 **The CHANGELOG entry carries the same number.** Its heading is
-`## 0.9.N - <what changed>`, with the push's date under it, written in the
+`## 1.1.N - <what changed>`, with the push's date under it, written in the
 same commit as the bump. There is no "Unreleased" heading: work is only
 pushed with a number, so an entry always knows which number it is. Ten
 entries were once headed "Unreleased" and left that way, and the file
@@ -100,7 +101,6 @@ one Python version.
 | Ubuntu in the matrix | Fast, and it catches path-separator and case-sensitivity mistakes. |
 | One Python version | Carrying a second that nothing is deployed on produces red cells nobody can act on. A newer interpreter is added here **first** and has to go green before `requires-python` and `.python-version` move — see [An accuracy that is an implementation detail](../faults/18-accidental-accuracy.md). |
 | `actions/setup-python`, not uv's managed distribution | Every Windows `TclError` this project has seen came from a uv-managed interpreter under `AppData\Roaming`, reporting that Tcl files it can see are unreadable — with **errno 0**, which is what a filesystem filter driver returns, not what a missing file returns. `[tool.uv] python-preference = "system"` is the same workaround for developer and bench machines. |
-| `fetch-depth: 0` | `tests/test_docs.py` compares each driver's note against `git log -1 -- <driver>`. On a shallow clone that query reports HEAD for every tracked file, so the whole fleet would read as stale. The test skips itself rather than lying when history is truncated; this is what stops it skipping in the one place it must run. |
 | `PYTHONUNBUFFERED: "1"` | `print()` to a pipe is block-buffered and a whole run's output fits inside one buffer, so a step that never exits produces a completely empty log. |
 | `timeout-minutes: 25` | A liveness bound, not a performance target. Without it a hung job runs to the platform default of six hours and reports a cancellation, which names nothing. |
 | `uv sync --locked` | `--locked` fails if `uv.lock` disagrees with `pyproject.toml`, so a dependency change that was never locked cannot merge. It is the one install every bench machine has; a package missing from a broken install is tested in-process by `tests/test_missing_packages.py` rather than by a second matrix cell. |

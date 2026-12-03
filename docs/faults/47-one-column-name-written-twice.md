@@ -54,7 +54,7 @@ writing a file that reads wrong. The builder refuses rather than
 renames, because a renamed column would carry a name nobody chose.
 
 The Fixed source trip flag is now `compliance_tripped`. That is a column
-layout change, so `FILE_SCHEMA` is 3; see
+layout change, so `FILE_SCHEMA` went to 3 (it has since moved on); see
 [the stored-file schema](../reference/schema.md#stored-file-schema).
 
 ## Status

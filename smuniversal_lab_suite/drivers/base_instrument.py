@@ -1,7 +1,8 @@
 """
 The contract every bench instrument in this suite satisfies.
 
-`BaseSMU` and `BaseLoad` both sit on this. It holds the part of the
+Every fleet sits on this - `BaseSMU`, `BaseLoad`, `BaseSupply` and
+`BaseMeter`. It holds the part of the
 contract that is not about *sourcing into* a sample: who is on the other
 end, how a reading comes back, what "output off" means, the software
 sweep engine, and the optional-capability declarations the GUI reads to
@@ -119,7 +120,8 @@ class BaseInstrument(ABC):
     #
     # The threshold sits below both values so either is caught, and far
     # enough above any real reading that nothing legitimate approaches
-    # it: the largest quantity any SMU in this suite sources is 210 V.
+    # it: the largest quantity any instrument in this suite sources or
+    # reads is of the order of 1000 V.
     NAN_THRESHOLD = 9.0e37
 
     @classmethod
@@ -193,7 +195,6 @@ class BaseInstrument(ABC):
         operations that cannot happen, and the query blocks until the
         VISA timeout. It looks exactly like a dead instrument.
         """
-        """Set what the instrument sources: 'current' or 'voltage'."""
 
     @abstractmethod
     def set_current_level(self, amps):
@@ -330,13 +331,17 @@ class BaseInstrument(ABC):
     # A *hardware* sweep is run by the instrument off its own timebase:
     # one command starts it, the points land in the instrument's buffer,
     # and the point-to-point spacing is set by the SMU's clock rather
-    # than by whatever the host was doing at the time. The 2611A does
-    # this. It is the better measurement.
+    # than by whatever the host was doing at the time. Its timing is
+    # the better one - but only where the instrument's own sweep can be
+    # trusted. The 2611A and GSM-20H10 used to sweep this way and were
+    # moved to software sweeps on 2026-10-15: neither answered a
+    # progress poll until its sweep had finished, so Stop and output-off
+    # waited behind it. The lab chose consistent over fast.
     #
-    # A *software* sweep is the fallback for every instrument that
-    # can't: step the source, wait, measure, repeat. It is built from
-    # primitives every driver already implements, so it works on any
-    # SMU in the suite - including ones not written yet.
+    # A *software* sweep is the default: step the source, wait,
+    # measure, repeat. It is built from primitives every driver already
+    # implements, so it works on any SMU in the suite - including ones
+    # not written yet - and its behaviour is the same on all of them.
     #
     # The contract is deliberately split into three: start it, ask how
     # far it has got, then collect. That is what lets the caller poll
@@ -544,10 +549,11 @@ class BaseInstrument(ABC):
     def supports_sweep(cls):
         """True when this model can sweep at all.
 
-        Now true for every driver: the software fallback above is built
-        from primitives each one already implements. Kept as a hook for
-        an instrument that genuinely cannot (a fixed-output supply, say)
-        and needs to say so up front rather than fail mid-run.
+        True by default: the software sweep above is built from
+        primitives every sourcing instrument already implements. An
+        instrument that genuinely cannot overrides it to say so up front
+        rather than fail mid-run - `BaseMeter` does, having no level to
+        step.
         """
         return True
 
@@ -622,9 +628,9 @@ class BaseInstrument(ABC):
     # could matter, instead of watching a 200 V run refuse to source and
     # going looking for a driver fault.
     #
-    # Common on TSP boxes and absent on the SCPI ones here, so it is
-    # declared per model like every other capability rather than
-    # assumed from the dialect.
+    # The 2611A and 2635B (TSP) declare one, and so does the B2987A
+    # (SCPI), so it is declared per model like every other capability
+    # rather than assumed from the dialect.
     INTERLOCK_ABOVE_V = None
 
     # HAZARDOUS_ABOVE_V: the voltage above which a run on this instrument
@@ -634,8 +640,9 @@ class BaseInstrument(ABC):
     # Declared, not inferred from LIMITS, because what makes a voltage
     # dangerous at a bench is how the instrument is used there, not only
     # how high it can go. Every SMU here that can exceed 50 V declares
-    # 50 V - the Keithley 487 to 505 V, and the 2400, 2611A, 2635B,
-    # GSM-20H10 and B2901A to about 200 V - because none has a working
+    # 50 V - the B2987A to 1000 V, the Keithley 487 to 505 V, the 2400,
+    # 2611A, 2635B, GSM-20H10 and B2901A to about 200 V, and the 236 to
+    # 110 V - because none has a working
     # interlock on this bench, so nothing switches it off if the
     # terminals are touched. Decided 2026-10-15: such runs are allowed,
     # and starting one is deliberate. See `core/gui/high_voltage.py`.
@@ -800,9 +807,12 @@ class BaseInstrument(ABC):
 
     # MEASURE_FUNCTIONS: which quantities `measure()` returns a number for.
     #
-    # Both, on every instrument but the Keithley 487, whose `measure()`
-    # gives `(None, amps)` always: nothing in it measures a voltage. The
-    # mirror of `SOURCE_FUNCTIONS`, and needed for the same reason - an
+    # Both by default. One on an instrument that only ever reports one:
+    # the Keithley 487 and the B2987A, whose `measure()` gives
+    # `(None, amps)` always - nothing in the 487 measures a voltage, and
+    # the B2987A's voltmeter is a separate input, not the source
+    # terminals - and every meter (`BaseMeter`). The mirror of
+    # `SOURCE_FUNCTIONS`, and needed for the same reason - an
     # instrument that never reports a quantity has to be told apart from
     # one whose reply for it failed to parse, and only a declaration can
     # do that. The checkup reads it to decide which None is a failure.

@@ -41,9 +41,9 @@ limit. The give-away is a sweep that bends over and goes flat.
 instrument's maximum.** Too high and a shorted sample takes the full
 current; too low and you measure the instrument.
 
-Most of the instruments here cannot tell you they hit compliance —
-`compliance_tripped()` returns nothing. The **Reports compliance** column
-in [choosing-an-smu](../instruments/index.md) says which can, and that column is generated from
+Some of the instruments here cannot tell you they hit compliance —
+`compliance_tripped()` returns nothing. The **Says when it hits compliance** row
+in [the instruments table](../instruments/index.md) says which can, and that row is generated from
 the drivers themselves, so it cannot fall out of date. Where the answer
 is no, **a flat top on a curve may be the only warning you get.**
 
@@ -65,7 +65,8 @@ agrees.
 
 Per instrument: the U2722A is **permanently 4-wire** by wiring and
 cannot be switched. The miniSMU can switch, but 4-wire consumes its
-second channel. The three Keithleys switch freely.
+second channel. The Keithley 487 and Keysight B2987A are 2-wire only;
+the other SMUs switch freely.
 
 ## Integration time trades noise against speed
 

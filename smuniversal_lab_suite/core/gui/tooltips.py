@@ -82,8 +82,10 @@ HELP = {
         "Choose the folder to save into. A subfolder named for today's "
         "date is made inside it, so one folder holds a day's work.",
     "save_folder":
-        "Where this session's files are being saved - today's dated "
-        "folder inside the one chosen with Save path.",
+        "Where this session's files are being saved. Until Save path is "
+        "used, that is your Documents folder (your home folder if there "
+        "is none), with no dated subfolder; after it, today's dated "
+        "folder inside the one you chose.",
     "nplc":
         "Integration time, in mains cycles. 1 NPLC averages over a whole "
         "cycle and rejects mains hum; 0.01 is far faster and visibly "

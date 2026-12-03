@@ -200,7 +200,9 @@ class VisaTransport(Transport):
         a wrong address.
         """
         if pyvisa is None:
-            raise RuntimeError("pyvisa is not installed. Run: pip install pyvisa")
+            raise RuntimeError(
+                "pyvisa is missing, though every install should have it. "
+                "Run: uv sync")
 
         self.close()
         candidates = (backend,) if backend is not None else tuple(self.BACKENDS)

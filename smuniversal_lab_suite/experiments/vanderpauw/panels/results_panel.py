@@ -1,9 +1,10 @@
 """
 Results table - one row per completed run.
 
-Rows carry a ☑/☐ tick in the tree column; ticking exactly four (one per
-position) enables copying their R(ave) values into the calculation boxes.
-Ticked rows are also what the plot draws.
+Rows carry a ☑/☐ tick in the tree column. Copy takes exactly two ticked
+rows, one at position A and one at B, and puts their R(ave) values into
+the calculation boxes; anything else is refused. Ticked rows are also
+what the plot draws.
 
 R(fit) and R² are the straight line through both polarities' readings.
 They sit beside R(ave) rather than replacing it: which of the two feeds
@@ -48,10 +49,10 @@ def build_results_panel(exp, parent):
     buttons.pack(fill="x", pady=(6, 0))
     tip(exp, ttk.Button(buttons, text="Copy ticked → Calc",
                         command=exp.copy_over),
-        "Put the four ticked runs' R(ave) into the calculation boxes, "
-        "one per position, and calculate. Exactly four rows, one per "
-        "position, or it refuses - three positions still produce a "
-        "number, just not this sample's sheet resistance."
+        "Put the two ticked runs' R(ave) into the calculation boxes - "
+        "one at position A, one at position B - and calculate. Exactly "
+        "two rows, one per position, or it refuses: the sheet "
+        "resistance needs both A and B."
         ).pack(side="left", padx=(0, 6))
     tip(exp, ttk.Button(buttons, text="Save snapshot → CSV",
                         command=exp.save_runs),

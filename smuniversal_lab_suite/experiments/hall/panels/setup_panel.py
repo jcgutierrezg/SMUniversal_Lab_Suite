@@ -4,9 +4,9 @@ settle at each point.
 
 Laid out as a single column of label-and-field rows rather than a grid of
 side-by-side pairs. Two reasons: it reads top to bottom in the order you
-fill it in, and it keeps the middle column narrow. The middle column is
-the shortest of the three, so spending height here costs nothing while
-saving width the results table can use.
+fill it in, and it keeps the middle column narrow, saving width the
+results table can use. Height is not free here, though: on this tab the
+middle column also holds the V-I plot (see panels/plot_panel.py).
 
 A run is a current sweep from Start to Stop, as on Van der Pauw, typed
 the way an IV sweep's are: '-1u', '-1 µA', '-1e-6'. It crosses zero, and

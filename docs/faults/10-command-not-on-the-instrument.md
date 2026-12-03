@@ -24,7 +24,8 @@ conditions nobody chose and the file records the requested ones.
 ## Detection
 
 Where a spelling is inferred rather than documented, send it and then
-read `SYST:ERR?`. See the GSM's `_probe_sweep_support()`.
+read `SYST:ERR?`. The GSM's `_probe_sweep_support()` did this (removed
+when its sweeps moved to the PC on 2026-10-15).
 
 ## Prevention
 

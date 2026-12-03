@@ -6,7 +6,7 @@ title: "A suppressed exception states the invariant that makes it safe"
 
 # 13. A suppressed exception states the invariant that makes it safe
 
-Production code holds 169 `except Exception` handlers, 62 of which
+When this rule was written, production code held 169 `except Exception` handlers, 62 of which
 suppress the exception outright — `pass` or `continue` and nothing
 else. Most are correct. Review A-09 measured them because two of this
 project's worst faults were the same shape:

@@ -4,10 +4,10 @@ No broad `except` around a query may swallow a desynchronised link.
 `TransportDesynchronised` is an ordinary Exception on purpose - a
 BaseException would skip the cleanup handler that de-energises the
 sample. The cost of that choice is that every broad handler wrapping a
-query has to name it and re-raise it first, and there are eighteen such
-handlers across the drivers.
+query has to name it and re-raise it first, and there are dozens of
+such handlers across the drivers.
 
-Eighteen is too many to remember and the count only goes up. Worse, the
+That is too many to remember and the count only goes up. Worse, the
 symptom of forgetting one is not a crash: it is a run that quietly
 continues on a link whose every reply answers the previous command,
 which is the exact failure the class exists to stop.
@@ -86,10 +86,13 @@ def _reraises(handler):
 
 
 def _queries(node):
-    """True when this try-block contains a call to something.query()."""
+    """True when this try-block calls something whose name ends in
+    `query` - `transport.query()`, and the private `_query()` wrappers
+    drivers put around it. Matching `query` alone let the U2722A's
+    `_read_number()` swallow a desync behind `self._query()`."""
     return any(isinstance(n, ast.Call)
                and isinstance(n.func, ast.Attribute)
-               and n.func.attr == "query"
+               and n.func.attr.endswith("query")
                for n in ast.walk(node))
 
 

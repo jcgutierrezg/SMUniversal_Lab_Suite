@@ -9,9 +9,9 @@ Pick a window by name, or pass one on the command line:
     python main.py iv_sweep        # one experiment
     python main.py plotter a.csv   # the CSV plotter, optionally with files
 
-Once the project is installed (`uv pip install -e .`) the same thing is
-reachable from any directory as `smu-lab-suite`, with the same
-arguments.
+Once `uv sync` has installed the project into its environment, the same
+thing is reachable as `smu-lab-suite` (or `uv run smu-lab-suite` from
+the checkout), with the same arguments.
 
 This file is deliberately thin. Everything it used to hold moved to
 `core/launcher.py` in Wave 7e, because a console script has to name an
@@ -20,7 +20,8 @@ top-level `main` module into the environment - a name every other
 package also thinks is theirs. See that module for the reasoning.
 
 Both routes run the same `main()`. Adding an experiment or a window is
-still a one-line edit, now to `WINDOWS` in `core/launcher.py`.
+an edit to `core/launcher.py`: its entry in `WINDOWS` and its sentence
+in `DESCRIPTIONS`.
 """
 from smuniversal_lab_suite.core.launcher import (  # noqa: F401
     EXPERIMENTS,

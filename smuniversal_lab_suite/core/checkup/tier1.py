@@ -100,15 +100,16 @@ class Tier1Checks:
     def _record_sub_count_state(self, quantity):
         """Say, per axis, what is known about sub-count source levels.
 
-        A `warn` for `unmeasured`, deliberately, and on six of the eight
-        drivers in the registry. It is not noise: below one count of the
-        active range a commanded level is offset residue, and on the one
-        instrument where that has been measured the residue's sign was
-        not the sign anybody asked for - it walked the output to the
-        range rail during a commissioning run. Whether the same is true
-        of the Keithleys, the B2901A and the GSM-20H10 is unknown, and
-        an unknown that changes which way current flows through somebody
-        's sample does not render as a skip.
+        A `warn` for `unmeasured`, deliberately, and on most axes of
+        most drivers in the registry. It is not noise: below one count
+        of the active range a commanded level is offset residue, and on
+        the instrument where that was first measured the residue's sign
+        was not the sign anybody asked for - it walked the output to the
+        range rail during a commissioning run. On an axis nobody has
+        measured, whether the same is true is unknown, and an unknown
+        that changes which way current flows through somebody's sample
+        does not render as a skip. Each driver's `SUB_COUNT_LEVELS` says
+        which of its axes have been measured.
 
         Each warn is closed by one bench measurement on one instrument,
         not by a change here.

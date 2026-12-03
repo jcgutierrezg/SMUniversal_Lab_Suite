@@ -409,7 +409,6 @@ LINT_ESCAPE = build_docs.LINT_ESCAPE
 #: Prose that is *about* the rule, or quotes a historical claim in order
 #: to explain why it was wrong, is not itself a live claim.
 COUNT_EXEMPT = (
-    "tests/test_docs.py",
     "tests/README.md",
     "docs/reference/schema.md",
     "README.md",
@@ -676,8 +675,8 @@ def test_every_command_in_the_docs_names_a_file_that_exists():
     """A command that cannot be pasted is worse than no command.
 
     `README.md` listed two dozen individual test invocations, one of
-    which named `tests/test_hall_handoff.py`. That file has never
-    existed under that name - the handoff tests live in
+    which named `tests/test_hall_handoff.py`. That file had been
+    deleted in Wave 5c - the handoff tests live in
     `test_rs_handoff.py` - and the reader who pasted the line got a
     pytest collection error about their own checkout. Twenty-three
     working neighbours are exactly what stops anyone suspecting the
@@ -704,8 +703,8 @@ def test_the_command_scan_catches_a_file_that_is_not_there():
     Three things have to hold at once, and the third is the one that
     would rot quietly: the scan reaches a fenced command line, it
     recognises a path that is absent, and it does **not** fire on the
-    working command sitting next to it or on the placeholder paths this
-    vault writes all over its prose.
+    working command sitting next to it or on the placeholder paths the
+    docs write all over their prose.
     """
     doc = (
         "Run the suite:\n"
@@ -919,16 +918,15 @@ def test_every_picture_a_page_shows_exists():
 def test_the_docs_do_not_reference_deleted_methods():
     """Prose describing code that no longer exists.
 
-    `HANDOFF.md` spends thirty lines on `set_current_range()` /
+    `HANDOFF.md` spent thirty lines on `set_current_range()` /
     `set_voltage_range()` and the contract ambiguity between them,
-    concluding it needs "a wave of its own". Wave 6d-ii deleted both
-    methods and fixed it. The document is describing a defect the code
-    no longer has - and it is the section a new reader would use to
+    concluding it needed "a wave of its own". Wave 6d-ii deleted both
+    methods and fixed it. The document was describing a defect the code
+    no longer had - and it was the section a new reader would use to
     decide whether to trust that driver (since removed).
 
-    Exempted in the legacy files precisely because that is what
-    `docs-instruments-v1` is for; enforced everywhere the rewrite has
-    reached.
+    Enforced on every Markdown file the repository owns, except the few
+    in `COUNT_EXEMPT` that discuss the rule itself.
 
     **The meter fleet has both names back, deliberately.** A meter's
     range is a measurement range and nothing else - `BaseMeter` has
@@ -1385,7 +1383,7 @@ def test_rule_and_fault_numbers_are_a_gapless_sequence():
 def test_the_filename_number_matches_the_frontmatter_number():
     """`15-limit-before-range.md` must not declare `fault: 12`.
 
-    Both are used: the filename orders the folder and is what a wikilink
+    Both are used: the filename orders the folder and is what a link
     names, the frontmatter is what the guards read. Two numbers for one
     thing is the same failure as a name written in two places.
     """
@@ -1814,7 +1812,7 @@ def _table_blocks(text: str) -> list[tuple[int, list[str]]]:
 def _cells(line: str) -> list[str]:
     """Split one table row into cells.
 
-    Two things have to survive this, both of which occur in the vault
+    Two things have to survive this, both of which occur in the docs
     and both of which a naive `split("|")` gets wrong:
 
     * `\\|` - a literal pipe inside a cell, used by `schema.md` to write

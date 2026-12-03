@@ -10,13 +10,14 @@ Sequence per run:
     1. Confirm the switch-box position with the user
     2. Configure the SMU (current source, 4-wire, ranges, compliance)
     3. Output ON
-    4. Measure a block at +I, then a block at -I
+    4. Sweep the current from Start to Stop through zero
+       (`FourContactExperiment._sweep`)
     5. Output OFF
-    6. Average the two into one Rave row, and fit a straight line
-       through every reading of both blocks
+    6. Average the negative and positive halves into one R(ave), and
+       fit a straight line through every reading of the sweep
 
-One deliberate deviation from the original is flagged at
-set_source_delay() below - see the comment there.
+The deviation from the original that this shares with Hall - the delay
+in seconds - is flagged in `four_contact.py` (DEVIATION 1).
 """
 import math
 from tkinter import messagebox
@@ -42,7 +43,6 @@ from smuniversal_lab_suite.core.gui.widgets import (
     refresh_nplc,
 )
 from smuniversal_lab_suite.core.identity import reading_id
-from smuniversal_lab_suite.core.limits import parse_si
 from smuniversal_lab_suite.core.parameters import VanDerPauwParameters
 from smuniversal_lab_suite.core.progress import (
     RunEstimate,
@@ -868,9 +868,3 @@ def _half_resistance(half):
     if total_i == 0:
         return None
     return math.fsum(v for v, _i in half) / total_i
-
-
-def _parse_si(text):
-    """Kept as a module-level name because the unit tests import it.
-    The implementation now lives in core/limits.py, shared with Hall."""
-    return parse_si(text)

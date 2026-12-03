@@ -53,8 +53,8 @@ to arrive as a driver.
 """
 from .base import Transport
 
-# Imported lazily in connect(), so the suite - and every experiment that
-# never touches a miniSMU - runs without the library installed.
+# `minismu_py` itself is imported in connect(), so a window that never
+# touches a miniSMU never loads it. The port lister below is pyserial's.
 try:
     from serial.tools import list_ports
 except ImportError:
@@ -122,16 +122,17 @@ class MiniSMUTransport(Transport):
 
         version = getattr(minismu_py, "__version__", "0.0.0")
         if _version_tuple(version) < MINIMUM_LIBRARY_VERSION:
-            # Not a hard failure - an older library still works for
-            # simple sourcing - but the sweep paths this driver relies
-            # on were unreliable before 0.4.0, so say so once, loudly,
-            # rather than let it look like an instrument fault later.
+            # Refused at connect. An older library still works for
+            # simple sourcing, but the sweep paths this driver relies on
+            # were unreliable before 0.4.0, and that would otherwise
+            # look like an instrument fault later. The lock file pins a
+            # new enough one, so `uv sync` is the fix.
             raise RuntimeError(
                 f"minismu_py {version} is too old; this driver needs "
                 f"{'.'.join(str(n) for n in MINIMUM_LIBRARY_VERSION)} or "
                 f"later. Earlier versions returned only the first point of a "
                 f"CSV sweep and could exit sweep polling early. "
-                f"Run: uv add 'minismu_py>=0.4.0'")
+                f"Run: uv sync")
 
         self.close()
         address = str(address).strip()

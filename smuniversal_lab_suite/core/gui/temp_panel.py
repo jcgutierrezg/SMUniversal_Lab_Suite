@@ -12,7 +12,7 @@ that happens at the bench and not in the suite, because no test has a
 serial stage attached.
 
 So the controller lives on `LabApp` and this panel is built once per
-window, into a rail beside the tabs. It takes the app directly and
+window, as a strip in the top row (see below). It takes the app directly and
 touches no experiment at all, which also makes the one-way dependency
 rule trivially true rather than carefully maintained: core/ imports
 nothing from experiments/.

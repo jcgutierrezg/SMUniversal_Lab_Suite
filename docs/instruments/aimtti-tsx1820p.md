@@ -246,8 +246,8 @@ for errors. The instrument raised its query error, once - `*ESR?` 4,
 `QER?` 3 in the trace - and the driver set it aside and reported a
 clean queue. The 3510 did the same five days later.
 
-This is the run `bench_code` above describes, and the driver has not
-changed since.
+`bench_code` above now describes the 2026-11-09 fleet round, which gave
+the same counts.
 
 ## Open questions
 
