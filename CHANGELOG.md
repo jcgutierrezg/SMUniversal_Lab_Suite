@@ -41,6 +41,39 @@ The work up to Wave 7 was organised as numbered waves adopting one code
 review. That adoption ended with Wave 7; the numbering continues from
 Wave 8 as a plain sequence number for a unit of work.
 
+## 1.2.0 - Code, tests and docs brought in line with each other
+
+*2026-12-03*
+
+- **Every driver owes a checkup.** Removing an orphaned string from
+  `base_instrument.py` changed the code every driver's fingerprint
+  covers. The measurements are unaffected; nobody has confirmed it.
+- **A desynchronised U2722A is no longer read as "no reading".**
+  `measure()` re-raises `TransportDesynchronised` instead of returning
+  `None`, and the desync lint now also catches `self._query(`.
+- **The GSM-20H10's `+826` at the end of a run is expected.** It is the
+  voltage-axis twin of `+824`, a measure range refused before the
+  compliance that holds it arrives, and is now listed with it as an
+  error that output-off cannot raise.
+- **`SMULAB_TK_THREAD_GUARD` works.** `launch()` installs the guard, and
+  a Tk call from a worker thread is reported in the window's console.
+- **The SCPI console covers every driver**, and says so where an
+  instrument has no error queue it can check after each line.
+- **Identifiers in the shapes retired on 2026-09-02 are refused.** They
+  predate every supported CSV.
+- **Dead code removed:** `combo_row`, `readout_row`, Van der Pauw's
+  `_parse_si`, `read_temperature` and the `.txt` save branch.
+- **Tests that checked nothing now check.** Range-before-limit covers
+  every experiment and fails when either call is missing; the sweep
+  trace test runs on the miniSMU; the parameter, layout and SCPI-console
+  tests find what they cover rather than keeping a list; the provenance
+  test uses real `*IDN?` replies; the 2400 is checked by the range-plan
+  test again. The layout test now measures Fixed Source.
+- **CI checks out a shallow clone.** Nothing needs the full history.
+- **The documentation describes the code that exists**: stale names,
+  counts, bench status and pointers corrected across the notes, rules,
+  workflow pages and user guide; faults 41-43 indexed; fault 34 closed.
+
 ## 1.1.17 - A first session for somebody new to the suite
 
 *2026-12-02*
