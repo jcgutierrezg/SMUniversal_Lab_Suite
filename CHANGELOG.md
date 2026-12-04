@@ -41,6 +41,20 @@ The work up to Wave 7 was organised as numbered waves adopting one code
 review. That adoption ended with Wave 7; the numbering continues from
 Wave 8 as a plain sequence number for a unit of work.
 
+## 1.2.5 - The readback tool verifies a two-range ladder
+
+*2026-12-04*
+
+`tools/bench_readback.py` only; no driver changed.
+
+- **A model with two ranges on an axis can now be verified.** The
+  B2987A's source reads back two ranges, the 20 V range and the
+  1000 V pair, so after the one set by hand there was a single range
+  left for two bus legs and the verdict was always inconclusive. The
+  second bus leg now goes back to the range set by hand: a constant
+  fails leg 1 or 2, an echo fails leg 1, and a query that latches the
+  first bus write fails leg 3.
+
 ## 1.2.4 - The envelope tool reaches the 236 and the B2987A
 
 *2026-12-04*
