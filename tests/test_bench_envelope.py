@@ -658,3 +658,81 @@ def test_the_envelope_records_the_voltage():
     """Without it, open circuit and nothing-sourcing are the same row."""
     rows = be.envelope(FakeSMU(), lambda _: None)
     assert all(r["mean_v"] == pytest.approx(1.0, rel=0.01) for r in rows)
+
+
+class VoltsUnmeasured(BothAxes):
+    """Sources voltage into 10 k and reports only the current - the
+    B2987A and the 487, or the 236 sourcing voltage."""
+
+    def measure_functions(self):
+        return ("current",)
+
+    def measure(self):
+        self._tick += 1
+        if self.mode == "voltage":
+            return (None, self.level / 9958.0)
+        return (self.level * 9958.0, self.level)
+
+
+def test_a_voltage_that_is_not_measured_is_read_through_the_load():
+    """The sign of the current through a resistor is the sign of the
+    voltage across it, and V = I x R gives the voltage back."""
+    smu = VoltsUnmeasured()
+    log = []
+    be.sub_count(smu, log.append, be.VOLTAGE, 9958.0)
+    joined = "\n".join(log)
+    assert "read through the 9958 ohm load" in joined, joined
+    assert "ABORTING" not in joined, joined
+    smu.level = 0.5
+    assert be.VOLTAGE.read(smu) == pytest.approx(0.5)
+
+
+def test_the_sourced_quantity_unmeasured_is_read_through_the_load_too():
+    """The 236: it measures both quantities, never the one it sources."""
+    class Keithley236Shape(VoltsUnmeasured):
+        def measure_functions(self):
+            return ("voltage", "current")
+
+        def supports_measuring_the_sourced_quantity(self):
+            return False
+
+    smu = Keithley236Shape()
+    log = []
+    be.sub_count(smu, log.append, be.VOLTAGE, 9958.0)
+    assert any("read through" in line for line in log), log
+
+
+def test_a_measured_voltage_is_still_read_directly():
+    smu = BothAxes()
+    log = []
+    be.sub_count(smu, log.append, be.VOLTAGE, 9958.0)
+    assert not any("read through" in line for line in log), log
+    assert be.VOLTAGE.through_load is None
+
+
+def test_a_compliance_menu_takes_the_entry_that_holds_it():
+    """The 487 and the B2987A set a compliance from a menu; a value
+    between entries would be refused."""
+    smu = VoltsUnmeasured()
+    smu.compliance_choices = lambda quantity: (
+        (25e-6, 2.5e-3) if quantity == "current" else None)
+    be.sub_count(smu, lambda _: None, be.VOLTAGE, 9958.0)
+    limits = {value for kind, value in smu.calls if kind == "limit"}
+    assert limits == {2.5e-3}, limits
+
+
+def test_a_menu_entry_the_driver_refuses_falls_to_the_next():
+    """The B2987A on its 20 V range holds 20 mA and refuses 1 mA, though
+    1 mA is the smaller entry that would hold the bias."""
+    smu = VoltsUnmeasured()
+    smu.compliance_choices = lambda quantity: (
+        (20e-3, 1e-3) if quantity == "current" else None)
+
+    def only_20ma(amps):
+        if amps != 20e-3:
+            raise ValueError("this range holds 20 mA")
+        smu.calls.append(("limit", amps))
+    smu.set_current_limit = only_20ma
+    be.sub_count(smu, lambda _: None, be.VOLTAGE, 9958.0)
+    limits = {value for kind, value in smu.calls if kind == "limit"}
+    assert limits == {20e-3}, limits

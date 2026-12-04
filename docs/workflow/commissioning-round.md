@@ -191,6 +191,12 @@ the condition it exists to rule out, and that has gone wrong here twice.
 The floor it reports is a floor *for that range*; the driver stores
 counts, not an absolute level.
 
+An instrument that does not measure what it sources - the 236, and the
+B2987A and 487 on their voltage axes - is read through the load: the
+current through the resistor has the sign of the voltage across it.
+`--driver "Keithley 236"` names the driver for an instrument that does
+not answer `*IDN?`, and an axis the instrument cannot source is skipped.
+
 `bench_readback.py` is the one that needs you at the front panel for
 ranges, and that part cannot be automated. Over the bus, a query that
 reads hardware and a query that echoes the last value written to it give
