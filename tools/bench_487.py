@@ -84,8 +84,10 @@ ZERO_RANGES = ((1, 2e-9), (2, 2e-8), (3, 2e-7), (4, 2e-6))
 ZERO_READINGS = 10
 
 #: The levels around zero for the smallest-step question, in volts. One
-#: count of the 50 V range is 1 mV.
-SMALL_LEVELS_V = (0.0005, 0.001, 0.002, 0.005)
+#: count of the 50 V range is 1 mV. Since 2026-12-03 the driver refuses
+#: a level under its declared floor (20 mV on the 50 V range), so the
+#: four below it are reported as refused and 50 mV is the control.
+SMALL_LEVELS_V = (0.0005, 0.001, 0.002, 0.005, 0.05)
 
 
 def resistor_plan(ohms):
@@ -428,7 +430,12 @@ class Session:
         self._energised(source_v=10.0)
         driver = self.driver
         follows = []
+        floor = driver.source_level_floor("voltage")
         for magnitude in SMALL_LEVELS_V:
+            if floor is not None and magnitude < floor:
+                follows.append(f"{magnitude * 1000:g} mV: refused, below "
+                               f"the declared {floor * 1000:g} mV floor")
+                continue
             pair = {}
             for sign in (1, -1):
                 level = sign * magnitude

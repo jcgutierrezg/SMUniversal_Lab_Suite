@@ -650,7 +650,8 @@ def test_a_sub_count_current_level_is_refused(check):
           abs(unsourced.source_level_floor("current") - 1e-6 / counts * 10)
           < 1e-20, f"{unsourced.source_level_floor('current')}")
 
-    check("the voltage axis is still unmeasured",
-          GWInstekGSM20H10.sub_count_state("voltage") == "unmeasured")
-    check("so no voltage floor is offered",
-          smu.source_level_floor("voltage") is None)
+    check("the voltage axis refuses since 2026-12-03",
+          GWInstekGSM20H10.sub_count_state("voltage") == "refused")
+    check("so a voltage floor is offered - its counts are held to the "
+          "measurement in tests/test_voltage_floors.py",
+          smu.source_level_floor("voltage") is not None)

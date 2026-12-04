@@ -227,14 +227,17 @@ def test_inherited_software_sweep(check):
 
 def test_low_bias_sweep_not_quantised(check):
     # The original sent round(Vo + i*step, 4), quantising the source to
-    # 100 µV. Over ±1 V that is invisible. Over ±100 µV it collapses 21
-    # requested levels into 3 duplicates, while the saved x-axis still
-    # claims 21 evenly spaced points - so the damage is undetectable after
-    # the fact. This is the regression guard for that.
+    # 100 µV. Over ±1 V that is invisible. Over a millivolt it collapses
+    # 21 requested levels into 11, while the saved x-axis still claims
+    # 21 evenly spaced points - so the damage is undetectable after the
+    # fact. This is the regression guard for that. 1 to 2 mV rather than
+    # the ±100 µV it once was: since 2026-12-03 a level under ten counts
+    # of the narrowest voltage range (61 µV) is refused, and a sweep
+    # through zero in 10 µV steps lands inside it.
     t = Fake2401()
     smu = Keithley2401(t)
     smu.set_source_function("voltage")
-    smu.start_linear_sweep("voltage", -1e-4, 1e-4, 21, 0.0)
+    smu.start_linear_sweep("voltage", 1e-3, 2e-3, 21, 0.0)
 
     deadline = time.monotonic() + 20
     while smu.sweep_points_ready() < 21 and time.monotonic() < deadline:
@@ -242,9 +245,10 @@ def test_low_bias_sweep_not_quantised(check):
     sourced, _ = smu.read_sweep(21)
 
     distinct = len({round(v, 12) for v in sourced})
-    check("21 distinct levels at ±100 µV", distinct == 21, f"{distinct}/21")
+    check("21 distinct levels from 1 to 2 mV", distinct == 21,
+          f"{distinct}/21")
 
-    quantised = len({round(round(-1e-4 + i * (2e-4 / 20), 4), 12)
+    quantised = len({round(round(1e-3 + i * (1e-3 / 20), 4), 12)
                      for i in range(21)})
     check("the original's rounding would have given far fewer",
           quantised < 21, f"round(...,4) yields {quantised}/21")
@@ -484,33 +488,15 @@ def test_the_floor_moves_with_the_range(check):
           f"{auto.source_level_floor('current')} vs {floors[1e-6]}")
 
 
-def test_the_voltage_axis_is_still_unmeasured(check):
-    """The bench sourced current. It did not source voltage.
-
-    `sub_count()` in tools/bench_envelope.py calls
-    `set_source_function("current")` and sweeps current levels, so
-    nothing in the 2026-09-01 round says anything about this
-    instrument's voltage converter. Carrying the current-axis count
-    across would be an inference wearing a measurement's clothes, and
-    `SUB_COUNT_LEVELS` exists to stop exactly that.
-    """
-    check("the current axis is declared refused",
-          Keithley2401.sub_count_state("current")
-          == BaseSMU.SUB_COUNT_REFUSED)
-    check("the voltage axis is still unmeasured",
-          Keithley2401.sub_count_state("voltage")
-          == BaseSMU.SUB_COUNT_UNMEASURED)
-    check("and no voltage count is declared",
-          Keithley2401.SOURCE_COUNTS_PER_RANGE["voltage"] is None)
-
+def test_both_axes_are_declared_refused(check):
+    """The current axis from the 2026-09-01 walk, the voltage axis from
+    the 2026-09-11 one - a separate measurement, not the current count
+    carried across. The voltage count is held to its measurement in
+    tests/test_voltage_floors.py."""
+    for quantity in ("current", "voltage"):
+        check(f"the {quantity} axis is declared refused",
+              Keithley2401.sub_count_state(quantity)
+              == BaseSMU.SUB_COUNT_REFUSED)
     smu = Keithley2401(Fake2401())
-    check("so no voltage floor is offered",
-          smu.source_level_floor("voltage") is None)
-
-    # And nothing is refused on that axis, however small.
-    t = Fake2401()
-    quiet = Keithley2401(t)
-    quiet.set_voltage_level(1e-15)
-    check("an absurdly small voltage is still written, unguarded",
-          any(":SOUR:VOLT:LEV" in s for s in t.sent),
-          "a floor here would be a claim nobody has measured")
+    check("so a voltage floor is offered",
+          smu.source_level_floor("voltage") is not None)

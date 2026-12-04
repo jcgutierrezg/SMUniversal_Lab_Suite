@@ -205,6 +205,10 @@ into 9958 Ω, 1 PLC.
 | current, 100 µA range | 0.76 nA | none visible |
 | voltage, 2 V range | 7.6 µV | none visible |
 
+**Declared 2026-12-03:** the voltage axis refuses below ten counts of
+the active source range, at 262144 counts per range - 76 µV on the 2 V
+range.
+
 **Both floors are where the reported reading rounds to zero.** On the
 100 µA range every reading is the command rounded to the nearest 1 nA —
 1.526 nA reads 2, 0.763 reads 1, 0.381 reads 0 — and near the bottom of

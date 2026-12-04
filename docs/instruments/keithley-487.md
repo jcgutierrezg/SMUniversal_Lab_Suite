@@ -396,11 +396,13 @@ That −29 nA is the 0 V setting itself: about −2.0 mV across 67.9 kΩ.
 
 Positive settings land about 2 mV low and negative ones about 1.7 mV
 high, so the magnitude is short by roughly that on either side, and the
-current follows the commanded sign only from about ±2 mV. This is the
-voltage-axis floor question the fleet has parked
-([plan](../plan.md)): a refusal below the floor would stop a fine
-sweep at its first point near zero, so nothing is declared here; the
-measurement is recorded for that decision.
+current follows the commanded sign only from about ±2 mV. Declared
+on 2026-12-03 as 25250 counts of the source range (50.5 V / 25250 =
+2 mV): the driver refuses a level below ten counts, 20 mV on the 50 V
+range and 200 mV on the 500 V range. It matters more here than on any
+other instrument, because nothing in the 487 measures a voltage: a run
+records the level it commanded, so a sub-floor point would be saved
+with whatever sign the offset gave it.
 
 ## Open questions
 
@@ -412,6 +414,3 @@ correction is decided against. What is left:
   sample from there. Not measured, and not planned: there is no
   interlock or closed fixture here, and runs above 50 V go through the
   high-voltage warning instead.
-- **The voltage floor**, measured above and left undeclared, waits on
-  the fleet-wide decision about voltage-axis floors in the
-  [plan](../plan.md).

@@ -275,18 +275,30 @@ class KeysightB2901A(BaseSMU):
     #: is where the reported reading rounds to zero. Whatever the output
     #: does below that, this instrument's own readings cannot show it.
     #:
-    #: Current only - the bench procedure sources current and only
-    #: current, so the voltage converter is still unmeasured here.
-    SOURCE_COUNTS_PER_RANGE = {"current": 131072, "voltage": None}
+    #: **Voltage, measured 2026-09-11** by `tools/bench_envelope.py`
+    #: on the 2 V source range: the output last changed at 7.63e-06 V, and
+    #:
+    #:     2 V / 262144 = 7.63e-06 V
+    #:
+    #: so 262144 is declared, by the same rule as the current axis.
+    #: Ten counts is 76 uV on the 2 V range and 0.76 mV on the
+    #: 20 V range: far below any step a real sweep takes, and zero
+    #: itself is never refused. Declared 2026-12-03, when the
+    #: fleet-wide question was settled in favour of refusing.
+    #: As on the current axis, this is where its readings,
+    #: which step in 10 uV there, round to zero - the most
+    #: it can show about its own output.
+    SOURCE_COUNTS_PER_RANGE = {"current": 131072, "voltage": 262144}
 
     SUB_COUNT_LEVELS = {"current": BaseSMU.SUB_COUNT_REFUSED,
-                        "voltage": BaseSMU.SUB_COUNT_UNMEASURED}
+                        "voltage": BaseSMU.SUB_COUNT_REFUSED}
 
     def set_current_level(self, amps):
         self.guard_source_level("current", amps, "A")
         self.transport.write(f":SOUR:CURR {amps:.6e}")
 
     def set_voltage_level(self, volts):
+        self.guard_source_level("voltage", volts, "V")
         # Full float precision, not rounded. Two originals ported here
         # quantised levels before sending, which is invisible at ±1 V
         # and destroys a ±100 µV sweep while the saved x-axis still

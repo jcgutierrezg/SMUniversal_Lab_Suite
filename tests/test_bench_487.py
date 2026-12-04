@@ -113,8 +113,11 @@ def test_part_two_with_a_resistor(check):
     trip = next(h for h in session.headlines if "compliance_tripped" in h)
     check("the trip is seen in limit", "'in limit': [True" in trip, trip)
     check("and not below", "'below': [False, False, False]" in trip, trip)
-    check("the sign follows at every small level",
+    check("the sign follows at every small level it sends",
           "does not follow" not in heads, heads)
+    check("and the levels under the declared floor are refused",
+          "0.5 mV: refused, below the declared" in heads
+          and "50 mV: follows" in heads, heads)
     report = build_report(session, "GPIB0::3::INSTR", {})
     for part in ("2.4", "2.5", "2.6", "2.7"):
         check(f"part {part} in the report", f"## {part}" in report)

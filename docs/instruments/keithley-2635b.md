@@ -264,6 +264,10 @@ into 9958 Ω, 1 PLC, each reading taken after the output settles.
 | current, 100 µA range | 6.1 nA | −8 nA |
 | voltage, 2 V range | 30.5 µV | −42 µV |
 
+**Declared 2026-12-03:** the voltage axis refuses below ten counts of
+the active source range, at 65536 counts per range - 0.31 mV on the 2 V
+range.
+
 **The current crossing moved with the offset.** The offset was about
 −5 nA on 2026-09-01 and on a run earlier the same day, with the crossing
 at 3.05 nA; by the afternoon it was −8 nA and the crossing one halving

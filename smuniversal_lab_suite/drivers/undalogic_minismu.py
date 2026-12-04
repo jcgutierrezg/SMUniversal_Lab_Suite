@@ -481,8 +481,9 @@ class UndalogicMiniSMU(BaseSMU):
     #: for it. Measured on 2026-09-11 - the zero offset is about
     #: -0.7 to -0.8 mV and the sign stops following below about 1 mV -
     #: but no floor is declared: the range is AUTO only, so a floor here
-    #: would have to be absolute rather than counts, and declaring one
-    #: is parked with the other voltage floors (docs/plan.md).
+    #: would have to be absolute rather than counts. The other measured
+    #: voltage floors were declared on 2026-12-03; this one stays open
+    #: in docs/plan.md.
     #:
     #: The 2026-09-01 sub-count round agrees with the current half from
     #: the other direction, which is worth recording because it is an

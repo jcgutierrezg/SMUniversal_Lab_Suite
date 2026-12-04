@@ -107,6 +107,9 @@ class Keithley2400Series(BaseSMU):
         self.transport.write(f":SOUR:CURR:LEV {amps:.6e}")
 
     def set_voltage_level(self, volts):
+        # A no-op on a model that declares no voltage floor - the 2400
+        # until its converter is measured.
+        self.guard_source_level("voltage", volts, "V")
         # The original rounded every level to 4 decimals
         # (`round(Vo + i*step, 4)`) before sending it. Not reproduced -
         # see the note at the bottom of this file.

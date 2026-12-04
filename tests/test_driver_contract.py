@@ -103,8 +103,8 @@ LEDGER = {
         "source_level_floor": True,      # MEASURED 2026-09-01: the sign stops
                                     # following below 3.052e-09 A on the
                                     # 100 uA source range, which is 1e-4/32768
-                                    # - one count. Current axis only; the
-                                    # bench procedure never sources voltage
+                                    # - one count. Voltage 2026-09-11: 61 uV
+                                    # on the 2 V range, 2/32768
         "renders_not_sourced": False,           # default verified harmless: 0 checkup failures, 2026-08-18
         "independent_source_range": True,   # :SOUR:*:RANG confirmed, autorange ON at reset
         "has_measure_range": True,
@@ -159,7 +159,8 @@ LEDGER = {
                                     # following below 1.221e-08 A on the
                                     # 100 uA source range, which is 1e-4/8192
                                     # - one count, and the coarsest converter
-                                    # of the five measured. Current axis only
+                                    # of the five measured. Voltage 2026-09-11:
+                                    # 122 uV on the 2 V range, 2/16384
         "renders_not_sourced": False,           # must keep sending it - source.autorangei IS the compliance range
         "independent_source_range": True,   # source.rangeY separate from measure.rangeY
         "has_measure_range": True,
@@ -195,7 +196,8 @@ LEDGER = {
                                     # following below 3.052e-09 A on the
                                     # 100 uA source range = 1e-4/32768, the
                                     # same count the 2401 and the GSM landed
-                                    # on. Current axis only
+                                    # on. Voltage 2026-09-11: 30.5 uV on the
+                                    # 2 V range, 2/65536
         "renders_not_sourced": False,           # must keep sending it - source.autorangei IS the compliance range
         "independent_source_range": True,   # source.rangeY separate from measure.rangeY
         "has_measure_range": True,
@@ -230,7 +232,8 @@ LEDGER = {
                                     # 100 uA source range = 1e-4/32768. This
                                     # instrument is also why the PROCEDURE is
                                     # believable - see the driver constant.
-                                    # Current axis only
+                                    # Voltage 2026-09-11: 30.5 uV on the 2 V
+                                    # range, 2/65536
         "renders_not_sourced": True,            # sends nothing: the command resets the compliance (fault 23)
         "independent_source_range": True,   # SOUR:*:RANG confirmed, autorange ON at reset
         "has_measure_range": True,
@@ -356,7 +359,9 @@ LEDGER = {
                                     # from the V and R fields of U0.
                                     # TRUSTED, same session
         "power_limit_readback": False,   # no power-limit setting on this model
-        "source_level_floor": False,     # voltage UNMEASURED; no current source
+        "source_level_floor": True,      # voltage MEASURED 2026-10-15: +/-2 mV
+                                    # on the 50 V range, 50.5/25250. No
+                                    # current source
         "renders_not_sourced": False,    # default: the unsourced current
                                     # axis is AUTO, which the driver
                                     # accepts as "nothing to range"

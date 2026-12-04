@@ -301,18 +301,29 @@ class GWInstekGSM20H10(BaseSMU):
     #: sides of zero and separate by about 2L, not merely by more than
     #: L.
     #:
-    #: Current only. The bench procedure sources current and only
-    #: current, so the voltage axis stays `unmeasured`.
-    SOURCE_COUNTS_PER_RANGE = {"current": 32768, "voltage": None}
+    #: **Voltage, measured 2026-09-11** by `tools/bench_envelope.py`
+    #: on the 2 V source range: the output last changed at 3.05e-05 V, and
+    #:
+    #:     2 V / 65536 = 3.05e-05 V
+    #:
+    #: so 65536 is declared, by the same rule as the current axis.
+    #: Ten counts is 0.31 mV on the 2 V range and 3.1 mV on the
+    #: 20 V range: far below any step a real sweep takes, and zero
+    #: itself is never refused. Declared 2026-12-03, when the
+    #: fleet-wide question was settled in favour of refusing.
+    #: 15.3 uV gave the same output as 30.5 uV: the source
+    #: stops resolving there.
+    SOURCE_COUNTS_PER_RANGE = {"current": 32768, "voltage": 65536}
 
     SUB_COUNT_LEVELS = {"current": BaseSMU.SUB_COUNT_REFUSED,
-                        "voltage": BaseSMU.SUB_COUNT_UNMEASURED}
+                        "voltage": BaseSMU.SUB_COUNT_REFUSED}
 
     def set_current_level(self, amps):
         self.guard_source_level("current", amps, "A")
         self.transport.write(f"SOUR:CURR {amps:.6e}")
 
     def set_voltage_level(self, volts):
+        self.guard_source_level("voltage", volts, "V")
         # The original rounded each level to 4 decimals before sending
         # (`round(Vo + i*step, 4)`). Not reproduced: on the 200 mV range
         # that quantises the sweep to 0.1 mV steps, which is 100x coarser

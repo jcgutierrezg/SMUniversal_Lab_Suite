@@ -215,6 +215,10 @@ into 9958 Ω, 1 PLC.
 | current, 100 µA range | 6.1 nA | +3 nA |
 | voltage, 2 V range | 61 µV | +0.1 mV |
 
+**Declared 2026-12-03:** the voltage axis refuses below ten counts of
+the active source range, at 32768 counts per range - 0.61 mV on the 2 V
+range.
+
 **The current floor below is one halving too low.** The walk reported
 3.05 nA on 2026-09-01 and again today, but on both days the output at
 3.05 nA was identical to the output at 6.1 nA — the command halved and

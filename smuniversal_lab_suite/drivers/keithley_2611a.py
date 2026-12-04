@@ -245,12 +245,23 @@ class Keithley2611A(BaseSMU):
     #: and the crossing moved down one halving with it, to 6.1e-09 A.
     #: The declared ten counts (1.22e-07 A) sits well above both.
     #:
-    #: Current only. The bench procedure sources current and only
-    #: current, so the voltage axis stays `unmeasured`.
-    SOURCE_COUNTS_PER_RANGE = {"current": 8192, "voltage": None}
+    #: **Voltage, measured 2026-09-11** by `tools/bench_envelope.py`
+    #: on the 2 V source range: the output last changed at 1.22e-04 V, and
+    #:
+    #:     2 V / 16384 = 1.22e-04 V
+    #:
+    #: so 16384 is declared, by the same rule as the current axis.
+    #: Ten counts is 1.2 mV on the 2 V range and 12 mV on the
+    #: 20 V range: far below any step a real sweep takes, and zero
+    #: itself is never refused. Declared 2026-12-03, when the
+    #: fleet-wide question was settled in favour of refusing.
+    #: The coarsest voltage floor of the five, as its current
+    #: floor is: a +/-1 V sweep needs more than about 820
+    #: points before its point nearest zero falls under it.
+    SOURCE_COUNTS_PER_RANGE = {"current": 8192, "voltage": 16384}
 
     SUB_COUNT_LEVELS = {"current": BaseSMU.SUB_COUNT_REFUSED,
-                        "voltage": BaseSMU.SUB_COUNT_UNMEASURED}
+                        "voltage": BaseSMU.SUB_COUNT_REFUSED}
 
     def set_current_level(self, amps):
         self.guard_source_level("current", amps, "A")
@@ -258,6 +269,7 @@ class Keithley2611A(BaseSMU):
         self.transport.write(f"smu.source.leveli = {amps:.6e}")
 
     def set_voltage_level(self, volts):
+        self.guard_source_level("voltage", volts, "V")
         self._ensure_alias()
         self.transport.write(f"smu.source.levelv = {volts:.6e}")
 

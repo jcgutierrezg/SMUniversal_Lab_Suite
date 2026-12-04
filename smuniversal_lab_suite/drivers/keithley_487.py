@@ -200,12 +200,23 @@ class Keithley487(BaseSMU):
     # warning (core/gui/high_voltage.py).
     HAZARDOUS_ABOVE_V = 50.0
 
-    # There is no current source to have a bottom count. The voltage
-    # source's behaviour near zero has been measured (see the note) but
-    # no floor is declared: that waits on the fleet-wide decision about
-    # voltage-axis floors.
+    # There is no current source to have a bottom count.
+    #
+    # The voltage source, measured 2026-10-15 on the 50 V range: a 0 V
+    # setting sources about -2 mV, and the current follows the commanded
+    # sign only from about +/-2 mV. So
+    #
+    #     50.5 V / 25250 = 2.0e-03 V
+    #
+    # and 25250 is declared: ten counts is 20 mV on the 50 V range and
+    # 200 mV on the 500 V range. It matters more here than anywhere:
+    # nothing in the 487 measures a voltage, so a run records the level
+    # it commanded, and a +1 mV command that came out at -1 mV would be
+    # saved with the wrong sign. Declared 2026-12-03.
+    SOURCE_COUNTS_PER_RANGE = {"current": None, "voltage": 25250}
+
     SUB_COUNT_LEVELS = {"current": BaseSMU.SUB_COUNT_NOT_APPLICABLE,
-                        "voltage": BaseSMU.SUB_COUNT_UNMEASURED}
+                        "voltage": BaseSMU.SUB_COUNT_REFUSED}
 
     def __init__(self, transport):
         super().__init__(transport)
@@ -384,6 +395,7 @@ class Keithley487(BaseSMU):
         before it reaches the wire.
         """
         volts = float(volts)
+        self.guard_source_level("voltage", volts, "V")
         full_scale, option = self._range
         if abs(volts) > full_scale:
             raise RangeError(

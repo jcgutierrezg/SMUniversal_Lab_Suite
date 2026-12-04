@@ -112,22 +112,20 @@ ordering is a decision, not a record, and belongs in a conversation.
   cell; the intended shape is the two endpoints in the matrix — fastest
   rung and quietest rung — linking to the per-instrument table. It is a
   `tools/build_docs.py` change and wants its own wave.
-- **Voltage-axis floors.** Measured on 2026-09-11 for every instrument
-  on the bench, declared for none but the U2722A. A floor is a hard
-  refusal inside the level setter, which software sweeps and the 4PP
-  sweep call for every point and which nothing above them catches — so
-  a floor raised far enough also stops a fine-step sweep at its first
-  point near zero. Decide with the step sizes real sweeps use in view,
-  not the precision of the crossing. The miniSMU's would have to be an
-  absolute level: its voltage range is AUTO only. The Keithley 487's
-  was measured on 2026-10-15 and is in [its note](instruments/keithley-487.md):
-  about ±2 mV on the 50 V range, the sign following from there up.
+- **The miniSMU's voltage floor.** Measured on 2026-09-11 (the sign
+  stops following below about 1 mV, which is its zero offset) and not
+  declared: its voltage range is AUTO only, so the floor would have to
+  be an absolute level rather than counts of a range. The other
+  measured voltage floors were declared on 2026-12-03, as refusals of
+  ten counts of the active range; real sweeps step hundreds of times
+  above them.
 - **Floors against datasheet offsets.** The 2026-09-11 crossings follow
   each instrument's zero offset, which drifts and which its own readings
   see only in part. A rule taking the largest of ten counts, the
   datasheet's offset term and three times the worst bench offset was
   proposed and not applied; on the bench numbers alone it would raise
-  both U2722A floors. Same caution as the voltage floors.
+  both U2722A floors. Weigh it against the step sizes real sweeps
+  use, as the voltage floors were.
 - **Compliance values a range change moved.** The GSM-20H10's and
   2401's current compliance read about 1 A after a session of range
   changes, and the B2901A's voltage compliance read 0 V. Experiments set

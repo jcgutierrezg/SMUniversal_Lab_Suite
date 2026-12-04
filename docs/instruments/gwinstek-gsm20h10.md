@@ -436,6 +436,10 @@ into 9958 Ω, 1 PLC, each reading taken after the output settles.
 | current, 100 µA range | 3.05 nA | +2 nA |
 | voltage, 2 V range | 30.5 µV | +25 µV |
 
+**Declared 2026-12-03:** the voltage axis refuses below ten counts of
+the active source range, at 65536 counts per range - 0.31 mV on the 2 V
+range.
+
 The crossing sits where the level drops below the offset, as it did on
 2026-09-01. On the voltage axis the output at 15.3 µV was identical to
 the output at 30.5 µV: the source stops resolving there.

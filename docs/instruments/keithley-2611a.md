@@ -225,6 +225,10 @@ into 9958 Ω, 1 PLC.
 | current, 100 µA range | 6.1 nA | −9 nA |
 | voltage, 2 V range | 122 µV | +55 µV |
 
+**Declared 2026-12-03:** the voltage axis refuses below ten counts of
+the active source range, at 16384 counts per range - 1.2 mV on the 2 V
+range.
+
 **The current crossing moved with the offset.** On 2026-09-01 the
 offset was about −18 nA and the crossing 12.2 nA; ten days later both
 had halved. On this instrument the floor the walk finds is the offset,

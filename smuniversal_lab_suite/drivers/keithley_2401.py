@@ -52,16 +52,23 @@ class Keithley2401(Keithley2400Series):
     #: 6.104e-09 A. Ten counts is 3.05e-08 A, five times that, which is
     #: the margin the floor actually rests on.
     #:
-    #: **Current only.** The bench procedure sources current and only
-    #: current (`sub_count()` calls `set_source_function("current")`),
-    #: so nothing here has measured the voltage converter. Carrying this
-    #: number across to the voltage axis would be an inference dressed
-    #: as a measurement, which is the thing `SUB_COUNT_LEVELS` exists to
-    #: stop - so the voltage axis stays `unmeasured`.
-    SOURCE_COUNTS_PER_RANGE = {"current": 32768, "voltage": None}
+    #: **Voltage, measured 2026-09-11** by `tools/bench_envelope.py`
+    #: on the 2 V source range: the output last changed at 6.1e-05 V, and
+    #:
+    #:     2 V / 32768 = 6.1e-05 V
+    #:
+    #: so 32768 is declared, by the same rule as the current axis.
+    #: Ten counts is 0.61 mV on the 2 V range and 6.1 mV on the
+    #: 20 V range: far below any step a real sweep takes, and zero
+    #: itself is never refused. Declared 2026-12-03, when the
+    #: fleet-wide question was settled in favour of refusing.
+    #: The 2400 shares the setter and declares nothing: its
+    #: voltage converter has not been measured, and this
+    #: number is the 2401's.
+    SOURCE_COUNTS_PER_RANGE = {"current": 32768, "voltage": 32768}
 
     SUB_COUNT_LEVELS = {"current": BaseSMU.SUB_COUNT_REFUSED,
-                        "voltage": BaseSMU.SUB_COUNT_UNMEASURED}
+                        "voltage": BaseSMU.SUB_COUNT_REFUSED}
 
     #: The compliance readback, which this driver did not have. Until
     #: 2026-09-04 the checkup reported "Keithley 2401 does not report
