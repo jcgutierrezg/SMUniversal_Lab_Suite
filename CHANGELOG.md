@@ -41,6 +41,27 @@ The work up to Wave 7 was organised as numbered waves adopting one code
 review. That adoption ended with Wave 7; the numbering continues from
 Wave 8 as a plain sequence number for a unit of work.
 
+## 1.2.3 - Sub-count source voltages are refused where they were measured
+
+*2026-12-04*
+
+- **Six drivers refuse a voltage below ten counts of the active source
+  range**, as they already did a current: the GSM-20H10, 2401, 2611A,
+  2635B and B2901A from the 2026-09-11 walks on the 2 V range, and the
+  487 from 2026-10-15. On the 2 V range that is 76 µV (B2901A) to
+  1.2 mV (2611A); on the 487's 50 V range, 20 mV. Below it the output
+  is the zero offset, with a sign nobody commanded - and on the 487,
+  which measures no voltage, that sign is what a run records. Zero is
+  never refused, and real sweeps step hundreds of times above these
+  floors; a sweep through zero in microvolt steps is refused with the
+  range named.
+- **The checkup's sub-count voltage warning is gone on those six.** The
+  2400 and 236 (both axes), and the voltage axes of the B2987A and the
+  miniSMU, are still unmeasured; the miniSMU's AUTO-only range would
+  need an absolute floor and stays open in the plan.
+- **`tools/bench_487.py`** reports the small levels under the floor as
+  refused, with 50 mV as the control.
+
 ## 1.2.2 - The readback tool reads the error queue and tries both ends
 
 *2026-12-04*
