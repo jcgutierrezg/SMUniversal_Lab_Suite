@@ -41,6 +41,29 @@ The work up to Wave 7 was organised as numbered waves adopting one code
 review. That adoption ended with Wave 7; the numbering continues from
 Wave 8 as a plain sequence number for a unit of work.
 
+## 1.2.6 - Readbacks and floors from the 2026-12-04 bench round
+
+*2026-12-04*
+
+The evidence is in `checkups/20261204/` and each instrument's note.
+
+- **Readbacks now trusted**, each checked against a value set at the
+  front panel: the GSM-20H10's measure-voltage range (its current range
+  too, again), the Keithley 2400's ranges and compliances, the B2987A's
+  current and source ranges, both TSX-Ps' over-voltage trip, and the
+  Z36-24's setpoints and trip. Those checkup rows are passes now, not
+  warnings.
+- **The 2400 and the 236 refuse sub-count levels on both axes**, from
+  their own walks: the 2400 at 16384 counts of current and 32768 of
+  voltage, the 236 at 8192 and 2253, read through the load. The 2400's
+  current floor is one halving above the 2401's.
+- **Not changed:** the 2635B's power-limit readback stays untrusted (it
+  took 3000 W, and stored a write of −1 W as 1 W), and the B2987A's
+  voltage floor is not declared - its walk read an offset that is more
+  likely the ammeter's on its 20 mA range than the source's.
+- **The TSX-P trip's grid is coarser than the output's on both units**:
+  13.37 V lands at 13.20, as 20.5 landed at 20.40 on the 3510.
+
 ## 1.2.5 - The readback tool verifies a two-range ladder
 
 *2026-12-04*
