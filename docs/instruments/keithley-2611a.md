@@ -9,9 +9,9 @@ maintenance: active
 
 # --- bench facts: hand-written, and the schema requires them -------------
 bench_ever: true
-last_bench: 2026-11-09
-bench_notes: "2026-11-09 fleet round at 0472d2481f13, the 15:48 run on serial 1314733 at GPIB 25: 75 pass, 2 warn, 0 fail, 5 skip - the same as 2026-09-16, and the first round since its sweeps are stepped from the PC (1.0.7): start_linear_sweep() now checks the software sweep. A second unit, serial 4003242 at GPIB 26, had its first checkup at 16:06 with the same result (13.1 ms a reading, +81 ms first read). Burst check 10 of 10 on bursts of up to 10 writes on both. Both warnings are the unmeasured source-voltage floor"
-bench_code: "660b387e0dcc"
+last_bench: 2026-12-04
+bench_notes: "2026-12-04 fleet round at 4550ac5c98d9 (18:00) on serial 1314733 at GPIB 25, nothing attached: 78 pass, 0 warn, 0 fail, 4 skip. The second unit, serial 4003242 at GPIB 26, gave the same at 18:19. No warnings: the voltage floor was declared on 2026-12-03"
+bench_code: "9d54136e4020"
 bench_result: pass
 bench_result_note: null
 bench_revalidated: null

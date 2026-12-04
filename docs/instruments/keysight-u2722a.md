@@ -9,9 +9,9 @@ maintenance: active
 
 # --- bench facts: hand-written, and the schema requires them -------------
 bench_ever: true
-last_bench: 2026-11-09
-bench_notes: "2026-11-09 fleet round at 0472d2481f13, the 15:44 run: 67 pass, 0 warn, 0 fail, 12 skip - the same as 2026-09-16. Burst check 10 of 10 on bursts of up to 3 writes, slowest reply 48 ms"
-bench_code: "59146f71e9d0"
+last_bench: 2026-12-04
+bench_notes: "2026-12-04 fleet round at 4550ac5c98d9 (17:57) over USB, nothing attached: 67 pass, 0 warn, 0 fail, 12 skip"
+bench_code: "336fe0f0a940"
 bench_result: pass
 bench_result_note: null
 bench_revalidated: null

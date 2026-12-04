@@ -9,9 +9,9 @@ maintenance: active
 
 # --- bench facts: hand-written, and the schema requires them -------------
 bench_ever: true
-last_bench: 2026-11-19
-bench_notes: "2026-11-19 12:23 checkup at af6a8c0, on the shared 2400-series reset without :OUTP:ENAB 0: 73 pass, 2 warn, 0 fail, 5 skip - check for check the same as 2026-11-10 and the 12:01 run on the new layout. Burst check 10 of 10 on bursts of up to 15 writes, slowest reply 81 ms. Both warnings are the unmeasured source-voltage floor. Steady-state reading 37.4 ms at NPLC 0.01; the 89.9 ms of the 12:01 run was a one-off"
-bench_code: "63df4cf74a19"
+last_bench: 2026-12-04
+bench_notes: "2026-12-04 fleet round at 4550ac5c98d9 (18:00) at GPIB 24, nothing attached: 76 pass, 0 warn, 0 fail, 4 skip. No warnings: the voltage floor was declared on 2026-12-03"
+bench_code: "2d9e514c72d3"
 bench_result: pass
 bench_result_note: null
 bench_revalidated: null

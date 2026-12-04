@@ -9,9 +9,9 @@ maintenance: active
 
 # --- bench facts: hand-written, and the schema requires them -------------
 bench_ever: true
-last_bench: 2026-11-09
-bench_notes: "2026-11-09 fleet round at 0472d2481f13, the 15:49 run: 55 pass, 2 warn, 0 fail, 2 skip - the same as 2026-10-08. Burst check 10 of 10 on bursts of up to 6 writes, slowest reply 335 ms. Both warnings are the over-voltage trip readback (13 V and 25 V read back as set), never checked against a value the supply was known to hold"
-bench_code: "b2a16bab2d4f"
+last_bench: 2026-12-04
+bench_notes: "2026-12-04 fleet round at 4550ac5c98d9 (18:07) on GPIB 12, nothing attached: 57 pass, 0 warn, 0 fail, 2 skip. Both trip readback rows pass, since the trip was trusted on the 2026-12-04 front-panel evidence"
+bench_code: "689a65807ee2"
 bench_result: pass
 bench_result_note: null
 bench_revalidated: null

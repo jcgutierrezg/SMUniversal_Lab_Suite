@@ -9,9 +9,9 @@ maintenance: active
 
 # --- bench facts: hand-written, and the schema requires them -------------
 bench_ever: true
-last_bench: 2026-11-17
-bench_notes: "2026-11-17 checkup at 4e3b56d (14:23) on COM6 with a 5 V supply, writes paced 150 ms: 24 pass, 3 warn, 0 fail, 1 skip. 0.2 A asked, -0.1999 A measured at 5.039 V. The warnings are the missing error queue, the unmeasured headroom floor, and a burst check that answered 10 of 10 unpaced against the declared pause. First checkup at 993d50e (14:07), unpaced and on :FUNCtion: 22 pass, 2 warn, 3 fail. Dialect probe at e81feeb95b7f - checkups/20261117/bench_MP710772_20261117_124656.md"
-bench_code: "1849c492b7c0"
+last_bench: 2026-12-04
+bench_notes: "2026-12-04 fleet round at 4550ac5c98d9 (18:14) on COM6 with nothing attached, so the four live checks were skipped: 19 pass, 3 warn, 0 fail, 4 skip. The warnings are the missing error queue, the unmeasured headroom floor, and a burst check that answered 10 of 10 unpaced against the declared 150 ms. The last run with a source attached is 2026-11-17's"
+bench_code: "868212f97c6d"
 bench_result: pass
 bench_result_note: null
 bench_revalidated: null

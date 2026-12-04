@@ -9,9 +9,9 @@ maintenance: active
 
 # --- bench facts: hand-written, and the schema requires them -------------
 bench_ever: true
-last_bench: 2026-11-17
-bench_notes: "2026-11-17 checkup at 07c5a3f (11:51), on the code both bench_236 sittings produced (ready-bit wait, off triggering its zero in, readbacks trusted), GPIB0::16 over VISA, nothing attached, U0X 236A10: 65 pass, 4 warn, 0 fail, 9 skip. The four warnings are the unmeasured source floors; the four readback warnings of 2026-11-16 are gone. Burst check 10 of 10 on bursts of up to 24 writes, slowest reply 34 ms. First session 2026-11-16 at afb6e40: 61 pass, 8 warn, 0 fail"
-bench_code: "cd66b14b0932"
+last_bench: 2026-12-04
+bench_notes: "2026-12-04 fleet round at 4550ac5c98d9 (18:09) at GPIB 16, nothing attached: 71 pass, 0 warn, 0 fail, 7 skip. The sub-count rows pass, both floors declared from the 2026-12-04 walk through the load"
+bench_code: "3899612f9c44"
 bench_result: pass
 bench_result_note: null
 bench_revalidated: null

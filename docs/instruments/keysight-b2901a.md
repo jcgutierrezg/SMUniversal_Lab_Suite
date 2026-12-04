@@ -9,9 +9,9 @@ maintenance: active
 
 # --- bench facts: hand-written, and the schema requires them -------------
 bench_ever: true
-last_bench: 2026-11-09
-bench_notes: "2026-11-09 fleet round at 0472d2481f13, the 15:17 run: 75 pass, 2 warn, 0 fail, 5 skip - the same as 2026-09-16. Burst check 10 of 10 on bursts of up to 11 writes, slowest reply 237 ms. Both warnings are the unmeasured source-voltage floor. The idn above was corrected the same day: every checkup since 2026-08-18 has answered as serial MY51142365, firmware 3.1.1645.5820, and the note had named another serial"
-bench_code: "7747bbd7cd89"
+last_bench: 2026-12-04
+bench_notes: "2026-12-04 fleet round at 4550ac5c98d9 (18:24) at GPIB 9, nothing attached: 78 pass, 0 warn, 0 fail, 4 skip. No warnings: the voltage floor was declared on 2026-12-03"
+bench_code: "058b65e95a4c"
 bench_result: pass
 bench_result_note: null
 bench_revalidated: null

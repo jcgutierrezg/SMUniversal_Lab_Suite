@@ -9,9 +9,9 @@ maintenance: active
 
 # --- bench facts: hand-written, and the schema requires them -------------
 bench_ever: true
-last_bench: 2026-11-17
-bench_notes: "2026-11-17 checkup at 63d72e860255 (17:16) on COM7, nothing attached: 49 pass, 5 warn, 0 fail, 2 skip. The error probe CURR 30 came back -222 with errors enabled by reset(); 1 V read 1.0003 V, 0 A, CV. The warnings are the four untrusted readbacks (setpoints and trip) and a burst check that answered 10 of 10 unpaced against the declared 50 ms. The driver was written from the Z+ manual and two probe sittings with tools/bench_z36.py on 2026-11-17, on COM7 with nothing attached: 03e6c87b81b2 (checkups/20261117/bench_Z36-24_20261117_150156.md) and f953dd6cc2c6 (bench_Z36-24_20261117_151543.md)"
-bench_code: "2acc553b9691"
+last_bench: 2026-12-04
+bench_notes: "2026-12-04 fleet round at 4550ac5c98d9 (17:59) on COM7, nothing attached: 53 pass, 1 warn, 0 fail, 2 skip. The four readbacks pass, trusted on the 2026-12-04 front-panel evidence. The warning is the burst check answering 10 of 10 unpaced against the declared 50 ms"
+bench_code: "d169ac5050ed"
 bench_result: pass
 bench_result_note: null
 bench_revalidated: null

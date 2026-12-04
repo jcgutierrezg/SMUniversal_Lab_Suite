@@ -9,9 +9,9 @@ maintenance: active
 
 # --- bench facts: hand-written, and the schema requires them -------------
 bench_ever: true
-last_bench: 2026-11-09
-bench_notes: "2026-11-10 checkup at 10d0453f7c25, the 13:43 run, after the driver declared +824 as an error output-off cannot raise (fault 48): 73 pass, 5 warn, 0 fail, 5 skip - the same as 2026-11-09. Unpaced, the query after 22 writes went unanswered on burst 1 of 10, which is what the declared 5 ms write pacing prevents. Warnings: the unmeasured voltage floor twice, and three range readbacks never checked against a known value"
-bench_code: "e7df5ad557c1"
+last_bench: 2026-12-04
+bench_notes: "2026-12-04 fleet round at 4550ac5c98d9 (18:21) over USB, nothing attached: 79 pass, 0 warn, 0 fail, 4 skip. The measure-range readbacks pass, trusted on the 2026-12-04 front-panel evidence, and the voltage-floor warnings are gone with the floor declared on 2026-12-03"
+bench_code: "de1469e1fe77"
 bench_result: pass
 bench_result_note: null
 bench_revalidated: null

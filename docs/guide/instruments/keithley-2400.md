@@ -9,8 +9,6 @@ A 210 V, 1 A source-measure unit: the Keithley 2401 with a 200 V range.
 It runs every experiment in the suite.
 
 <!-- generated:glance keithley-2400 -->
-> **The software for this instrument has changed since it was last checked against it.** The code has changed since the 2026-11-19 checkup. The measurement may be fine; nobody has confirmed it. Run a checkup first - see [Running a checkup](../good-data/running-a-checkup.md).
-
 | At a glance | |
 |---|---|
 | Maximum voltage | 210 V |
@@ -26,7 +24,7 @@ It runs every experiment in the suite.
 | Can disconnect when off (high-Z) | yes |
 | Says when it hits compliance | yes |
 | Connection | GPIB |
-| Checked against the instrument | **re-check** |
+| Checked against the instrument | yes |
 | Runs Van der Pauw + Hall | yes |
 | Runs IV sweep | yes |
 | Runs Fixed sourcing vs time | yes |

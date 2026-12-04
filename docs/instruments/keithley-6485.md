@@ -9,9 +9,9 @@ maintenance: active
 
 # --- bench facts: hand-written, and the schema requires them -------------
 bench_ever: true
-last_bench: 2026-12-01
-bench_notes: "2026-12-01 re-run at c164cfb317cb (13:17), GPIB1::14 while the bench was being set up (the unit's own address is GPIB0::14), nothing attached, firmware B04/A02: 71 pass, 0 warn, 0 fail, 2 skip. The eleven readback warnings of the 2026-11-30 first session are gone, since the integration-time and range readbacks were trusted on that session's evidence and the probe script's. The two skips are the absent terminal switch and function query. Burst check 10 of 10 on bursts of up to 22 writes, no pacing; a pause after a reading left no error. 25 ms a reading at 0.01 PLC with autozero and autoranging; 0.34 s at 5 PLC against 0.60 s expected. Open input -59 fA at 1 PLC"
-bench_code: "2c506c1bf283"
+last_bench: 2026-12-04
+bench_notes: "2026-12-04 fleet round at 4550ac5c98d9 (18:10) at GPIB 14, nothing attached: 71 pass, 0 warn, 0 fail, 2 skip. The two skips are the absent terminal switch and function query"
+bench_code: "a9b677fc47f4"
 bench_result: pass
 bench_result_note: null
 bench_revalidated: null

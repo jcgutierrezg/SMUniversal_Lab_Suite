@@ -63,6 +63,11 @@ The evidence is in `checkups/20261204/` and each instrument's note.
   likely the ammeter's on its 20 mA range than the source's.
 - **The TSX-P trip's grid is coarser than the output's on both units**:
   13.37 V lands at 13.20, as 20.5 landed at 20.40 on the 3510.
+- **The whole fleet was checked on this code the same day**: every
+  instrument passed with no failure, and nothing is owed. The warnings
+  left are the 2635B's power limit, the B2987A's and miniSMU's voltage
+  floors, the loads' missing error queue and the MP710772's headroom,
+  and two burst checks that did not need their declared pause.
 
 ## 1.2.5 - The readback tool verifies a two-range ladder
 

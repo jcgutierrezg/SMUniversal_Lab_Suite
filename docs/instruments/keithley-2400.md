@@ -9,9 +9,9 @@ maintenance: active
 
 # --- bench facts: hand-written, and the schema requires them -------------
 bench_ever: true
-last_bench: 2026-11-19
-bench_notes: "2026-11-19 12:23 checkup at af6a8c0, GPIB, firmware C22, nothing attached: 65 pass, 9 warn, 0 fail, 6 skip. Readings at 0 and 0.1 V, open-circuit current 22 nA, current sourcing into the 1 V limit with compliance_tripped() True, a 5-point software sweep. Burst check 10 of 10 on bursts of up to 15 writes, slowest reply 90 ms. Warnings: the five untrusted readbacks (all agreeing) and the three unmeasured floor checks. The 12:01 run at 2d72012 failed on :OUTP:ENAB 0 in reset(), which C22 does not know; dropped from the shared reset in between. Both sittings were on a second adapter (GPIB1::23); it lives on GPIB0::23"
-bench_code: "b26e09712068"
+last_bench: 2026-12-04
+bench_notes: "2026-12-04 fleet round at 4550ac5c98d9 (18:03) at GPIB 23, nothing attached: 76 pass, 0 warn, 0 fail, 4 skip. Readbacks and both floors from this unit's own 2026-12-04 session, so no warnings"
+bench_code: "d76fc03a9e40"
 bench_result: pass
 bench_result_note: null
 bench_revalidated: null

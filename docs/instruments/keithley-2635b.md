@@ -9,9 +9,9 @@ maintenance: active
 
 # --- bench facts: hand-written, and the schema requires them -------------
 bench_ever: true
-last_bench: 2026-11-09
-bench_notes: "2026-11-09 fleet round at 0472d2481f13, the 15:44 run: 75 pass, 3 warn, 0 fail, 4 skip - the same as 2026-09-16. Burst check 10 of 10 on bursts of up to 15 writes, slowest reply 18 ms. Warnings: the unmeasured source-voltage floor twice, and the power limit read back as 0 W, a readback never checked against a known value"
-bench_code: "9e0e0ae0013a"
+last_bench: 2026-12-04
+bench_notes: "2026-12-04 fleet round at 4550ac5c98d9 (17:57) at GPIB 27, nothing attached: 78 pass, 1 warn, 0 fail, 3 skip. The warning is the power-limit readback, still untrusted: inconclusive at the 2026-12-04 bench, where -1 W read back as 1 W"
+bench_code: "a9075240bb70"
 bench_result: pass
 bench_result_note: null
 bench_revalidated: null

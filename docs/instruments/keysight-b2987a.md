@@ -9,9 +9,9 @@ maintenance: active
 
 # --- bench facts: hand-written, and the schema requires them -------------
 bench_ever: true
-last_bench: 2026-11-18
-bench_notes: "2026-11-18 14:20 at d6e9ced over USB, nothing attached, the fixture's interlock closed: 44 pass, 4 warn, 0 fail, 16 skip. Output-on switched the ammeter input on and confirmed it before the output; the checkup ended with INP 0, so the Ammeter light goes off. compliance_tripped() False with the output off. Warnings: the unmeasured voltage floor (twice) and the two untrusted range readbacks. Earlier runs the same day at 6671b9a and 13b944f found the checkup's readback fault, the flag before a first reading and the input left on"
-bench_code: "c80c17a25875"
+last_bench: 2026-12-04
+bench_notes: "2026-12-04 fleet round at 4550ac5c98d9 (18:05) over USB, nothing attached: 46 pass, 2 warn, 0 fail, 16 skip. The range readbacks pass, trusted on the 2026-12-04 front-panel evidence. Both warnings are the voltage floor, left unmeasured: the 2026-12-04 walk read the ammeter's offset on its 20 mA range"
+bench_code: "fbbeff59b81b"
 bench_result: pass
 bench_result_note: null
 bench_revalidated: null
