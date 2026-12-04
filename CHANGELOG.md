@@ -41,6 +41,26 @@ The work up to Wave 7 was organised as numbered waves adopting one code
 review. That adoption ended with Wave 7; the numbering continues from
 Wave 8 as a plain sequence number for a unit of work.
 
+## 1.2.4 - The envelope tool reaches the 236 and the B2987A
+
+*2026-12-04*
+
+`tools/bench_envelope.py` only; no driver changed, so no checkup moved.
+
+- **`--driver "Keithley 236"`** names the driver for an instrument that
+  does not answer `*IDN?`, as `tools/smu_checkup.py` already did.
+- **A sourced quantity the instrument does not measure is read through
+  the load.** The current through the fixture's resistor has the sign
+  of the voltage across it, so the 236, and the B2987A and 487 on their
+  voltage axes, can be walked for a floor: `V = I x R` (or `I = V / R`)
+  gives the reading back in the sourced quantity's units, and the log
+  says so.
+- **An axis the instrument cannot source is skipped**, and so is the
+  envelope, which sources current.
+- **A compliance that is a menu is tried entry by entry** until the
+  driver takes one: the B2987A's 20 V range holds 20 mA and refuses
+  1 mA.
+
 ## 1.2.3 - Sub-count source voltages are refused where they were measured
 
 *2026-12-04*
