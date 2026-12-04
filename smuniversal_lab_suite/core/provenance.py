@@ -28,6 +28,7 @@ import ast
 import hashlib
 import importlib
 import os
+import posixpath
 import re
 import subprocess
 import sys
@@ -285,6 +286,23 @@ def operative_source(raw):
     return _canonical(tree).encode("utf-8")
 
 
+def _canonical_path(path, base):
+    """`path` as `code_fingerprint` hashes it: relative to `base`, with
+    forward slashes.
+
+    The path is part of the digest, so its spelling must not be. An
+    absolute path made the digest machine-specific, and the same driver
+    spelled with a backslash and with a forward slash hashed
+    differently, so the same file could read as stale on another
+    machine with nothing actually different. Every caller passes
+    package-relative POSIX paths today, which this leaves unchanged, so
+    no recorded `bench_code` moves.
+    """
+    if os.path.isabs(path):
+        path = os.path.relpath(path, base)
+    return posixpath.normpath(path.replace("\\", "/"))
+
+
 def code_fingerprint(paths, root=None):
     """A digest of what the files a checkup was about *do*.
 
@@ -333,9 +351,9 @@ def code_fingerprint(paths, root=None):
     """
     digest = hashlib.sha256()
     base = root or _ROOT
-    for rel in sorted(paths):
+    for rel in sorted(_canonical_path(path, base) for path in paths):
         try:
-            with open(os.path.join(base, rel), "rb") as handle:
+            with open(os.path.join(base, *rel.split("/")), "rb") as handle:
                 raw = handle.read()
         except OSError:
             return None
@@ -343,7 +361,8 @@ def code_fingerprint(paths, root=None):
         # Without separators, moving a character from the end of one
         # path to the start of the next file's contents would produce
         # the same digest; with the path included, two drivers that
-        # happen to be identical are still distinguishable.
+        # happen to be identical are still distinguishable. It is the
+        # canonical spelling that is hashed - see `_canonical_path`.
         digest.update(rel.encode("utf-8"))
         digest.update(b"\0")
         digest.update(operative_source(raw) if rel.endswith(".py")

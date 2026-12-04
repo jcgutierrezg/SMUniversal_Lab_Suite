@@ -855,11 +855,9 @@ class Tier3Checks:
         # parse.
         measures = self.driver.measure_functions()
         # And one that measures only the quantity it is not sourcing -
-        # the 236 - gives None for the sourced one. Read with a default,
-        # as MEASURE_FUNCTIONS was for the 487, so it lives on that
-        # driver alone and the shared base is not touched.
-        unmeasured = (None if getattr(self.driver,
-                                      "MEASURES_SOURCED_QUANTITY", True)
+        # the 236 - gives None for the sourced one.
+        unmeasured = (None if self.driver
+                      .supports_measuring_the_sourced_quantity()
                       else self._sourcing)
         volts_may_be_none = ("voltage" not in measures
                              or unmeasured == "voltage")

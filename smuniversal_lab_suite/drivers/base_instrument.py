@@ -805,6 +805,36 @@ class BaseInstrument(ABC):
         """
         return cls.supports_sourcing() and "current" in cls.SOURCE_FUNCTIONS
 
+    @classmethod
+    def supports_setting_a_level(cls):
+        """True when this instrument can be told to hold a level of
+        anything - source it, sink it or regulate at it.
+
+        What every experiment's `source` role needs, and the one thing a
+        meter cannot do. Derived from `SOURCE_FUNCTIONS` rather than
+        declared beside it, so the two cannot disagree: an instrument
+        with nothing `set_source_function()` would accept has nothing to
+        set. Loads and supplies pass, because to them a source function
+        is the quantity they regulate at.
+        """
+        return bool(cls.source_functions())
+
+    # MEASURES_SOURCED_QUANTITY: does `measure()` report the quantity
+    # being sourced, or only the other one?
+    #
+    # True everywhere but the Keithley 236, which measures only what it
+    # is not sourcing: pushing a current it reports the current it was
+    # told to push, not one it measured, so `measure()` gives None for
+    # the sourced quantity. The checkup reads it to tell that None from
+    # a reply that failed to parse. The four-contact tabs refuse the 236
+    # by its caveat (`ROLE_CAVEATS`), whose words say why.
+    MEASURES_SOURCED_QUANTITY = True
+
+    @classmethod
+    def supports_measuring_the_sourced_quantity(cls):
+        """True when `measure()` reports the quantity being sourced."""
+        return bool(cls.MEASURES_SOURCED_QUANTITY)
+
     # MEASURE_FUNCTIONS: which quantities `measure()` returns a number for.
     #
     # Both by default. One on an instrument that only ever reports one:

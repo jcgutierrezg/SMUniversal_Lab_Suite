@@ -67,16 +67,19 @@ MIN_SETPOINT_C = -15.0
 MAX_SETPOINT_C = 105.0
 
 # The states in which the board says it is putting energy into the
-# sample. Anything else - IDLE, and any state a later firmware adds that
-# is not one of these - is not driving.
-#
-# The set names the *dangerous* states rather than the safe ones on
-# purpose. A firmware that grew a `STATE:BOOSTING` would then read as
-# "not driving" here, which is wrong but visible; naming the safe ones
-# instead would make every unrecognised state read as dangerous and turn
-# the warning into noise nobody reads. Neither default is free, and a
-# warning that fires on every close is a warning that stops working.
+# sample.
 DRIVING_STATES = frozenset({"HEATING", "COOLING"})
+
+# The one state that confirms the PID has stopped. FAULT is reported
+# separately, as a state whose outputs the board cannot vouch for.
+#
+# Confirmation names the safe state rather than "anything not driving".
+# A firmware that grew a `STATE:BOOSTING` would otherwise read as
+# confirmed off. The worry with this direction was a warning on every
+# close, but the firmware broadcasts four states and only IDLE is
+# expected after OFF, so the warning fires only on a firmware this
+# module has not been taught - which is when it should.
+STOPPED_STATES = frozenset({"IDLE"})
 
 # How long confirm_pid_off() will wait for the board to broadcast a
 # status line it produced *after* the OFF. The board reports at 10 Hz,
@@ -374,7 +377,7 @@ class TemperatureController:
                         "OFF was sent, but the stage reports a fault, so "
                         "what its outputs are doing is not something it "
                         "can be asked")
-                if snapshot.state not in DRIVING_STATES:
+                if snapshot.state in STOPPED_STATES:
                     return StageShutdownReport(
                         ShutdownStatus.CONFIRMED,
                         f"the stage reports {snapshot.state} after OFF")
@@ -388,6 +391,12 @@ class TemperatureController:
                 f"OFF was written, but the stage has broadcast nothing "
                 f"since - it stopped answering within {timeout_s:g} s, so "
                 f"whether the PID stopped is unknown")
+        if last_state not in DRIVING_STATES:
+            return StageShutdownReport(
+                ShutdownStatus.UNCERTAIN,
+                f"OFF was sent, and {timeout_s:g} s later the stage "
+                f"reports {last_state}, a state this software does not "
+                f"recognise, so whether the PID stopped is unknown")
         return StageShutdownReport(
             ShutdownStatus.UNCERTAIN,
             f"OFF was sent, and {timeout_s:g} s later the stage is still "

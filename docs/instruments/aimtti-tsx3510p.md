@@ -141,6 +141,13 @@ across a resistor.
   load needs the full current: set it higher and watch the reading.
 - **The over-voltage trip is a setting too**, and nobody has measured
   where it really acts. Leave margin.
+- **A trip with its cause still present ends the run as a lost link**,
+  on both TSX-Ps. While the supply cycles through trip and recovery it
+  answers nothing, and an unanswered query latches the transport. The
+  output is off and the run does end, but the record says the link was
+  lost rather than that a protection fired. The driver leaves the trip
+  at its widest, so it takes an outside over-voltage, a sense fault or
+  the thermal cut-out to get here.
 - **Its own settle check is no use.** `VV`, the verified set, compares
   the output with a target the output never reaches, and times out.
 

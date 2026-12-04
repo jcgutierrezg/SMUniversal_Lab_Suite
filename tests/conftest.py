@@ -554,9 +554,11 @@ def _dialog_recorder_belongs_to_this_file(request):
       patched it, so nobody's recorder has been stolen.
 
     Both return "no owner", which is the honest answer rather than a
-    guess. The full fix is per-test patch-and-restore in every GUI file;
-    this is the cheap guard recorded alongside it in
-    `docs/open/technical-debt.md`, and it does not replace it.
+    guess. The full fix would be per-test patch-and-restore in every GUI
+    file. This guard stands in for it, by decision (2026-12-03):
+    `run_tests.py` gives every GUI file its own process, so the hazard
+    only fires under a hand-run `pytest tests/`, and there this guard
+    reports it instead of a meaningless green.
     """
     if request.node.get_closest_marker("gui") is None:
         yield

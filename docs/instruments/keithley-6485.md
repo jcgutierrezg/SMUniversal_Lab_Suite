@@ -195,9 +195,10 @@ is not clear that `*RST` clears either.
 - **`output_off()` sends nothing**, because there is nothing to switch
   off. It succeeds, since every exit path calls it. Every source method
   refuses.
-- **Refused at Connect by the meter caveat, `measures_only`**, as the
-  34401A is. See [technical debt](../open/technical-debt.md) for why it
-  is a caveat and not a capability.
+- **Refused at Connect by every window**, as the 34401A is: it has
+  nothing it can be told to hold, so it fails
+  `supports_setting_a_level()`, which every experiment's `source` role
+  requires. A caveat, `measures_only`, did this until 2026-12-03.
 
 ## Bench answers (2026-11-30)
 

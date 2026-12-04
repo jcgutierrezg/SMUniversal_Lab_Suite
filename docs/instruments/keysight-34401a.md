@@ -161,11 +161,10 @@ about 340 ms partway through them. Nothing is lost.
 - **`output_off()` sends nothing**, because there is nothing to switch
   off. It succeeds, since every exit path calls it. Every source method
   refuses.
-- **Refused at Connect by a caveat, `measures_only`.** Strictly it is a
-  capability, since a meter *cannot* set an operating point, but
-  declaring a capability means editing `BaseInstrument`, and that would
-  stale the whole fleet. See
-  [technical debt](../open/technical-debt.md).
+- **Refused at Connect by every window**, by capability: a meter
+  cannot set an operating point, so it fails
+  `supports_setting_a_level()`, which every experiment's `source` role
+  requires. A caveat, `measures_only`, did this until 2026-12-03.
 
 ## Bench answers (2026-11-16)
 

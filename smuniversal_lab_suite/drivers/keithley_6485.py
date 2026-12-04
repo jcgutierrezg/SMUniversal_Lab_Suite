@@ -11,7 +11,7 @@ since answered the manual's open points; what it settled is marked
 the note, `docs/instruments/keithley-6485.md`.
 
 It joins as a driver only (decided 2026-11-19): it is refused by every
-experiment (see `BaseMeter.ROLE_CAVEATS`). The role a picoammeter is
+experiment (see `BaseInstrument.supports_setting_a_level()`). The role a picoammeter is
 for - in series with a source, reading the current far below what an
 SMU resolves - is the suite's first two-role experiment, and its own
 discussion.

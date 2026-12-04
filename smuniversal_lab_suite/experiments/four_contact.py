@@ -70,7 +70,8 @@ class FourContactExperiment(Experiment):
     # `Experiment.ROLE_REQUIRES`. Pushing is not enough on its own: it
     # has to be a *current* that is pushed, which the Keithley 487
     # cannot do although it sources a voltage.
-    ROLE_REQUIRES = {"source": ("sourcing", "current_sourcing")}
+    ROLE_REQUIRES = {"source": ("setting_a_level", "sourcing",
+                               "current_sourcing")}
 
     #: Which corner plays which role at each switch-box position. Each
     #: experiment sets its own; the contact check names corners from it.

@@ -350,6 +350,22 @@ def _collect_confirm_pid_off():
     finally:
         controller.close()
 
+    # 3b. a state this module does not know. A later firmware's
+    #     `BOOSTING` must not read as confirmed off just because it is
+    #     not HEATING or COOLING.
+    port = BroadcastingSerial("TEMP:80.0,SP:100.0,STATE:BOOSTING")
+    controller = _broadcasting_controller(port)
+    try:
+        report = controller.confirm_pid_off(timeout_s=0.4)
+        if report.status is not ShutdownStatus.UNCERTAIN:
+            bad.append(("unknown state", str(report.status)))
+        if ("BOOSTING" not in report.detail
+                or "does not recognise" not in report.detail):
+            bad.append(("unknown state", f"detail does not say so: "
+                                         f"{report.detail}"))
+    finally:
+        controller.close()
+
     # 4. the board was idle, and then the link dies between the last
     #    line and the write. The stale line must NOT be accepted as
     #    evidence: it was produced before the board could have seen the

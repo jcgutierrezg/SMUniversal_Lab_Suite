@@ -250,7 +250,8 @@ def test_it_is_a_meter_and_only_a_meter(check):
     check("reads voltage only",
           Keysight34401A.measure_functions() == ("voltage",),
           f"{Keysight34401A.measure_functions()}")
-    check("declares a caveat", bool(Keysight34401A.ROLE_CAVEATS))
+    check("has nothing it can be told to hold",
+          not Keysight34401A.supports_setting_a_level())
 
 
 # ---------------------------------------------------------------
@@ -562,11 +563,13 @@ def test_a_meter_that_sources_is_refused_by_its_own_checkup(check):
     check("sets nothing fails", severity(results, "sets nothing") == "fail")
 
 
-def test_a_meter_with_no_caveat_fails(check):
-    class Uninvited(Keysight34401A):
-        ROLE_CAVEATS = {}
-    meter = Uninvited(MeterTransport())
+def test_a_meter_that_declares_a_level_fails(check):
+    """A meter that declared a source function would be accepted as an
+    experiment's source by every window; its own checkup says so."""
+    class Levelled(Keysight34401A):
+        SOURCE_FUNCTIONS = ("voltage",)
+    meter = Levelled(MeterTransport())
     results = MeterCheckup(meter).run()
-    check("invitation row fails",
-          severity(results, "offered to experiments by invitation")
+    check("refusal row fails",
+          severity(results, "refused as an experiment's source")
           == "fail")

@@ -33,7 +33,8 @@ What is different, and why the 487's driver was not reused: the status
 words are numbered differently (`U0` is identity here, `U3` the machine
 status, `U4` the measurement parameters, `U5` the compliance), the
 reading format is different, and so is the trigger model. The two share
-habits, not code - see `docs/open/technical-debt.md`.
+habits, not code. A shared sender and flag-word parser are worth
+extracting only if a third instrument in this command style arrives.
 
 It measures only the quantity it is not sourcing
 ------------------------------------------------
@@ -253,8 +254,7 @@ class Keithley236(BaseSMU):
     MEASURE_FUNCTIONS = ("voltage", "current")
 
     #: False: `measure()` returns None for whichever quantity is being
-    #: sourced. Read by the checkup with a default of True, so it lives
-    #: on this driver alone and no other instrument's checkup goes stale.
+    #: sourced. True on every other instrument - see `BaseInstrument`.
     MEASURES_SOURCED_QUANTITY = False
 
     #: The four-contact tabs need a measured current, and this instrument

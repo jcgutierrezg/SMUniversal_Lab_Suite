@@ -261,6 +261,21 @@ def test_a_change_in_any_covered_file_moves_it(tmp_path):
     assert code_fingerprint(paths, root=str(tmp_path)) != before
 
 
+def test_the_spelling_of_a_path_does_not_move_it(tmp_path):
+    """The path is hashed, so it is hashed in one canonical form.
+    Absolute, backslashed and relative spellings of the same file must
+    give the same digest, or a driver reads stale on another machine
+    with nothing different. The relative POSIX spelling every caller
+    uses today is the canonical one, so no recorded fingerprint moves."""
+    relative = fingerprint(tmp_path, DRIVER)
+    absolute = str(tmp_path / "drivers" / "example.py")
+    assert code_fingerprint([absolute], root=str(tmp_path)) == relative
+    assert code_fingerprint(["drivers\\example.py"],
+                            root=str(tmp_path)) == relative
+    assert code_fingerprint(["drivers/./example.py"],
+                            root=str(tmp_path)) == relative
+
+
 def test_two_identical_drivers_are_still_told_apart(tmp_path):
     """The path is hashed with the content. Two models that happen to
     share a file's worth of code are different commissioning records."""

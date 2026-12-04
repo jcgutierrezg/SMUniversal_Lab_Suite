@@ -88,11 +88,17 @@ def _reraises(handler):
 def _queries(node):
     """True when this try-block calls something whose name ends in
     `query` - `transport.query()`, and the private `_query()` wrappers
-    drivers put around it. Matching `query` alone let the U2722A's
-    `_read_number()` swallow a desync behind `self._query()`."""
+    drivers put around it - or calls a method on a `client`, which is
+    how the miniSMU's driver reaches its vendor library. `close()` is
+    left out: it reads no reply, so it cannot meet a latch. Matching
+    `query` alone let the U2722A's `_read_number()` swallow a desync
+    behind `self._query()`."""
     return any(isinstance(n, ast.Call)
                and isinstance(n.func, ast.Attribute)
-               and n.func.attr.endswith("query")
+               and (n.func.attr.endswith("query")
+                    or (isinstance(n.func.value, ast.Attribute)
+                        and n.func.value.attr == "client"
+                        and n.func.attr != "close"))
                for n in ast.walk(node))
 
 

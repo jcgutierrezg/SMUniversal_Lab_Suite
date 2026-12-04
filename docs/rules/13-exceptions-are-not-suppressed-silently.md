@@ -70,9 +70,8 @@ later.
 The rest of the tree — drivers, transports, panels, the tools — is not
 on that surface yet. 55 of the 62 suppressions had no stated reason
 when this rule was written; the ones on the surface above were given
-one, and the remainder are recorded in
-[technical debt](../open/technical-debt.md) as a per-area pass rather
-than a single sweep, because writing 55 invariants in one change would
+one, and the remainder are a per-area pass, done as each area is next
+worked on, rather than a single sweep, because writing 55 invariants in one change would
 produce 55 sentences nobody had time to mean.
 
 Ruff's `S110` and `S112` — `try/except/pass` and `try/except/continue`

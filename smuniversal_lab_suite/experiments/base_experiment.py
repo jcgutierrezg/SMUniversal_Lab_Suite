@@ -76,16 +76,20 @@ class Experiment:
     # still plugging things in, not after they have committed a sample
     # to it.
     #
-    # Empty by default, which is every experiment that works on
-    # anything carrying a measurement. The ones that declare something
-    # are the ones whose measurement is defined by pushing into a
-    # passive sample.
+    # By default the `source` role asks only that the instrument can be
+    # told to hold a level of something - source it, sink it or
+    # regulate at it - which is every experiment that works on anything
+    # carrying a measurement, and refuses a meter. The ones that ask for
+    # more are the ones whose measurement is defined by pushing into a
+    # passive sample; they repeat this entry first, so a meter is
+    # refused for what it lacks everywhere rather than for the narrower
+    # thing.
     #
     # Deliberately a capability rather than a type. Nothing here knows
     # what an electronic load is, and an instrument that gains the
     # ability - or a second fleet nobody has thought of - is accepted
     # or refused on what it declares.
-    ROLE_REQUIRES = {}
+    ROLE_REQUIRES = {"source": ("setting_a_level",)}
 
     # role key -> caveats this role has accepted.
     #

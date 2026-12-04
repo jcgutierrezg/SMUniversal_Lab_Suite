@@ -39,21 +39,16 @@ source methods it declares abstract are implemented here as refusals,
 so the shared base - and the commissioning record of every other
 instrument - stays as it was.
 
-By invitation, and nobody has invited it yet
---------------------------------------------
+Refused by every window, by capability
+--------------------------------------
 Every experiment in the suite has one role, `source`, and reads both
-quantities off the instrument in it. A meter cannot fill that role, but
-two experiments would accept one on declarations alone: IV sweep and
-Fixed Source state no `ROLE_REQUIRES`, because an electronic load has
-to pass them. So a meter declares `ROLE_CAVEATS`, and no experiment's
-`ROLE_ACCEPTS` lists it: every window refuses it at Connect, with the
-caveat's text as the reason.
-
-Strictly that is a capability ("cannot set an operating point") rather
-than a caveat ("can, but badly"), and it would be one if declaring it
-did not mean editing `BaseInstrument`. It moves there at the next round
-that touches the shared base anyway - see `docs/open/technical-debt.md`.
-The role a meter is *for* - a voltmeter beside an SMU in the
+quantities off the instrument in it. Every one of them requires
+`supports_setting_a_level()` there - can the instrument be told to hold
+a level of anything - which `BaseInstrument` derives from
+`SOURCE_FUNCTIONS`. A meter's is empty, so every window refuses it at
+Connect. It used to be a caveat, `measures_only`; a meter cannot set an
+operating point at all, which is a capability rather than a "can, but
+badly". The role a meter is *for* - a voltmeter beside an SMU in the
 four-contact tabs, or a picoammeter in series with a source - arrives
 as a role of its own, not as an invitation into `source`.
 
@@ -92,14 +87,6 @@ class BaseMeter(BaseInstrument):
     #: switch. 4-wire is a resistance *function* on a meter, not a mode.
     REMOTE_SENSE_CONTROL = False
     FIXED_SENSE = "2-wire (a meter has one input pair)"
-
-    # ---- by invitation ----
-    ROLE_CAVEATS = {
-        "measures_only": (
-            "It is a meter: it reads one quantity and sets nothing. "
-            "It cannot source, so it cannot be the instrument an "
-            "experiment sweeps or holds a level with."),
-    }
 
     # ---- the integration menu ----
     #: The integration times this model accepts, in power-line cycles,

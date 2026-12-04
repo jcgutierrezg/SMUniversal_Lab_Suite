@@ -682,8 +682,8 @@ swallowed timeout, and the 2026-08-27 failures remain open.
   `compliance_tripped()` while the output was still ramping — five
   readings climbing 0.23 V apiece, stopped at 0.9151 V against a 1 V
   limit because the settle loop exits at 80% of the limit rather than
-  when the reading stops moving. `0` was the correct answer. Recorded as
-  C1 in `docs/open/technical-debt.md`.
+  when the reading stops moving. `0` was the correct answer. Recorded at
+  the time as C1 in the technical-debt list.
 
   So `compliance_tripped()` on this driver is still **unproven in both
   directions**: it has not yet been asked at a moment when `True` was

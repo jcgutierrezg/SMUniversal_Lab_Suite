@@ -113,7 +113,8 @@ class Ossila4PPExperiment(Experiment):
     # by type - see `Experiment.ROLE_REQUIRES`. And the push has to be a
     # current: a voltage-only source such as the Keithley 487 is refused
     # by the second entry.
-    ROLE_REQUIRES = {"source": ("sourcing", "current_sourcing")}
+    ROLE_REQUIRES = {"source": ("setting_a_level", "sourcing",
+                               "current_sourcing")}
 
 
     EQUATIONS = EQUATIONS

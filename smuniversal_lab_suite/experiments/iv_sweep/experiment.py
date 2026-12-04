@@ -61,6 +61,7 @@ from smuniversal_lab_suite.core.progress import (
 )
 from smuniversal_lab_suite.core.ranges import RangePlan
 from smuniversal_lab_suite.core.run_store import Run
+from smuniversal_lab_suite.core.validation import whole_number
 from smuniversal_lab_suite.experiments.base_experiment import Experiment
 
 from .iv_math import EQUATIONS, fit_sweep
@@ -313,12 +314,12 @@ class IVSweepExperiment(Experiment):
                 "Start and stop must differ.\n\n"
                 "Use Van der Pauw or Hall for single-point measurements.")
 
-        try:
-            points = int(float(self.points_var.get()))
-        except Exception:
-            raise ValueError("Points must be a whole number.") from None
-        if points < 2:
-            raise ValueError("A sweep needs at least 2 points.")
+        # `whole_number` refuses 10.7 rather than truncating it to 10:
+        # a count the operator did not type is a sweep they did not ask
+        # for (house rule 6).
+        points = whole_number(
+            self.points_var.get(), "Points", minimum=2,
+            reason="A sweep needs at least two points.")
 
         try:
             delay = float(self.delay_var.get())
@@ -329,12 +330,7 @@ class IVSweepExperiment(Experiment):
 
         start_delay = self.parse_start_delay()
 
-        try:
-            repeats = int(float(self.runs_var.get()))
-        except Exception:
-            raise ValueError("Repeats must be a whole number.") from None
-        if repeats < 1:
-            raise ValueError("Repeats must be at least 1.")
+        repeats = whole_number(self.runs_var.get(), "Repeats", minimum=1)
 
         try:
             compliance = float(parse_si(self.compliance_var.get()))
@@ -394,12 +390,7 @@ class IVSweepExperiment(Experiment):
 
     def _periodic_params(self):
         """Read and validate the periodic form. Raises ValueError."""
-        try:
-            cycles = int(float(self.cycles_var.get()))
-        except Exception:
-            raise ValueError("Cycles must be a whole number.") from None
-        if cycles < 1:
-            raise ValueError("Cycles must be at least 1.")
+        cycles = whole_number(self.cycles_var.get(), "Cycles", minimum=1)
 
         try:
             period = float(self.period_var.get())

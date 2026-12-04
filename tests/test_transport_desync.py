@@ -348,17 +348,14 @@ def test_every_transport_subclass_inherits_the_guard():
             yield sub
             yield from descendants(sub)
 
-    # Named, not pattern-matched. MiniSMUTransport carries method calls
-    # rather than a text request/response stream: `minismu_py` returns
-    # or raises at the call site, so there is no output buffer for a
-    # late reply to sit in and nothing for a later call to collect. Its
-    # query() answers only *IDN? for auto-detection.
+    # Named, not pattern-matched. MiniSMUTransport's query() answers
+    # only *IDN?, for auto-detection, through `client.get_identity()`.
     #
-    # This is an exemption, not a clean bill of health. The driver's
-    # real traffic goes through `transport.client.<method>()` and never
-    # touches Transport at all, so whether that path can lose its place
-    # is a separate question that has not been asked yet - recorded in
-    # docs/open/technical-debt.md.
+    # The driver's real traffic goes through
+    # `transport.client.<method>()`, which can lose its place: the
+    # library returns an empty string when a reply times out. That path
+    # is latched by `MiniSMUTransport._guard_replies()`, and tested in
+    # tests/test_minismu.py.
     exempt = {"MiniSMUTransport"}
     offenders = [c.__name__ for c in descendants(Transport)
                  if "query" in c.__dict__

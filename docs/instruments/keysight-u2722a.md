@@ -450,8 +450,8 @@ than inferred from readings that stopped making sense.
 
   **This failure is expected and will stand.** Making it green means the
   checkup choosing a probe level from each instrument's envelope instead
-  of a module constant, which is recorded in
-  [technical debt](../open/technical-debt.md) and is a separate concern.
+  of a module constant, which was a separate concern and has since been
+  done - see [fault 34](../faults/34-a-probe-the-instrument-cannot-express.md).
 
   The tree carried one untracked scratch file at the time of the run.
   It is outside the fingerprint, which covers the driver and
@@ -652,7 +652,7 @@ than inferred from readings that stopped making sense.
   compliance limit and forces it, and deviation 54 re-checks it before
   every level write, so the range `apply_ranges()` picks is overwritten
   before anything is sourced. The trace above cannot recur. `D7` is
-  closed - see [Known technical debt](../open/technical-debt.md).
+  closed.
 
 - **The compliance floor is 10% of the active range**, which is what
   refuses these limits. Three independent readings agree:

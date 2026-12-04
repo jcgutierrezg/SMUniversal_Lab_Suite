@@ -144,6 +144,7 @@ import re
 
 from smuniversal_lab_suite.core.limits import SMULimits
 from smuniversal_lab_suite.core.ranges import AUTO
+from smuniversal_lab_suite.core.transports.base import TransportDesynchronised
 
 from .base_smu import BaseSMU
 
@@ -356,6 +357,8 @@ class UndalogicMiniSMU(BaseSMU):
         if self._firmware is None:
             try:
                 self.identify()
+            except TransportDesynchronised:
+                raise
             except Exception:
                 return None
         return self._firmware
@@ -395,6 +398,8 @@ class UndalogicMiniSMU(BaseSMU):
             try:
                 if self.client.get_fourwire_mode():
                     self.client.disable_fourwire_mode()
+            except TransportDesynchronised:
+                raise
             except Exception:
                 pass
         self._four_wire = False
@@ -457,9 +462,9 @@ class UndalogicMiniSMU(BaseSMU):
     #: `INDEPENDENT_SOURCE_RANGE = False` is therefore describing a
     #: knob-sharing model this instrument does not have. It is left
     #: alone deliberately - the resulting behaviour is correct and the
-    #: driver is commissioned against it - and the question of whether
-    #: the flags should change is recorded in technical-debt rather
-    #: than answered in passing.
+    #: driver is commissioned against it. Changing the flags would
+    #: change `apply_ranges()` on a working driver, and on 2026-12-03 it
+    #: was decided not to.
     INDEPENDENT_SOURCE_RANGE = False
     HAS_MEASURE_RANGE = False
 
@@ -780,6 +785,8 @@ class UndalogicMiniSMU(BaseSMU):
             return super().sweep_points_ready()
         try:
             status = self.client.get_sweep_status(self.channel)
+        except TransportDesynchronised:
+            raise
         except Exception:
             return 0
         if str(status.status).upper() == "COMPLETED":
@@ -827,6 +834,9 @@ class UndalogicMiniSMU(BaseSMU):
             return super().abort_sweep()
         try:
             self.client.abort_sweep(self.channel)
+        except TransportDesynchronised:
+            self._sweep_running = False
+            raise
         except Exception:
             self._sweep_running = False
             return False
@@ -844,5 +854,7 @@ class UndalogicMiniSMU(BaseSMU):
         """
         try:
             return tuple(float(t) for t in self.client.get_temperatures())
+        except TransportDesynchronised:
+            raise
         except Exception:
             return None

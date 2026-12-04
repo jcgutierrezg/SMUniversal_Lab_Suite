@@ -896,3 +896,89 @@ def test_auto_releases_the_range_back_to_the_instrument(check):
     smu._apply_source_current_range(1e-3)
     smu._apply_source_current_range(AUTO)
     check("autoranging is back on", client.autorange is True)
+
+
+class _SilentAfter:
+    """A pyserial stand-in for the real `minismu_py.SMU`: answers each
+    line from `replies`, then times out (an empty read) for ever."""
+
+    def __init__(self, replies):
+        self.replies = list(replies)
+        self.written = []
+        self.reads = 0
+        self.timeout = 1.0
+
+    def write(self, data):
+        self.written.append(data.decode().strip())
+
+    def readline(self):
+        self.reads += 1
+        return self.replies.pop(0).encode() if self.replies else b""
+
+
+def _real_client(port):
+    """The vendor library's own `SMU`, with no port opened. What is
+    under test is its reply path, so only what that path reads is set."""
+    from minismu_py import SMU, ConnectionType
+    client = object.__new__(SMU)
+    client.connection_type = ConnectionType.USB
+    client._connection = port
+    client._response_timeout = 0.01
+    return client
+
+
+def test_a_reply_that_never_came_latches_the_link():
+    """`minismu_py` returns an empty string when a reply times out, and
+    the late reply is then read as the answer to the next command. The
+    transport turns that empty reply into the latch every other
+    transport has, and once latched reads nothing until a reconnect.
+
+    Run against the library's real `SMU` class, so a release that
+    renames `_read_response` fails here rather than at the bench."""
+    from smuniversal_lab_suite.core.transports.base import (
+        TransportDesynchronised,
+    )
+    port = _SilentAfter(["1.234"])
+    client = _real_client(port)
+    transport = MiniSMUTransport()
+    transport._begin_session()
+    transport._guard_replies(client)
+
+    assert client.measure_voltage(1) == pytest.approx(1.234)
+    assert not transport.is_desynchronised
+
+    with pytest.raises(TransportDesynchronised):
+        client.measure_voltage(1)
+    assert transport.is_desynchronised
+    assert "MEAS1:VOLT?" in transport.desync_reason + str(
+        transport._desync_command)
+
+    reads = port.reads
+    with pytest.raises(TransportDesynchronised):
+        client.disable_channel(1)
+    assert port.written[-1] == "OUTP1 OFF", "an output-off is still sent"
+    assert port.reads == reads, "but nothing is read on a latched link"
+
+    transport._begin_session()
+    assert not transport.is_desynchronised, "a reconnect clears it"
+
+
+def test_the_driver_does_not_swallow_a_latched_link():
+    """Every broad handler in the driver lets the latch through, or a
+    sweep poll would read a dead link as zero points forever."""
+    from smuniversal_lab_suite.core.transports.base import (
+        TransportDesynchronised,
+    )
+    transport, smu = make(firmware="1.5.0")
+
+    def latched(*_args, **_kw):
+        raise TransportDesynchronised("latched")
+
+    transport.client.get_sweep_status = latched
+    transport.client.abort_sweep = latched
+    transport.client.get_temperatures = latched
+    assert smu.sweep_kind() == "hardware"
+    for call in (smu.sweep_points_ready, smu.temperatures,
+                 smu.abort_sweep):
+        with pytest.raises(TransportDesynchronised):
+            call()

@@ -482,3 +482,37 @@ def test_no_autosave():
 def test_repeats_are_labelled():
     bad = _collect_repeats_are_labelled()
     assert not bad, f"{len(bad)} failure(s): {bad[:5]}"
+
+
+def test_a_fractional_count_is_refused_not_truncated():
+    """Points, repeats and cycles are counts. `10.7` used to become 10
+    through `int(float(...))`, a sweep nobody typed; it is refused now,
+    and the refusal names the box."""
+    from smuniversal_lab_suite.core.validation import ValidationError
+    root, app, exp = build_app()
+    try:
+        exp.mode_var.set("voltage")
+        exp.on_mode_changed()
+        exp.start_var.set("-1.0")
+        exp.stop_var.set("1.0")
+        exp.points_var.set("11")
+        exp.delay_var.set("0.01")
+        exp.runs_var.set("1")
+        exp.compliance_var.set("0.01")
+        assert exp._sweep_params()["points"] == 11
+
+        for var, value, field in ((exp.points_var, "10.7", "Points"),
+                                  (exp.runs_var, "1.5", "Repeats")):
+            good = var.get()
+            var.set(value)
+            with pytest.raises(ValidationError) as caught:
+                exp._sweep_params()
+            assert caught.value.field == field
+            var.set(good)
+
+        exp.cycles_var.set("2.5")
+        with pytest.raises(ValidationError) as caught:
+            exp._periodic_params()
+        assert caught.value.field == "Cycles"
+    finally:
+        close_app(root, app)

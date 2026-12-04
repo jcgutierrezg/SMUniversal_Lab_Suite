@@ -276,7 +276,8 @@ def test_it_is_a_meter_that_reads_current(check):
     check("eight ranges, 2 nA to 20 mA",
           Keithley6485.measure_ranges() == list(RANGES),
           f"{Keithley6485.measure_ranges()}")
-    check("declares a caveat", bool(Keithley6485.ROLE_CAVEATS))
+    check("has nothing it can be told to hold",
+          not Keithley6485.supports_setting_a_level())
     check("has a shunt it can read", Keithley6485.supports_input_shunt())
     check("one input, no terminal switch",
           not Keithley6485.has_terminal_switch())

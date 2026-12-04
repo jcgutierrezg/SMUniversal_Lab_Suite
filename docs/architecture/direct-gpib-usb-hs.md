@@ -12,8 +12,13 @@ a genuine NI GPIB-USB-HS but must not carry NI-VISA or NI-488.2.
 
 **Commissioned on Windows against a Keysight B2901A**, 2026-08-18: a
 genuine `3923:709b` revision `0x0101` through WinUSB and bundled libusb,
-Tiers 1, 2 and 3 all passing. What is still open is in
-[Known technical debt](../open/technical-debt.md).
+Tiers 1, 2 and 3 all passing, which covers ordinary use. Four narrower
+cases have never been put to hardware: a deliberately large sweep reply
+against the upstream synchronous read limit; a deliberately induced
+timeout; repeated connect and disconnect, including after a failed
+connection; and whether `GPIB0::<addr>::INSTR` locks out a simultaneous
+VISA claimant. None is planned unless the bench comes to rely on this
+transport.
 
 ## It is installed, and never implicit
 

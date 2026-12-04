@@ -183,7 +183,8 @@ worse than no audit.
 
 ## What was left undone, and why
 
-Recorded in [technical debt](../open/technical-debt.md) rather than acted on. The
+Recorded in [technical debt](../open/technical-debt.md) rather than acted on, and
+removed from there on 2026-12-03 as accepted. The
 short version: the audit set out to find redundancy to remove, found
 none worth defending the removal of, and the honest recommendation was to
 change nothing.
