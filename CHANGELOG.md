@@ -41,6 +41,26 @@ The work up to Wave 7 was organised as numbered waves adopting one code
 review. That adoption ended with Wave 7; the numbering continues from
 Wave 8 as a plain sequence number for a unit of work.
 
+## 1.2.2 - The readback tool reads the error queue and tries both ends
+
+*2026-12-04*
+
+`tools/bench_readback.py` only; no driver changed, so no checkup moved.
+
+- **A range the instrument refuses is named, not misread.** The error
+  queue is read after every bus range write. A refused range - the
+  GSM-20H10 refuses a measurement range its compliance cannot hold,
+  with `+824` or `+826` - is logged with its error and stepped past; a
+  refused range the query reports anyway fails as a query repeating the
+  write; too many refusals for two bus legs is inconclusive.
+- **The bus legs take the narrowest ranges first**, the ones a
+  compliance can hold.
+- **A write above the maximum that is taken is followed by one below
+  the minimum**: a tenth of the narrowest range for a compliance, a
+  negative power for a power limit. The 2635B took 3000 W on
+  2026-09-11, which left its power-limit readback unprovable. The power
+  limit still goes back to disabled however the check ends.
+
 ## 1.2.1 - The technical-debt list emptied: fixed, or decided and removed
 
 *2026-12-04*
