@@ -128,11 +128,6 @@ ordering is a decision, not a record, and belongs in a conversation.
   datasheet's offset term and three times the worst bench offset was
   proposed and not applied; on the bench numbers alone it would raise
   both U2722A floors. Same caution as the voltage floors.
-- **Readback tool: three refinements, unwritten.** Read the error queue
-  after each bus range write; take the narrowest ranges first; when a
-  write beyond the maximum is accepted, try one below the minimum. The
-  first would answer the GSM-20H10's measure-voltage question, the last
-  the 2635B's power limit — both only warnings.
 - **Compliance values a range change moved.** The GSM-20H10's and
   2401's current compliance read about 1 A after a session of range
   changes, and the B2901A's voltage compliance read 0 V. Experiments set

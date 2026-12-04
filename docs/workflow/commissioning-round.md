@@ -201,8 +201,16 @@ mean something. It tells you the range the instrument is on, you set a
 an echo or a constant fails the first, and a query that latches the
 first value it is told fails only the third.
 
+The bus legs take the narrowest ranges first and read the error queue
+after every range write. A range the instrument refuses - the GSM-20H10
+refuses a measurement range its compliance cannot hold - is named with
+its error and stepped past, rather than read as a query that did not
+follow.
+
 The compliance and power-limit checks at the end run on their own: two
-tracked writes, then one the instrument cannot hold. A query that keeps
+tracked writes, then one the instrument cannot hold. If the instrument
+takes that one, a write below anything it can hold follows - a tenth of
+its narrowest range, or a negative power. A query that keeps
 reporting the surviving value while the error queue says the write was
 refused is reporting state, not the question. The U2722A and miniSMU
 have no panel and no readback warnings, so neither needs this tool.

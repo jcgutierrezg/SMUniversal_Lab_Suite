@@ -51,12 +51,16 @@ class NullTransport:
         pass
 
 
-def driver_with(reader):
+def driver_with(reader, refuses=lambda amps: False):
     """A DummySMU whose measure-current range query behaves as given.
 
     `physical` is the range the instrument is actually on - where a hand
     on the panel or a bus write puts it. `applied` is the last bus write
     and `first_seen` the first. A reader is a rule over those three.
+
+    `refuses` picks the ranges the instrument turns down, as the
+    GSM-20H10 does one its compliance cannot hold: the range stays where
+    it was and an error is queued.
     """
 
     class Model(DummySMU):
@@ -65,15 +69,22 @@ def driver_with(reader):
             self.physical = RESET_RANGE
             self.applied = None
             self.first_seen = None
+            self.queue = []
 
         def _apply_measure_current_range(self, amps):
             self.applied = float(amps)
+            if refuses(float(amps)):
+                self.queue.append((824, "Cannot exceed compliance range"))
+                return
             self.physical = float(amps)
             if self.first_seen is None:
                 self.first_seen = float(amps)
 
         def read_measure_current_range(self):
             return reader(self)
+
+        def read_error(self):
+            return self.queue.pop(0) if self.queue else (0, "")
 
     return Model(NullTransport())
 
@@ -247,6 +258,47 @@ def test_too_few_ranges_is_inconclusive_not_verified(check):
           row["verdict"] == "inconclusive", row)
 
 
+def test_the_bus_legs_take_the_narrowest_ranges_first(check):
+    """A narrow measurement range is one a compliance can hold."""
+    driver = driver_with(lambda s: s.physical)
+    run(driver, by_hand(driver, 1e-4))
+    narrowest = min(bench_readback.rungs_of(driver, "current_ranges"))
+    check("the first bus write is the narrowest range",
+          driver.first_seen == narrowest, driver.first_seen)
+
+
+def test_a_refused_range_is_stepped_past(check):
+    """The 2026-09-11 GSM-20H10 shape: a range the compliance cannot
+    hold is refused with an error, and the range stays put. That is a
+    fact about the request, so it is no leg - the next range is."""
+    narrowest = min(bench_readback.rungs_of(
+        driver_with(lambda s: 0), "current_ranges"))
+    driver = driver_with(lambda s: s.physical,
+                         refuses=lambda amps: amps == narrowest)
+    log = []
+    row = run(driver, by_hand(driver, 1e-4), log)
+    check("still verified on the ranges it took",
+          row["verdict"] == "verified", row)
+    check("the refusal is recorded", len(row.get("refused", [])) == 1, row)
+    check("and named in the log, with its error",
+          any("refused it (824" in line for line in log), log)
+
+
+def test_a_query_that_names_a_refused_range_is_refused(check):
+    """Refused, yet reported: the query repeats the write."""
+    driver = driver_with(lambda s: s.applied if s.applied else s.physical,
+                         refuses=lambda amps: amps < 1e-4)
+    row = run(driver, by_hand(driver, 1e-4))
+    check("not verified", row["verdict"] == "not verified", row)
+
+
+def test_too_many_refusals_are_inconclusive(check):
+    """Every bus range refused: nothing rules out a constant."""
+    driver = driver_with(lambda s: s.physical, refuses=lambda amps: True)
+    row = run(driver, by_hand(driver, 1e-4))
+    check("inconclusive", row["verdict"] == "inconclusive", row)
+
+
 # ---------------------------------------------------------------
 # the refused write
 # ---------------------------------------------------------------
@@ -268,13 +320,15 @@ class Compliance(DummySMU):
     def set_current_limit(self, amps):
         amps = float(amps)
         self.echoed = amps
-        if amps <= self.LIMITS.max_current:
+        if self.behaviour == "accept, clamp below" and amps < 1e-6:
+            self.limit = 1e-6
+        elif amps <= self.LIMITS.max_current:
             self.limit = amps
         elif self.behaviour in ("refuse", "echo"):
             self.queue.append((-222, "Parameter data out of range"))
         elif self.behaviour == "clamp":
             self.limit = self.LIMITS.max_current
-        elif self.behaviour == "accept":
+        elif self.behaviour in ("accept", "accept, clamp below"):
             self.limit = amps
         elif self.behaviour == "driver refuses":
             raise RangeError(f"{amps} A is not settable")
@@ -324,6 +378,19 @@ def test_an_accepted_write_establishes_nothing(check):
           driver.limit == 1.05e-4, driver.limit)
 
 
+def test_an_accepted_maximum_is_followed_by_a_minimum(check):
+    """Taken above the maximum, clamped below the minimum: the query
+    reports a value nobody sent, which is the state."""
+    driver = Compliance("accept, clamp below")
+    rows, log = put_to(driver)
+    check("verified by the fourth leg", rows[0]["verdict"] == "verified",
+          rows[0])
+    check("which says what it wrote",
+          any("leg 4 (below the minimum)" in line for line in log), log)
+    check("and the limit is put back", driver.limit == 1.05e-4,
+          driver.limit)
+
+
 def test_a_write_the_driver_refuses_establishes_nothing(check):
     """The U2722A driver refuses out-of-window limits itself.
 
@@ -335,17 +402,23 @@ def test_a_write_the_driver_refuses_establishes_nothing(check):
 
 
 class PowerTransport(NullTransport):
-    """Holds a TSP `limitp`, refusing anything above 300 W."""
+    """Holds a TSP `limitp`, refusing anything above `ceiling` and
+    anything below `floor`."""
 
-    def __init__(self):
+    def __init__(self, ceiling=300.0, floor=0.0):
         self.limitp = 0.0
         self.queue = []
+        self.ceiling = ceiling
+        self.floor = floor
 
     def write(self, text):
         if ".source.limitp" in text:
             watts = float(text.split("=")[1])
-            if watts > 300:
+            if watts > self.ceiling:
                 self.queue.append((5007, "Parameter too big"))
+                return
+            if watts < self.floor:
+                self.queue.append((5008, "Parameter too small"))
                 return
             self.limitp = watts
 
@@ -356,8 +429,8 @@ class Keithley2635B(DummySMU):
     channel = "smua"
     POWER_LIMIT_SETTING = 0.0
 
-    def __init__(self, reports=None):
-        super().__init__(PowerTransport())
+    def __init__(self, reports=None, transport=None):
+        super().__init__(transport or PowerTransport())
         self.reports = reports
 
     def read_power_limit(self):
@@ -389,3 +462,26 @@ def test_the_power_limit_is_disabled_even_when_a_leg_fails(check):
           power["verdict"] == "not verified", power)
     check("and the ceiling still goes back to disabled",
           driver.transport.limitp == 0.0, driver.transport.limitp)
+
+
+def test_a_power_limit_that_takes_any_ceiling_is_tried_below_zero(check):
+    """The 2635B took 3000 W on 2026-09-11, so the write above the
+    maximum told nothing apart. A negative ceiling is refused, and a
+    query that keeps naming the ceiling in force is reporting state."""
+    driver = Keithley2635B(transport=PowerTransport(ceiling=float("inf")))
+    rows, _ = put_to(driver)
+    power = [r for r in rows if r["axis"] == "power_limit"][0]
+    check("verified by the fourth leg", power["verdict"] == "verified", power)
+    check("after the refusal", bool(power.get("leg4_errors")), power)
+    check("and disabled afterwards", driver.transport.limitp == 0.0,
+          driver.transport.limitp)
+
+
+def test_a_power_limit_that_takes_everything_is_inconclusive(check):
+    driver = Keithley2635B(transport=PowerTransport(
+        ceiling=float("inf"), floor=-float("inf")))
+    rows, _ = put_to(driver)
+    power = [r for r in rows if r["axis"] == "power_limit"][0]
+    check("inconclusive", power["verdict"] == "inconclusive", power)
+    check("and disabled afterwards", driver.transport.limitp == 0.0,
+          driver.transport.limitp)

@@ -849,8 +849,10 @@ hit compliance.**
   code.
 - **Why did the measure-voltage range not follow a bus request for
   200 V?** It followed the front panel, and the 2611A, 2635B and B2901A
-  all followed the same request. Reading the error queue after the write
-  would answer it.
+  all followed the same request. Very likely `+826`: the voltage-range
+  refusal found on 2026-09-16. `tools/bench_readback.py` now reads the
+  error queue after every range write and takes the narrowest ranges
+  first, so the next session will name the refusal if it recurs.
 - **What moved the current compliance to 1 A?** It read 1 A when the
   2026-09-11 readback session reached it, where reset leaves 105 µA.
   Nothing but range changes came before — including a 1 A measurement
