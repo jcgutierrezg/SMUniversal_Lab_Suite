@@ -41,6 +41,53 @@ The work up to Wave 7 was organised as numbered waves adopting one code
 review. That adoption ended with Wave 7; the numbering continues from
 Wave 8 as a plain sequence number for a unit of work.
 
+## 1.2.1 - The technical-debt list emptied: fixed, or decided and removed
+
+*2026-12-04*
+
+- **IV sweep counts are refused, not truncated.** Points, repeats and
+  cycles of `10.7` used to become 10; they are refused now, naming the
+  box, as the 4PP's already were.
+- **A dropped miniSMU reply latches the link.** `minismu_py` returns an
+  empty string when a reply times out, and the late reply was then read
+  as the answer to the next command. The transport now treats an empty
+  reply as a desynchronised link and reads nothing more until a
+  reconnect; an output-off is still sent. The driver's broad handlers
+  let the latch through, and the desync lint covers library calls.
+- **The stage's shutdown is confirmed only by `IDLE`.** A state the
+  software does not recognise now reads as uncertain, where it used to
+  read as switched off.
+- **Meters are refused by capability.** Every experiment's source role
+  requires `supports_setting_a_level()`, derived from what an
+  instrument can be told to hold; a meter has nothing, so every window
+  refuses it and the refusal no longer suggests another window. The
+  `measures_only` caveat is gone.
+- **`MEASURES_SOURCED_QUANTITY` is declared on the shared base**, read
+  through `supports_measuring_the_sourced_quantity()`. The 236 keeps its
+  caveat: the four-contact windows still refuse it.
+- **The code fingerprint hashes one spelling of each path**, relative
+  and with forward slashes, so an absolute or backslashed path no longer
+  changes the digest. No recorded fingerprint moved.
+- **Removed from the technical-debt list as resolved:** the GSM-20H10's
+  intermittent timeout (dropped commands, fixed by pacing), the
+  `:TRACe:FEED?` probe (gone with the staircase sweep), the U2722A's
+  stale failure record, the generated-page test that left the tree
+  dirty, and the per-process sample registry (the single-instance lock
+  settles it).
+- **Removed as accepted, with nothing planned:** the TSX3510P's output
+  error and a TSX-P trip reading as a lost link (both now in the
+  TSX3510P note), the miniSMU's range flags, the 236/487 shared-code
+  question, the 4.01 s timeout, the event log's verbatim metadata, the
+  file:line citations in generated indices, the direct GPIB-USB-HS
+  stress cases (now in its architecture page), Stop waiting out a
+  reading already in progress, the GUI test seams (guarded), the
+  stateful-fake, order-dependence, test-style, main-thread and coverage
+  notes, and the table of lint rules left off.
+- **What remains** is two bench items: sub-count source levels, and the
+  readbacks still to confirm (range on the GSM-20H10, 2400 and B2987A;
+  compliance on the 2400; the 2635B's power limit; the U2722A's source
+  current range).
+
 ## 1.2.0 - Code, tests and docs brought in line with each other
 
 *2026-12-03*
