@@ -243,6 +243,42 @@ def test_an_unanswered_query_is_unreadable(check):
     check("unreadable", row["verdict"] == "unreadable", row)
 
 
+def two_ranges(driver):
+    driver.LIMITS = type(driver.LIMITS)(
+        **{**driver.LIMITS.__dict__, "current_ranges": [1e-4, 1e-3]})
+    return driver
+
+
+def test_two_ranges_verify_by_going_back_to_the_hand_set_one(check):
+    """The B2987A's source reads back two ranges. Leg 3 returns to the
+    one set by hand, so an honest query still gets three legs."""
+    driver = two_ranges(driver_with(lambda s: s.physical))
+    log = []
+    row = run(driver, by_hand(driver, 1e-4), log)
+    check("verified", row["verdict"] == "verified", row)
+    check("and the log says why leg 3 repeats a range",
+          any("goes back to the one set by hand" in line for line in log),
+          log)
+
+
+def test_two_ranges_still_catch_a_latching_query(check):
+    driver = two_ranges(driver_with(
+        lambda s: s.first_seen if s.first_seen is not None else s.physical))
+    row = run(driver, by_hand(driver, 1e-4))
+    check("not verified", row["verdict"] == "not verified", row)
+    check("at leg 3", row.get("leg2") is True and row.get("leg3") is False,
+          row)
+
+
+def test_two_ranges_still_catch_an_echo_and_a_constant(check):
+    for reader in (lambda s: s.applied if s.applied is not None
+                   else RESET_RANGE,
+                   lambda s: RESET_RANGE):
+        driver = two_ranges(driver_with(reader))
+        row = run(driver, by_hand(driver, 1e-4))
+        check("not verified", row["verdict"] == "not verified", row)
+
+
 def test_too_few_ranges_is_inconclusive_not_verified(check):
     """A model with one range cannot rule out a constant.
 

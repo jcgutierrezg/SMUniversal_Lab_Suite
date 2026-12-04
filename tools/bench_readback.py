@@ -45,7 +45,9 @@ The three legs, for a range
 2. **Bus tracking.** The driver sets a different range; the query must
    follow. Catches a query that returns a constant.
 3. **Bus tracking again**, to a third range. Catches a query that
-   latches the first thing it is told, which passes legs 1 and 2.
+   latches the first thing it is told, which passes legs 1 and 2. On a
+   model with only two ranges this leg goes back to the one set by hand,
+   which a latched query cannot report either.
 
 The bus legs take the narrowest ranges first, and read the error queue
 after every range write. Some instruments refuse a measurement range the
@@ -324,6 +326,16 @@ def one_subject(driver, axis, reader, setter, ladder, unit, log,
         return row
 
     candidates = bus_candidates(driver, ladder, avoid=by_hand)
+    if len(candidates) == 1:
+        # Two ranges in all - the B2987A's source, whose 20 V range and
+        # 1000 V pair read back as two values. Leg 3 goes back over the
+        # bus to the range set by hand. That still catches all three
+        # shapes: a constant fails leg 1 or 2, an echo fails leg 1, and
+        # a query that latches the first bus write fails leg 3, which
+        # asks for something else.
+        candidates = candidates + [by_hand]
+        log("  this model has two ranges, so the second bus leg goes back "
+            "to the one set by hand")
     if len(candidates) < 2:
         row["verdict"] = "inconclusive"
         log("  this model declares too few ranges for the bus legs, so "
