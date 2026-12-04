@@ -257,6 +257,29 @@ class Keithley236(BaseSMU):
     #: sourced. True on every other instrument - see `BaseInstrument`.
     MEASURES_SOURCED_QUANTITY = False
 
+    #: `tools/bench_envelope.py`, 2026-12-04, 9958 ohm, 1 PLC, each axis
+    #: read through the load since this model never measures what it
+    #: sources. Current, on the 100 uA range: the reading last changed
+    #: at 1.221e-08 A, and
+    #:
+    #:     1e-4 A / 8192 = 1.221e-08 A
+    #:
+    #: Voltage, on the 1.1 V range: the sign followed down to
+    #: 4.883e-04 V and not at 2.441e-04 V, against an offset of about
+    #: -0.2 mV, and
+    #:
+    #:     1.1 V / 2253 = 4.882e-04 V
+    #:
+    #: Both are bounded by what the other quantity's readings can show
+    #: through the load (one step of the current axis's readings is
+    #: about 1e-8 A), so they are floors the readings can vouch for,
+    #: not the converter's own. Ten counts is 122 nA on the 100 uA range
+    #: and 4.9 mV on the 1.1 V range.
+    SOURCE_COUNTS_PER_RANGE = {"current": 8192, "voltage": 2253}
+
+    SUB_COUNT_LEVELS = {"current": BaseSMU.SUB_COUNT_REFUSED,
+                        "voltage": BaseSMU.SUB_COUNT_REFUSED}
+
     #: The four-contact tabs need a measured current, and this instrument
     #: never measures the current it sources. The IV sweep and Fixed
     #: Source accept this caveat; nothing else does.

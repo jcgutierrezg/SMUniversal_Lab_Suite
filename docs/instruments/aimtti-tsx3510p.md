@@ -348,12 +348,14 @@ state the unit will be used in.
    checked against a multimeter and the ammeter has not. A multimeter in
    series with a resistor, in current limit, would say - and would say
    how far under its setting the limit really sits.
-2. **Is the trip's grid really coarser than the output's?** `OVP 20.5`
-   came back as 20.40, on two days. It is repeatable, but on a unit
-   whose other settings are out, so it may still be calibration rather
-   than resolution. The same probe on the 1820 would say: its trip was
-   only ever set to whole volts.
-3. **How much does meter damping smooth?** As on the 1820, `IO?`
+2. **How much does meter damping smooth?** As on the 1820, `IO?`
    dropped a step for about a second after it was switched on.
-4. **The trip's readback has never been checked by hand.** Set a trip
-   at the front panel and read `OVP?`.
+
+**Answered 2026-12-04:** a trip of 13.37 V set at the front panel of
+each unit read back over the bus as `OVP 13.20` on both
+(`checkups/20261204/TSX scpi.txt`). The driver leaves the trip at its
+widest, so that is no value the bus had sent: the trip readback reads
+the instrument, and `OVP_READBACK_TRUSTED` is set. And the trip's grid
+is coarser than the output's on both units, not a calibration error of
+this one: 13.37 lands at 13.20 on the 1820 too, as 20.5 landed at 20.40
+here.

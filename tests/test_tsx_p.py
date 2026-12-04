@@ -21,10 +21,7 @@ The traps this file exists for:
 import pytest
 
 from smuniversal_lab_suite.core.limits import LimitError
-from smuniversal_lab_suite.core.readback import (
-    MISMATCHED,
-    UNVERIFIED,
-)
+from smuniversal_lab_suite.core.readback import MISMATCHED
 from smuniversal_lab_suite.core.transports.base import (
     Transport,
     TransportDesynchronised,
@@ -868,11 +865,11 @@ def test_a_setting_is_graded_on_the_grid(check):
           supply.verify_overvoltage_trip(20.0).state == MISMATCHED)
 
 
-def test_the_setpoint_readback_is_trusted_and_the_trip_is_not(check):
+def test_the_setpoint_and_trip_readbacks_are_trusted(check):
     """A voltage and current set at each unit's front panel read back
-    over the bus on 2026-10-08, so the setpoint queries are known to
-    read the instrument. The trip was only ever compared with what the
-    software had just sent, on either."""
+    over the bus on 2026-10-08, and a trip on 2026-12-04 (13.37 V set,
+    `OVP 13.20` read, on both) - so the setpoint and trip queries are
+    known to read the instrument."""
     from smuniversal_lab_suite.core.readback import CONFIRMED
 
     for cls in (AimTTiTSX1820P, AimTTiTSX3510P):
@@ -885,11 +882,12 @@ def test_the_setpoint_readback_is_trusted_and_the_trip_is_not(check):
         check(f"{name}: current setting confirmed",
               supply.verify_setpoint("current", 1.23).state == CONFIRMED)
         supply.set_overvoltage_trip(20.0)
-        check(f"{name}: the trip is not",
-              supply.verify_overvoltage_trip(20.0).state == UNVERIFIED)
+        check(f"{name}: and so is the trip, since 2026-12-04",
+              supply.verify_overvoltage_trip(20.0).state == CONFIRMED)
     check("the trust is the model family's, not the base contract's",
           AimTTiTSXP.SETPOINT_READBACK_TRUSTED is True
-          and AimTTiTSXP.OVP_READBACK_TRUSTED is False)
+          and AimTTiTSXP.OVP_READBACK_TRUSTED is True
+          and "OVP_READBACK_TRUSTED" in vars(AimTTiTSXP))
 
 
 def test_a_quiet_bus_is_counted_and_not_reported(check):

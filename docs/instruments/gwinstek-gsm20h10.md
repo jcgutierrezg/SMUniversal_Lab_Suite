@@ -250,6 +250,17 @@ the ordering fix was needed *and* so was the token fallback.
 
 ## Bench findings
 
+### 2026-12-04 - both range readbacks verified
+
+`tools/bench_readback.py`, now taking the narrowest ranges first and
+reading the error queue after every range write
+(`checkups/20261204/20H10 readback.txt`). Measure current named 1 µA
+set at the front panel and followed 10 µA and 100 µA over the bus;
+measure voltage named 0.2 V set at the front panel and followed 2 V and
+20 V. No range write was refused. Both compliances again refused a write
+ten times the maximum (`-222`) and kept reporting the value that
+survived. `RANGE_READBACK_TRUSTED` is set.
+
 ### 2026-09-16 - the timeout was a dropped command
 
 **Not a commissioning record.** Probes at the SCPI console, not a

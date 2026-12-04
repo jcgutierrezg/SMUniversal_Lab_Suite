@@ -526,15 +526,19 @@ class GWInstekGSM20H10(BaseSMU):
     #: is the `+826` refusal described at `_resend_measure_range()`,
     #: which leaves the instrument on the range it had - so the query
     #: may well have told the truth, but it has not been checked
-    #: against a range known independently. The flag covers both axes,
-    #: so it stays False.
+    #: against a range known independently.
+    #:
+    #: 2026-12-04 closed it. With the narrowest ranges first and the
+    #: error queue read after each write, measure voltage named a range
+    #: set at the front panel (0.2 V) and followed 2 V and 20 V over the
+    #: bus, as measure current did. Both axes, so the flag is set.
     #:
     #: The two *source* range queries are deliberately absent. Nothing
     #: has ever asked this instrument for one, `SOUR:CURR:RANG:AUTO` is
     #: the command that silently resets its compliance (fault 23), and
     #: an unanswered query latches the transport - so a guess costs a
     #: run rather than a line in a report.
-    RANGE_READBACK_TRUSTED = False
+    RANGE_READBACK_TRUSTED = True
 
     def read_measure_current_range(self):
         return self._read_setting("SENS:CURR:DC:RANG?")

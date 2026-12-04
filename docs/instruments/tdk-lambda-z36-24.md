@@ -181,6 +181,23 @@ attached (`checkups/20261117/checkup_TDKLambdaZ36_24_20261117_171604.md`):
 - **Skipped:** the sign of a sourced current and the current limit
   clamping. Both need a load.
 
+## Readbacks against the front panel, 2026-12-04
+
+Output off. 3.45 V, 1.23 A and a 12.3 V trip set at the front panel
+(PREV and the encoders; PROT, Voltage encoder, Current encoder for the
+trip), then asked in `tools/scpi_console.py`
+(`checkups/20261204/TDK scpi.txt`):
+
+| Query | Reply |
+|---|---|
+| `VOLT?` | `03.4538` |
+| `CURR?` | `01.2253` |
+| `VOLT:PROT:LEV?` | `12.30` |
+
+None is a value the bus had sent, and the two setpoints are finer than
+the display shows - the queries read the instrument.
+`SETPOINT_READBACK_TRUSTED` and `OVP_READBACK_TRUSTED` are set.
+
 ## Not done yet
 
 - **The current limit clamping into a load.** Every measurement so far

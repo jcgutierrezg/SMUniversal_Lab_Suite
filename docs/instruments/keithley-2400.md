@@ -83,16 +83,32 @@ number that contains it; the 2401's longer `MODEL 2401` still wins for a
 
 ## No borrowed bench claims
 
-The 2401's readbacks are trusted and its current axis has a measured
-sub-count floor - both from sessions with that unit (serial 4084766).
-None of that carries over:
+The 2401's readbacks and floors come from sessions with that unit
+(serial 4084766), and none of it was carried over. The 2400's own
+session, below, earned them separately - and its current floor came out
+one halving higher than the 2401's.
 
-- **Compliance and range readbacks are `unverified`.** The queries are
-  the same, so they answer and a disagreement still fails loudly, but
-  whether they report the state rather than the last write is a
-  `tools/bench_readback.py` question not yet asked of a 2400.
-- **Both source axes are `unmeasured`.** No floor is applied to small
-  levels until `tools/bench_envelope.py` has been run on a 2400.
+## Bench session, 2026-12-04 (serial 0797936, firmware C22)
+
+`tools/bench_readback.py` and `tools/bench_envelope.py`, the latter at
+100 µA / 1 V into 9958 Ω, 1 PLC
+(`checkups/20261204/2400 readback.txt`, `2400 envelope.txt`).
+
+**Readback: every subject verified.** Each of the four ranges named the
+1 µA or 0.2 V range set at the front panel (reported as full scale,
+1.05e-06 and 0.21) and followed two bus changes. Both compliances
+refused a write ten times the maximum (`-222 Parameter data out of
+range`) and kept reporting the value that survived.
+`RANGE_READBACK_TRUSTED` and `COMPLIANCE_READBACK_TRUSTED` are set.
+
+| Axis | Last level whose output changed | Zero offset | Declared |
+|---|---|---|---|
+| current, 100 µA range | 6.104 nA | about −1.3 nA | 16384 counts: 61 nA |
+| voltage, 2 V range | 61.04 µV | about −3 to −7 µV | 32768 counts: 0.61 mV |
+
+On both axes the level below gave the same output as the one above it,
+and the walk stopped there. The envelope: 23.9 ms a reading at 0.01 PLC,
+RSD 0.002% at 1 V, quantised at 10 PLC.
 
 ## Reset defaults that had to be overridden
 
@@ -132,8 +148,6 @@ the 2401 here has that.
 
 ## Not done yet
 
-- **`tools/bench_readback.py`**, to earn the readback trust the 2401 has.
-- **`tools/bench_envelope.py`**, for a sub-count floor of its own.
 - **Over-voltage protection.** `:SOUR:VOLT:PROT` would be a hardware
   backstop on the 200 V range; `*RST` leaves it at NONE. Left for a
   change of its own, since the 2401 has nothing like it.

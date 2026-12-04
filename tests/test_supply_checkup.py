@@ -122,11 +122,10 @@ def test_the_output_is_never_left_on_or_left_armed(check):
 
 
 @pytest.mark.parametrize("cls,model", CASES, ids=[c[1] for c in CASES])
-def test_the_setpoint_readbacks_pass_and_the_trip_still_warns(cls, model,
-                                                              check):
-    """The setpoint rows are a pass on both units: each one's readback
-    was checked against values set at its front panel. The trip rows
-    still warn - nobody has set a trip by hand."""
+def test_the_setpoint_and_trip_readbacks_pass(cls, model, check):
+    """Every readback row is a pass on both units: each one's setpoints
+    (2026-10-08) and trip (2026-12-04) were checked against values set
+    at its front panel."""
     supply, _ = build(cls)
     results = SupplyCheckup(supply).run(tiers=(2,), burst=False)
     rows = {name: [r.severity for r in results if r.name == name]
@@ -137,8 +136,8 @@ def test_the_setpoint_readbacks_pass_and_the_trip_still_warns(cls, model,
           rows["voltage setting read back"] == ["pass"], rows)
     check(f"{model}: current confirmed",
           rows["current setting read back"] == ["pass"], rows)
-    check(f"{model}: the trip is still unverified",
-          rows["over-voltage trip read back"] == ["warn", "warn"], rows)
+    check(f"{model}: the trip confirmed",
+          rows["over-voltage trip read back"] == ["pass", "pass"], rows)
 
 
 # ---------------------------------------------------------------

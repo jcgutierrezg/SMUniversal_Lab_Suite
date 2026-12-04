@@ -467,6 +467,15 @@ limits (see Bench findings), so an agreement there is a pass.
 power limit is still a warning: the instrument accepted 3000 W, and a
 query answering a write it accepted proves nothing either way.
 
+2026-12-04 asked again with the tool's leg below the minimum
+(`checkups/20261204/2635B readback.txt`): it took 3000 W again, then a
+write of −1 W with no error, and the query answered 1. A query echoing
+the write would have said −1, so the instrument stored something; but
+1 W is the write's magnitude, so it does not tell a stored setting from
+the last write either. Inconclusive, and the flag stays False. Both
+compliances verified again (`1101 Parameter too big`, the surviving
+value reported).
+
 ## Open questions
 
 - **The 100 pA measure range is unreachable from the app.** Fixing it

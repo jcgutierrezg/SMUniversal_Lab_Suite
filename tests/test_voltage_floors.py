@@ -17,6 +17,7 @@ from smuniversal_lab_suite.core.ranges import RangeError
 from smuniversal_lab_suite.core.transports.base import Transport
 from smuniversal_lab_suite.drivers.base_smu import BaseSMU
 from smuniversal_lab_suite.drivers.gwinstek_gsm20h10 import GWInstekGSM20H10
+from smuniversal_lab_suite.drivers.keithley_236 import Keithley236
 from smuniversal_lab_suite.drivers.keithley_487 import Keithley487
 from smuniversal_lab_suite.drivers.keithley_2400 import Keithley2400
 from smuniversal_lab_suite.drivers.keithley_2401 import Keithley2401
@@ -34,6 +35,8 @@ CASES = {
     Keithley2635B: (65536, 2.0, 30.5e-6),
     KeysightB2901A: (262144, 2.0, 7.6e-6),
     Keithley487: (25250, 50.5, 2e-3),
+    Keithley2400: (32768, 2.0, 61e-6),
+    Keithley236: (2253, 1.1, 4.883e-4),
 }
 
 
@@ -88,18 +91,6 @@ def test_a_sub_count_voltage_is_refused(cls, check):
           transport.sent[before:])
     smu.set_voltage_level(0.0)
     check("zero is never refused", True)
-
-
-def test_the_2400_shares_the_setter_but_not_the_number(check):
-    """The 2401's count is the 2401's. The 2400's converter has not been
-    measured, so the shared setter's guard refuses nothing there."""
-    check("unmeasured", Keithley2400.sub_count_state("voltage")
-          == BaseSMU.SUB_COUNT_UNMEASURED)
-    transport = Recorder()
-    smu = Keithley2400(transport)
-    smu._record_source_range("voltage", 2.0)
-    smu.set_voltage_level(1e-6)
-    check("a microvolt goes out", bool(transport.sent), transport.sent)
 
 
 def test_every_refused_voltage_axis_is_tested_here(check):

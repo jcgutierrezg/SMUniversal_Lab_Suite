@@ -157,10 +157,12 @@ class TDKLambdaZPlus(BaseSupply):
     #: not a missing one.
     MIN_CURRENT_A = 0.0
 
-    #: Not yet: a value set at the front panel has not been read back
-    #: over the bus. Same rule as every other driver here.
-    SETPOINT_READBACK_TRUSTED = False
-    OVP_READBACK_TRUSTED = False
+    #: 2026-12-04, output off: 3.45 V, 1.23 A and a 12.3 V trip set at
+    #: the front panel read back as `03.4538`, `01.2253` and `12.30`.
+    #: None of them a value the bus had sent, and the setpoints finer
+    #: than the display shows - the queries read the instrument.
+    SETPOINT_READBACK_TRUSTED = True
+    OVP_READBACK_TRUSTED = True
 
     NPLC_RANGE = None
     #: A continuous trip, not a menu - see `BaseSupply.OVP_RANGE_V`.

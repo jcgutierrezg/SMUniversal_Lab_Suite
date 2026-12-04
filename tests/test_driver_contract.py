@@ -122,11 +122,14 @@ LEDGER = {
     "Keithley2400": {
         "compliance_readback": True,    # :SENS:{CURR,VOLT}:PROT?, the 2401's
                                     # queries in the shared dialect.
-                                    # NOT trusted: no bench session on a 2400
-        "range_readback": True,     # the same four :RANG? queries. NOT trusted
+                                    # TRUSTED: a 2400's own bench session,
+                                    # 2026-12-04
+        "range_readback": True,     # the same four :RANG? queries. TRUSTED,
+                                    # same session
         "power_limit_readback": False,   # no power-limit setting on this model
-        "source_level_floor": False,     # UNMEASURED on both axes; the
-                                    # 2401's 32768 counts are that unit's
+        "source_level_floor": True,      # MEASURED 2026-12-04 on a 2400:
+                                    # 6.104e-09 A on 100 uA (1e-4/16384),
+                                    # 6.104e-05 V on 2 V (2/32768)
         "renders_not_sourced": False,    # the 2401's default, same dialect
         "independent_source_range": True,   # :SOUR:*:RANG, as on the 2401
         "has_measure_range": True,
@@ -224,7 +227,8 @@ LEDGER = {
                                     # reason this exists. NOT trusted: that
                                     # shows the query answers, not that it was
                                     # checked against a range known
-                                    # independently. The two SOURce range
+                                    # independently - which 2026-12-04 did:
+                                    # TRUSTED. The two SOURce range
                                     # queries are deliberately absent
         "power_limit_readback": False,   # no power-limit setting on this model
         "source_level_floor": True,      # MEASURED 2026-09-01: the sign stops
@@ -389,7 +393,8 @@ LEDGER = {
                                     # range, so the source axes cannot
                                     # be asked. TRUSTED, same session
         "power_limit_readback": False,   # no power-limit setting
-        "source_level_floor": False,     # both axes UNMEASURED
+        "source_level_floor": True,      # MEASURED 2026-12-04 through the
+                                    # load: 1e-4/8192 A, 1.1/2253 V
         "renders_not_sourced": False,    # default: the unsourced source
                                     # axis is AUTO, kept for the other
                                     # source and sent with its B command
@@ -413,7 +418,7 @@ LEDGER = {
                                     # there is none to read back: the
                                     # range's own 20 mA / 1 mA is it
         "range_readback": True,     # :SOUR:VOLT:RANG? and
-                                    # :SENS:CURR:RANG?. NOT trusted
+                                    # :SENS:CURR:RANG?. TRUSTED 2026-12-04
         "power_limit_readback": False,   # no power-limit setting
         "source_level_floor": False,     # voltage UNMEASURED; no current source
         "renders_not_sourced": False,    # default: the unsourced current

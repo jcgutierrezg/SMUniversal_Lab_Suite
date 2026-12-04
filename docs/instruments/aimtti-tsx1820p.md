@@ -260,6 +260,10 @@ Small ones. None changes what the driver sends.
 2. **The top of the trip range is not refused.** `OVP 25.01` lands as
    25.00 with no error, where every other range end gives one. The
    driver refuses it before the wire regardless.
-3. **The trip's readback has never been checked by hand**, so its two
-   checkup rows stay warnings. Set a trip at the front panel and read
-   `OVP?`.
+
+**Answered 2026-12-04:** a trip of 13.37 V set at the front panel read
+back as `OVP 13.20` (`checkups/20261204/TSX scpi.txt`), as on the 3510.
+The driver leaves the trip at its widest, so the query reads the
+instrument; `OVP_READBACK_TRUSTED` is set. The trip does not sit on the
+output's 10 mV grid - see the
+[3510's note](aimtti-tsx3510p.md#open-questions).

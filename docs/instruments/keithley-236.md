@@ -254,14 +254,31 @@ OUTPUT LO and a handheld meter across it. No trigger was lost.
   90 ms without, the readings the same to 20 nA - a resistor settles at
   once. A capacitive sample is where the difference would show.
 
+## Source floors (2026-12-04, `tools/bench_envelope.py`)
+
+9958 Ω from OUTPUT HI to OUTPUT LO, local sense, 1 PLC
+(`checkups/20261204/236 envelope.txt`). This model never measures what
+it sources, so each axis was read through the load: the voltage across
+it when sourcing current, the current through it when sourcing voltage.
+
+| Axis | Where the walk stopped | Zero offset | Declared |
+|---|---|---|---|
+| current, 100 µA range | output unchanged below 12.2 nA | a few nA | 8192 counts: 122 nA |
+| voltage, 1.1 V range | sign followed at 488 µV, not at 244 µV | about −0.2 mV | 2253 counts: 4.9 mV |
+
+Both are bounded by the readings rather than the source: through the
+load one step of the current-axis readings is about 10 nA (100 µV over
+9958 Ω), and the voltage crossing sits at about twice its offset. So
+they are floors the readings can vouch for, and the refusal is set ten
+counts above them. The envelope rungs read `BLANKS`: all readings equal,
+which on this instrument is the display resolution, not a fault.
+
 ## Open questions
 
 The checkup on the code both sittings produced passed on 2026-11-17
 (65 pass, 4 warn, 0 fail): the 236 is commissioned. What is left needs
 neither the driver nor a checkup to change:
 
-- **The source floors**, as on every instrument here: a level below one
-  count of a range, and whether its sign survives.
 - **What a trigger does in standby.** The driver never sends one, so
   nothing depends on it; it would matter only if the old level ever had
   to be cleared with the output off.
