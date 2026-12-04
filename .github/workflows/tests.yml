@@ -58,14 +58,7 @@ jobs:
       PYTHONUNBUFFERED: "1"
 
     steps:
-      # fetch-depth: 0, not the default 1. tests/test_docs.py compares
-      # each driver against `git log -1 -- <driver>`, and on a shallow
-      # clone that reports HEAD for every tracked file. The test skips
-      # itself rather than lying when history is truncated; this is what
-      # stops it skipping in the one place it must run.
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
       # python.org / actions builds, NOT uv's managed distribution.
       # Isolating the interpreter source is the point of this step.

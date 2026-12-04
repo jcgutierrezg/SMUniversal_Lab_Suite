@@ -8,9 +8,9 @@ where it was the biggest thing in the window. That worked because those
 windows had nothing else in them - no results table, no temperature
 stage, no console.
 
-Here the plot sits in col_right underneath the results table, and the
-window has a height budget (see tests/test_layout.py). A 600 px figure
-plus an eight-row table plus the console does not fit on a 1080p screen.
+Here the plot shares the window with a results table and the other
+panels, and the window has a height budget (see tests/test_layout.py).
+A 600 px figure plus an eight-row table does not fit inside it.
 So the figure is about half the original height, and the difference is
 made up two ways: the navigation toolbar's zoom still works, and the
 figure is redrawn on resize, so dragging the window bigger genuinely
@@ -158,9 +158,8 @@ def draw_datasets(exp, datasets, xlabel="Voltage [V]", ylabel="Current [A]",
 
     The fit line is drawn only when one curve is on the axes, unless
     `fit_each` asks for one per curve, in that curve's colour. Van der
-    Pauw asks: each of its curves is two tight clusters of points, one
-    per polarity, and the line through them is what reads as the
-    resistance.
+    Pauw and Hall ask: each of their curves is a sweep through zero
+    current, and the line through it is what reads as the resistance.
 
     Redrawing everything rather than appending is deliberate. An IV run
     is a handful of curves at a few hundred points each, so a full redraw

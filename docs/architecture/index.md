@@ -30,7 +30,7 @@ wrong layer.
 5. [Calculation and provenance](calculation-provenance.md) - how a derived number keeps its lineage
 6. [The ranging contract](ranging.md) - the four axes, and the mistake made unrepresentable
 7. [Sweeps and transports](sweeps-and-transports.md) - two seams, one reason
-8. [The tools](tools.md) - six programs, six questions
+8. [The tools](tools.md) - one program per question
 9. [Devices — why the stage is not a driver](devices.md) - why the temperature stage is not a driver
 10. [The CSV plotter](plotter.md) - one window for every experiment's saved files, and how it knows which is which
 11. [The look, and how it switches](theme.md) - two modes, one accent per experiment, and what a switch must never change

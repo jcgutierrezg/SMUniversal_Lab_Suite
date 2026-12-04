@@ -12,8 +12,13 @@ a genuine NI GPIB-USB-HS but must not carry NI-VISA or NI-488.2.
 
 **Commissioned on Windows against a Keysight B2901A**, 2026-08-18: a
 genuine `3923:709b` revision `0x0101` through WinUSB and bundled libusb,
-Tiers 1, 2 and 3 all passing. What is still open is in
-[Known technical debt](../open/technical-debt.md).
+Tiers 1, 2 and 3 all passing, which covers ordinary use. Four narrower
+cases have never been put to hardware: a deliberately large sweep reply
+against the upstream synchronous read limit; a deliberately induced
+timeout; repeated connect and disconnect, including after a failed
+connection; and whether `GPIB0::<addr>::INSTR` locks out a simultaneous
+VISA claimant. None is planned unless the bench comes to rely on this
+transport.
 
 ## It is installed, and never implicit
 
@@ -29,7 +34,7 @@ Tiers 1, 2 and 3 all passing. What is still open is in
 
 The upstream package is GPL-2.0-only. Local bench use copies none of its
 implementation into this repository, but redistributing or bundling the
-optional dependency has to respect that licence.
+dependency has to respect that licence.
 
 ## Windows prerequisite
 
@@ -64,7 +69,7 @@ invisibly.**
 The hardware is optional; the software tests are not. Beyond the normal
 [Delivering work](../workflow/delivering-work.md) rules, mutate each
 guarantee separately and require a red test for each: make direct GPIB
-the default, move its package into normal dependencies, remove the
+the default, unpin its package from `0.1.0`, remove the
 timeout restoration, change the device-clear command, break the shared
 GPIB ownership key, and make a normal VISA refresh probe the direct
 adapter.

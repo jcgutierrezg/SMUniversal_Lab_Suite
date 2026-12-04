@@ -197,9 +197,9 @@ def build_calc_panel(exp, parent):
 
     # Provenance and staleness share the caveat's column, one row above
     # it. One label rather than a second block: on the 4PP panel an
-    # extra line pushed the window past the 1000 px
-    # ceiling `test_layout.py` enforces, and this column is the tallest
-    # in the app.
+    # extra line pushed the window past the height budget
+    # `test_layout.py` enforces (`MAX_HEIGHT`, 860 px), and this column
+    # is the tallest in the app.
     exp.calc_status_var = tk.StringVar(value="")
     # Wrapped at 600 rather than 380: the column is 660 px
     # wide, so the narrower wrap was spending vertical budget - the

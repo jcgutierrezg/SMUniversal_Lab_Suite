@@ -41,6 +41,190 @@ The work up to Wave 7 was organised as numbered waves adopting one code
 review. That adoption ended with Wave 7; the numbering continues from
 Wave 8 as a plain sequence number for a unit of work.
 
+## 1.2.6 - Readbacks and floors from the 2026-12-04 bench round
+
+*2026-12-04*
+
+The evidence is in `checkups/20261204/` and each instrument's note.
+
+- **Readbacks now trusted**, each checked against a value set at the
+  front panel: the GSM-20H10's measure-voltage range (its current range
+  too, again), the Keithley 2400's ranges and compliances, the B2987A's
+  current and source ranges, both TSX-Ps' over-voltage trip, and the
+  Z36-24's setpoints and trip. Those checkup rows are passes now, not
+  warnings.
+- **The 2400 and the 236 refuse sub-count levels on both axes**, from
+  their own walks: the 2400 at 16384 counts of current and 32768 of
+  voltage, the 236 at 8192 and 2253, read through the load. The 2400's
+  current floor is one halving above the 2401's.
+- **Not changed:** the 2635B's power-limit readback stays untrusted (it
+  took 3000 W, and stored a write of −1 W as 1 W), and the B2987A's
+  voltage floor is not declared - its walk read an offset that is more
+  likely the ammeter's on its 20 mA range than the source's.
+- **The TSX-P trip's grid is coarser than the output's on both units**:
+  13.37 V lands at 13.20, as 20.5 landed at 20.40 on the 3510.
+- **The whole fleet was checked on this code the same day**: every
+  instrument passed with no failure, and nothing is owed. The warnings
+  left are the 2635B's power limit, the B2987A's and miniSMU's voltage
+  floors, the loads' missing error queue and the MP710772's headroom,
+  and two burst checks that did not need their declared pause.
+
+## 1.2.5 - The readback tool verifies a two-range ladder
+
+*2026-12-04*
+
+`tools/bench_readback.py` only; no driver changed.
+
+- **A model with two ranges on an axis can now be verified.** The
+  B2987A's source reads back two ranges, the 20 V range and the
+  1000 V pair, so after the one set by hand there was a single range
+  left for two bus legs and the verdict was always inconclusive. The
+  second bus leg now goes back to the range set by hand: a constant
+  fails leg 1 or 2, an echo fails leg 1, and a query that latches the
+  first bus write fails leg 3.
+
+## 1.2.4 - The envelope tool reaches the 236 and the B2987A
+
+*2026-12-04*
+
+`tools/bench_envelope.py` only; no driver changed, so no checkup moved.
+
+- **`--driver "Keithley 236"`** names the driver for an instrument that
+  does not answer `*IDN?`, as `tools/smu_checkup.py` already did.
+- **A sourced quantity the instrument does not measure is read through
+  the load.** The current through the fixture's resistor has the sign
+  of the voltage across it, so the 236, and the B2987A and 487 on their
+  voltage axes, can be walked for a floor: `V = I x R` (or `I = V / R`)
+  gives the reading back in the sourced quantity's units, and the log
+  says so.
+- **An axis the instrument cannot source is skipped**, and so is the
+  envelope, which sources current.
+- **A compliance that is a menu is tried entry by entry** until the
+  driver takes one: the B2987A's 20 V range holds 20 mA and refuses
+  1 mA.
+
+## 1.2.3 - Sub-count source voltages are refused where they were measured
+
+*2026-12-04*
+
+- **Every driver with a measured voltage floor refuses a voltage below
+  ten counts of the active source range**, as they already did a
+  current: the GSM-20H10, 2401, 2611A,
+  2635B and B2901A from the 2026-09-11 walks on the 2 V range, and the
+  487 from 2026-10-15. On the 2 V range that is 76 µV (B2901A) to
+  1.2 mV (2611A); on the 487's 50 V range, 20 mV. Below it the output
+  is the zero offset, with a sign nobody commanded - and on the 487,
+  which measures no voltage, that sign is what a run records. Zero is
+  never refused, and real sweeps step hundreds of times above these
+  floors; a sweep through zero in microvolt steps is refused with the
+  range named.
+- **The checkup's sub-count voltage warning is gone on those.** The
+  2400 and 236 (both axes), and the voltage axes of the B2987A and the
+  miniSMU, are still unmeasured; the miniSMU's AUTO-only range would
+  need an absolute floor and stays open in the plan.
+- **`tools/bench_487.py`** reports the small levels under the floor as
+  refused, with 50 mV as the control.
+
+## 1.2.2 - The readback tool reads the error queue and tries both ends
+
+*2026-12-04*
+
+`tools/bench_readback.py` only; no driver changed, so no checkup moved.
+
+- **A range the instrument refuses is named, not misread.** The error
+  queue is read after every bus range write. A refused range - the
+  GSM-20H10 refuses a measurement range its compliance cannot hold,
+  with `+824` or `+826` - is logged with its error and stepped past; a
+  refused range the query reports anyway fails as a query repeating the
+  write; too many refusals for two bus legs is inconclusive.
+- **The bus legs take the narrowest ranges first**, the ones a
+  compliance can hold.
+- **A write above the maximum that is taken is followed by one below
+  the minimum**: a tenth of the narrowest range for a compliance, a
+  negative power for a power limit. The 2635B took 3000 W on
+  2026-09-11, which left its power-limit readback unprovable. The power
+  limit still goes back to disabled however the check ends.
+
+## 1.2.1 - The technical-debt list emptied: fixed, or decided and removed
+
+*2026-12-04*
+
+- **IV sweep counts are refused, not truncated.** Points, repeats and
+  cycles of `10.7` used to become 10; they are refused now, naming the
+  box, as the 4PP's already were.
+- **A dropped miniSMU reply latches the link.** `minismu_py` returns an
+  empty string when a reply times out, and the late reply was then read
+  as the answer to the next command. The transport now treats an empty
+  reply as a desynchronised link and reads nothing more until a
+  reconnect; an output-off is still sent. The driver's broad handlers
+  let the latch through, and the desync lint covers library calls.
+- **The stage's shutdown is confirmed only by `IDLE`.** A state the
+  software does not recognise now reads as uncertain, where it used to
+  read as switched off.
+- **Meters are refused by capability.** Every experiment's source role
+  requires `supports_setting_a_level()`, derived from what an
+  instrument can be told to hold; a meter has nothing, so every window
+  refuses it and the refusal no longer suggests another window. The
+  `measures_only` caveat is gone.
+- **`MEASURES_SOURCED_QUANTITY` is declared on the shared base**, read
+  through `supports_measuring_the_sourced_quantity()`. The 236 keeps its
+  caveat: the four-contact windows still refuse it.
+- **The code fingerprint hashes one spelling of each path**, relative
+  and with forward slashes, so an absolute or backslashed path no longer
+  changes the digest. No recorded fingerprint moved.
+- **Removed from the technical-debt list as resolved:** the GSM-20H10's
+  intermittent timeout (dropped commands, fixed by pacing), the
+  `:TRACe:FEED?` probe (gone with the staircase sweep), the U2722A's
+  stale failure record, the generated-page test that left the tree
+  dirty, and the per-process sample registry (the single-instance lock
+  settles it).
+- **Removed as accepted, with nothing planned:** the TSX3510P's output
+  error and a TSX-P trip reading as a lost link (both now in the
+  TSX3510P note), the miniSMU's range flags, the 236/487 shared-code
+  question, the 4.01 s timeout, the event log's verbatim metadata, the
+  file:line citations in generated indices, the direct GPIB-USB-HS
+  stress cases (now in its architecture page), Stop waiting out a
+  reading already in progress, the GUI test seams (guarded), the
+  stateful-fake, order-dependence, test-style, main-thread and coverage
+  notes, and the table of lint rules left off.
+- **What remains** is two bench items: sub-count source levels, and the
+  readbacks still to confirm (range on the GSM-20H10, 2400 and B2987A;
+  compliance on the 2400; the 2635B's power limit; the U2722A's source
+  current range).
+
+## 1.2.0 - Code, tests and docs brought in line with each other
+
+*2026-12-03*
+
+- **Every driver owes a checkup.** Removing an orphaned string from
+  `base_instrument.py` changed the code every driver's fingerprint
+  covers. The measurements are unaffected; nobody has confirmed it.
+- **A desynchronised U2722A is no longer read as "no reading".**
+  `measure()` re-raises `TransportDesynchronised` instead of returning
+  `None`, and the desync lint now also catches `self._query(`.
+- **The GSM-20H10's `+826` at the end of a run is expected.** It is the
+  voltage-axis twin of `+824`, a measure range refused before the
+  compliance that holds it arrives, and is now listed with it as an
+  error that output-off cannot raise.
+- **`SMULAB_TK_THREAD_GUARD` works.** `launch()` installs the guard, and
+  a Tk call from a worker thread is reported in the window's console.
+- **The SCPI console covers every driver**, and says so where an
+  instrument has no error queue it can check after each line.
+- **Identifiers in the shapes retired on 2026-09-02 are refused.** They
+  predate every supported CSV.
+- **Dead code removed:** `combo_row`, `readout_row`, Van der Pauw's
+  `_parse_si`, `read_temperature` and the `.txt` save branch.
+- **Tests that checked nothing now check.** Range-before-limit covers
+  every experiment and fails when either call is missing; the sweep
+  trace test runs on the miniSMU; the parameter, layout and SCPI-console
+  tests find what they cover rather than keeping a list; the provenance
+  test uses real `*IDN?` replies; the 2400 is checked by the range-plan
+  test again. The layout test now measures Fixed Source.
+- **CI checks out a shallow clone.** Nothing needs the full history.
+- **The documentation describes the code that exists**: stale names,
+  counts, bench status and pointers corrected across the notes, rules,
+  workflow pages and user guide; faults 41-43 indexed; fault 34 closed.
+
 ## 1.1.17 - A first session for somebody new to the suite
 
 *2026-12-02*

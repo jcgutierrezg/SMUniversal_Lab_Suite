@@ -73,7 +73,7 @@ closed-form answer:
 Rs = pi * R / ln(2)     # a 1000 ohm sample -> 4532.36 ohm/square
 ```
 
-`tests/test_demo_mode.py` drives a full four-position run and checks against
+`tests/test_demo_mode.py` drives a run at positions A and B and checks against
 it, so the demo is not merely something that returns numbers — it is
 something whose numbers are known in advance. `SAMPLE_RESISTANCE`,
 `NOISE_FRACTION` and `ANISOTROPY` at the top of `smuniversal_lab_suite/drivers/dummy_smu.py` are

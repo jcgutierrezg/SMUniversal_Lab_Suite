@@ -18,10 +18,11 @@ the window, not through a file.
 
 ## What it can run on
 
-Any SMU the suite knows, with one exception and one limitation:
+Any SMU the suite knows, with some exceptions and one limitation:
 
-- **The electronic load** cannot run it, since it can only sink current,
-  and it is refused at Connect.
+- **The electronic loads** cannot run it, since they can only sink
+  current, and neither can the power supplies, the Keithley 236 and 487
+  or the Keysight B2987A. All are refused at Connect.
 - **The Keysight U2722A cannot sweep through zero.** On its widest range
   it will not source below about 73 µA, because below that it cannot
   command the sign of its output. So the default sweep is refused before
@@ -170,7 +171,7 @@ The controls every window has - in the Header strip, Instruments, Run controls, 
 | **Thickness** | The film's thickness, with a unit: 100 nm, 1.5 µm, 2 mm. A bare number is read as nanometres. It turns a sheet resistance into a resistivity, so a wrong value scales that result directly. |
 | **Next #** | The number the next saved measurement will carry in its file name. It counts up by itself on every save; it is not typed. |
 | **Save path...** | Choose the folder to save into. A subfolder named for today's date is made inside it, so one folder holds a day's work. |
-| **Save folder** | Where this session's files are being saved - today's dated folder inside the one chosen with Save path. |
+| **Save folder** | Where this session's files are being saved. Until Save path is used, that is your Documents folder (your home folder if there is none), with no dated subfolder; after it, today's dated folder inside the one you chose. |
 
 ### Tabs
 
@@ -236,7 +237,7 @@ Besides the controls below, it has the ones every window has - see [Results](eve
 | Control | What it does |
 |---|---|
 | **Results table** | One row per completed run, still in memory and not yet on disk. Click the box at the left to tick a row: ticked rows are what the buttons below and the plot act on. R(ave) is the mean of the two polarities; R(fit) is the slope of the line through all their readings. |
-| **Copy ticked → Calc** | Put the four ticked runs' R(ave) into the calculation boxes, one per position, and calculate. Exactly four rows, one per position, or it refuses - three positions still produce a number, just not this sample's sheet resistance. |
+| **Copy ticked → Calc** | Put the two ticked runs' R(ave) into the calculation boxes - one at position A, one at position B - and calculate. Exactly two rows, one per position, or it refuses: the sheet resistance needs both A and B. |
 | **Save snapshot → CSV** | Write every run in the table to one CSV per sample, with the calculation in its header. Nothing reaches disk until you press this. |
 
 #### Calculation
@@ -308,7 +309,7 @@ Besides the controls below, it has the ones every window has - see [Results](eve
 | Control | What it does |
 |---|---|
 | **Results table** | One row per run: one switch-box position at one field polarity. V+ and V- are the voltages read at +I and -I. |
-| **Copy ticked → Calc** | Put the four ticked runs' voltages into the calculation. It takes exactly Pos1 and Pos2 at + and - field, one run each, and refuses anything else rather than half-fill the boxes. |
+| **Copy ticked → Calc** | Put the four ticked runs' voltages into the calculation. It takes exactly PosC and PosD at + and - field, one run each, and refuses anything else rather than half-fill the boxes. |
 | **Save snapshot → CSV** | Write every run in this table and the Van der Pauw tab's to CSV, one file per sample per tab, and refresh each sample's summary. The sheet resistance every Hall result quotes comes from those Van der Pauw runs, so they are saved together. Nothing reaches disk until you press this. |
 
 #### Calculation

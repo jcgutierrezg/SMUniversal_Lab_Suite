@@ -16,9 +16,9 @@ readability on every run where the source did exactly what it was told,
 which is most of them.
 
 A separate strip rather than a control inside the plot panel: that panel
-is shared with the IV sweep and the 4PP, and neither of them has a
-second quantity to draw. Adding a checkbox there for one experiment's
-benefit would put a dead control on two others.
+is shared with every other experiment, and none of them has a second
+quantity to draw. Adding a checkbox there for one experiment's benefit
+would put a dead control on all the others.
 """
 import tkinter as tk
 from tkinter import ttk

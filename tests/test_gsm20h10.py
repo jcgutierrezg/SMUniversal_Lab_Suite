@@ -1,5 +1,3 @@
-import time
-
 """The GW Instek GSM-20H10 driver: its dialect, and its sweeps.
 
 1. The dialect really is distinct. Sending 2401 or source-limit syntax to this
@@ -15,6 +13,8 @@ import time
 The instrument is faked; the driver under test is the one that runs on
 the bench.
 """
+import time
+
 from smuniversal_lab_suite.core.transports.base import Transport
 from smuniversal_lab_suite.drivers.gwinstek_gsm20h10 import GWInstekGSM20H10
 from smuniversal_lab_suite.drivers.keithley_2401 import Keithley2401
@@ -27,16 +27,14 @@ SAMPLE_OHM = 470.0
 class GSMTransport(Transport):
     """A fake GSM-20H10 with a plain resistor across its terminals.
 
-    `understands_sweep` flips the instrument between one that accepts
-    the staircase commands and one that rejects them via the error
-    queue - which is the whole point of the exercise.
+    It still accepts the retired staircase commands, as the instrument
+    does, so a driver that sent them again would be seen doing it.
     """
 
-    def __init__(self, understands_sweep=True):
+    def __init__(self):
         super().__init__()
         self.sent = []
         self.connected = True
-        self.understands_sweep = understands_sweep
         self.errors = []
         self.tripped = False
         self.nan_points = set()      # sweep indices to return as NAN
@@ -104,17 +102,6 @@ class GSMTransport(Transport):
                 self.measure_voltage_range = self._full_scale(
                     self._number(text, self.measure_voltage_range),
                     self.VOLTAGE_RANGES)
-
-        if upper.startswith("SOUR:SWE") or ":MODE SWE" in upper \
-                or upper.startswith("SOUR:VOLT:STAR") \
-                or upper.startswith("SOUR:VOLT:STOP") \
-                or upper.startswith("SOUR:CURR:STAR") \
-                or upper.startswith("SOUR:CURR:STOP"):
-            if not self.understands_sweep:
-                # What a real SCPI instrument does with a command it
-                # doesn't have: queue an error and carry on.
-                self.errors.append((-113, "Undefined header"))
-                return
 
         if upper.startswith("SOUR:VOLT:STAR") or upper.startswith("SOUR:CURR:STAR"):
             self._start = float(text.split()[-1])
@@ -355,7 +342,7 @@ def test_sweeps_are_stepped_from_the_pc(check):
     """The staircase was retired on 2026-10-15: `TRAC:POIN:ACT?` is not
     answered until it finishes, so Stop and output-off waited behind the
     poll for the whole sweep. Nothing of it may be sent any more."""
-    t = GSMTransport(understands_sweep=True)
+    t = GSMTransport()
     smu = GWInstekGSM20H10(t)
     smu.reset()
     check("software, even on an instrument that would take the staircase",
@@ -386,7 +373,7 @@ def test_sweeps_are_stepped_from_the_pc(check):
 
 
 def test_current_mode_sweep(check):
-    t3 = GSMTransport(understands_sweep=True)
+    t3 = GSMTransport()
     smu3 = GWInstekGSM20H10(t3)
     smu3.set_source_function("current")
     sourced3, measured3 = run_software_sweep(smu3, "current", -1e-3, 1e-3, 9)
@@ -663,7 +650,8 @@ def test_a_sub_count_current_level_is_refused(check):
           abs(unsourced.source_level_floor("current") - 1e-6 / counts * 10)
           < 1e-20, f"{unsourced.source_level_floor('current')}")
 
-    check("the voltage axis is still unmeasured",
-          GWInstekGSM20H10.sub_count_state("voltage") == "unmeasured")
-    check("so no voltage floor is offered",
-          smu.source_level_floor("voltage") is None)
+    check("the voltage axis refuses since 2026-12-03",
+          GWInstekGSM20H10.sub_count_state("voltage") == "refused")
+    check("so a voltage floor is offered - its counts are held to the "
+          "measurement in tests/test_voltage_floors.py",
+          smu.source_level_floor("voltage") is not None)

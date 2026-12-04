@@ -22,6 +22,7 @@ from smuniversal_lab_suite.core.checkup import (
 )
 from smuniversal_lab_suite.core.checkup.load import SOURCE_PRESENT_V
 from smuniversal_lab_suite.core.transports.null_transport import NullTransport
+from smuniversal_lab_suite.drivers.base_load import BaseLoad
 from smuniversal_lab_suite.drivers.dummy_smu import DummySMU
 from smuniversal_lab_suite.drivers.multicomp_72_13200 import (
     MulticompPro7213200,
@@ -306,8 +307,9 @@ def test_a_load_is_refused_by_the_experiments_that_must_source(check):
               "sourcing" in experiment.ROLE_REQUIRES.get("source", ()),
               f"{experiment.ROLE_REQUIRES}")
     for experiment in (IVSweepExperiment, FixedSourceExperiment):
-        check(f"{experiment.__name__} requires nothing extra",
-              not experiment.ROLE_REQUIRES,
+        needs = experiment.ROLE_REQUIRES.get("source", ())
+        check(f"{experiment.__name__} requires only a level a load can hold",
+              all(getattr(BaseLoad, f"supports_{n}")() for n in needs),
               f"{experiment.ROLE_REQUIRES} - an IV sweep and a fixed "
               f"trace both work on anything that carries the measurement")
 

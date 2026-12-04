@@ -47,9 +47,10 @@ def build_run_controls(exp, parent, stop_text="Stop", extra=()):
     Built into `exp.col_mid`, as every action panel always was; `parent`
     is accepted so this has the signature every entry in `PANELS` has.
 
-    `extra` is a sequence of `(attribute, text, command)`. Each becomes a
-    button between Run and Stop, stored on `exp` under `attribute` and,
-    like Stop, disabled until a run starts.
+    `extra` is a sequence of `(attribute, text, command)` or
+    `(attribute, text, command, tooltip)`. Each becomes a button between
+    Run and Stop, stored on `exp` under `attribute` and, like Stop,
+    disabled until a run starts.
 
     Sets `exp.run_btn`, `exp.stop_btn`, `exp.lamp_canvas`, `exp.lamp_id`,
     `exp.progress_var`, `exp.progress_bar`, `exp.eta_var`, and each

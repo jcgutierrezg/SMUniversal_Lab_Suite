@@ -9,9 +9,9 @@ maintenance: active
 
 # --- bench facts: hand-written, and the schema requires them -------------
 bench_ever: true
-last_bench: 2026-11-09
-bench_notes: "2026-11-09 fleet round at 0472d2481f13, the 16:05 run at GPIB 11: 55 pass, 2 warn, 0 fail, 2 skip - the same as 2026-10-13. Burst check 10 of 10 on bursts of up to 6 writes, slowest reply 325 ms. Both warnings are the over-voltage trip readback (20.4 V against 20.5 V asked, and 40 V), never checked against a value the supply was known to hold"
-bench_code: "b2a16bab2d4f"
+last_bench: 2026-12-04
+bench_notes: "2026-12-04 fleet round at 4550ac5c98d9 (18:18) on GPIB 11, nothing attached: 57 pass, 0 warn, 0 fail, 2 skip. Both trip readback rows pass, since the trip was trusted on the 2026-12-04 front-panel evidence"
+bench_code: "689a65807ee2"
 bench_result: pass
 bench_result_note: null
 bench_revalidated: null
@@ -141,6 +141,13 @@ across a resistor.
   load needs the full current: set it higher and watch the reading.
 - **The over-voltage trip is a setting too**, and nobody has measured
   where it really acts. Leave margin.
+- **A trip with its cause still present ends the run as a lost link**,
+  on both TSX-Ps. While the supply cycles through trip and recovery it
+  answers nothing, and an unanswered query latches the transport. The
+  output is off and the run does end, but the record says the link was
+  lost rather than that a protection fired. The driver leaves the trip
+  at its widest, so it takes an outside over-voltage, a sense fault or
+  the thermal cut-out to get here.
 - **Its own settle check is no use.** `VV`, the verified set, compares
   the output with a target the output never reaches, and times out.
 
@@ -341,12 +348,14 @@ state the unit will be used in.
    checked against a multimeter and the ammeter has not. A multimeter in
    series with a resistor, in current limit, would say - and would say
    how far under its setting the limit really sits.
-2. **Is the trip's grid really coarser than the output's?** `OVP 20.5`
-   came back as 20.40, on two days. It is repeatable, but on a unit
-   whose other settings are out, so it may still be calibration rather
-   than resolution. The same probe on the 1820 would say: its trip was
-   only ever set to whole volts.
-3. **How much does meter damping smooth?** As on the 1820, `IO?`
+2. **How much does meter damping smooth?** As on the 1820, `IO?`
    dropped a step for about a second after it was switched on.
-4. **The trip's readback has never been checked by hand.** Set a trip
-   at the front panel and read `OVP?`.
+
+**Answered 2026-12-04:** a trip of 13.37 V set at the front panel of
+each unit read back over the bus as `OVP 13.20` on both
+(`checkups/20261204/TSX scpi.txt`). The driver leaves the trip at its
+widest, so that is no value the bus had sent: the trip readback reads
+the instrument, and `OVP_READBACK_TRUSTED` is set. And the trip's grid
+is coarser than the output's on both units, not a calibration error of
+this one: 13.37 lands at 13.20 on the 1820 too, as 20.5 landed at 20.40
+here.

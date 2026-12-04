@@ -485,10 +485,12 @@ class KeysightB2987A(BaseSMU):
         raise RangeError(f"{self.DISPLAY_NAME} does not measure voltage.")
 
     # ---- reading state back ------------------------------------------
-    # Query forms of the headers above. Not yet checked against a value
-    # set at the front panel, so neither is trusted. There is no
-    # compliance to read back: nothing sets one.
-    RANGE_READBACK_TRUSTED = False
+    # Query forms of the headers above. Both checked on 2026-12-04 by
+    # `tools/bench_readback.py`: the current range named 2 nA set at the
+    # front panel and followed 2 pA and 20 pA over the bus; the source
+    # range named +1000 V set at the front panel and followed 20 V and
+    # 1000 V. There is no compliance to read back: nothing sets one.
+    RANGE_READBACK_TRUSTED = True
 
     def read_source_voltage_range(self):
         """The span of the range in force: 21 V for the 20 V range, 1000

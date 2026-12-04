@@ -48,7 +48,7 @@ How it compares with the others: [Instruments](index.md).
   2611A and 2635B all go to about 200 V.
 - **You need to measure below a microamp.** Its smallest current range is
   1 µA, the same as the GSM-20H10.
-- **Speed matters.** It is the slowest of the GPIB instruments per
+- **Speed matters.** It is one of the slower GPIB instruments per
   reading, and its sweeps are stepped from the PC, so point spacing
   includes the time the PC takes to ask for each reading.
 

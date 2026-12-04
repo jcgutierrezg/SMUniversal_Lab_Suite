@@ -182,15 +182,18 @@ def test_above_50_v_is_a_hazard(check):
 
 
 def test_no_readback_trust_is_borrowed_from_the_2401(check):
-    """The 2401's readbacks are trusted on a bench session with that
-    unit. The 2400's queries are the same headers, so they answer - and
-    that makes them `unverified`, a warn, until a session on a 2400."""
+    """Each model's readbacks are trusted on a bench session with that
+    model: the 2401's in 2026-09, the 2400's on 2026-12-04. The shared
+    dialect carries no trust of its own, so a third model would start
+    `unverified` until its own session."""
     check("the 2401 is trusted (its own bench session)",
           Keithley2401.COMPLIANCE_READBACK_TRUSTED is True
           and Keithley2401.RANGE_READBACK_TRUSTED is True)
-    check("the 2400 is not",
-          Keithley2400.COMPLIANCE_READBACK_TRUSTED is False
-          and Keithley2400.RANGE_READBACK_TRUSTED is False)
+    check("the 2400 is trusted (its own bench session)",
+          "COMPLIANCE_READBACK_TRUSTED" in vars(Keithley2400)
+          and "RANGE_READBACK_TRUSTED" in vars(Keithley2400)
+          and Keithley2400.COMPLIANCE_READBACK_TRUSTED is True
+          and Keithley2400.RANGE_READBACK_TRUSTED is True)
     check("and the dialect carries no trust of its own",
           "COMPLIANCE_READBACK_TRUSTED" not in vars(Keithley2400Series)
           and "RANGE_READBACK_TRUSTED" not in vars(Keithley2400Series))
@@ -198,31 +201,32 @@ def test_no_readback_trust_is_borrowed_from_the_2401(check):
     smu = Keithley2400(Fake2400())
     smu.set_current_limit(1e-3)
     answer = smu.verify_compliance("voltage", 1e-3)
-    check("an agreeing compliance readback is unverified",
-          answer.state == "unverified", f"{answer.state}: {answer.detail}")
+    check("an agreeing compliance readback is confirmed",
+          answer.state == "confirmed", f"{answer.state}: {answer.detail}")
 
     smu._apply_measure_current_range(1e-3)
     answer = smu.verify_range("measure_current", 1e-3)
-    check("an agreeing range readback is unverified",
-          answer.state == "unverified", f"{answer.state}: {answer.detail}")
+    check("an agreeing range readback is confirmed",
+          answer.state == "confirmed", f"{answer.state}: {answer.detail}")
 
 
 def test_no_sub_count_floor_is_borrowed_from_the_2401(check):
+    """The 2400's counts are its own 2026-12-04 walk, not the 2401's:
+    the current axis landed one halving higher, at 16384 counts."""
     check("the 2401's current floor is its own measurement",
           Keithley2401.SOURCE_COUNTS_PER_RANGE["current"] == 32768)
-    check("the 2400 declares no counts on either axis",
+    check("the 2400's is its own, and different",
           Keithley2400.SOURCE_COUNTS_PER_RANGE
-          == {"current": None, "voltage": None})
+          == {"current": 16384, "voltage": 32768})
     for quantity in ("current", "voltage"):
-        check(f"the 2400's {quantity} axis is unmeasured",
+        check(f"the 2400's {quantity} axis refuses",
               Keithley2400.sub_count_state(quantity)
-              == BaseSMU.SUB_COUNT_UNMEASURED)
-        check(f"so no {quantity} floor is offered",
-              Keithley2400(Fake2400()).source_level_floor(quantity) is None)
+              == BaseSMU.SUB_COUNT_REFUSED)
 
-    # And nothing is refused on that basis, however small.
     t = Fake2400()
-    Keithley2400(t).set_current_level(1e-12)
-    check("a picoamp level is written, unguarded",
-          any(":SOUR:CURR:LEV" in s for s in t.sent),
-          "a floor here would be a claim nobody has measured on a 2400")
+    try:
+        Keithley2400(t).set_current_level(1e-12)
+        check("a picoamp level is refused", False, "it was written")
+    except Exception as exc:
+        check("a picoamp level is refused", "RangeError" in type(exc).__name__,
+              repr(exc))

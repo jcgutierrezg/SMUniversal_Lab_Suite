@@ -680,7 +680,7 @@ def test_the_base_hook_is_not_empty(check):
 
     `Experiment.on_close` used to be a docstring and nothing else. If it
     ever goes back to that, every experiment silently stops cancelling
-    and the four assertions above go with it.
+    and the per-experiment assertions above go with it.
     """
     exp = Experiment.__new__(Experiment)
     exp.run_controller = RecordingController()

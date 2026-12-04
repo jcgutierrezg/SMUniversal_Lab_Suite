@@ -9,9 +9,9 @@ maintenance: active
 
 # --- bench facts: hand-written, and the schema requires them -------------
 bench_ever: true
-last_bench: 2026-11-17
-bench_notes: "2026-11-17 checkup at 4e3b56d (14:33) on COM4 with a 5 V supply, on the shared Korad base (drivers/korad_load.py): 27 pass, 1 warn, 0 fail - the same as 2026-11-09 and 2026-10-07. 0.2 A asked, -0.1921 A measured at 5.038 V (-0.1917 A on 2026-11-09). Burst check 10 of 10 on bursts of up to 2 writes, slowest reply 11 ms, unpaced. The warning is the missing error queue: a rejected command is ignored in silence, so every configuration check is graded on reading the setting back"
-bench_code: "e88ea4e7131b"
+last_bench: 2026-12-04
+bench_notes: "2026-12-04 fleet round at 4550ac5c98d9 (18:12) on COM4 with a 10.08 V source: 27 pass, 1 warn, 0 fail, 0 skip. -0.2 A asked, -0.1906 A measured. The warning is the missing error queue"
+bench_code: "dfda8c9cd645"
 bench_result: pass
 bench_result_note: null
 bench_revalidated: null
@@ -50,8 +50,8 @@ registered in `KNOWN_LOADS`.
 Since 2026-11-17 its command set lives in `drivers/korad_load.py`,
 shared with the [MP710772](multicomp-mp710772.md) - another Korad design,
 which a bench probe showed speaks the same dialect. The move changed no
-behaviour, but it changed the code this note's checkup was taken on, so
-a checkup is owed.
+behaviour, but it changed the code this note's checkup was taken on; the
+checkup on the shared base, the same day, gave the same result.
 
 ## Why it is here
 
@@ -451,9 +451,7 @@ temperature stage.
 
 ## Open questions
 
-In priority order. The first still changes the driver.
-
-In priority order. The first two change the driver.
+In priority order.
 
 1. **A CV sweep lands on the 120 V ceiling, and that costs 30 mV.**
    Not a bug — a consequence of the plan shape. `RangePlan.for_sourcing`
@@ -488,7 +486,7 @@ In priority order. The first two change the driver.
    is across the load's terminals, so the range and the output-on guard
    would need thinking through first.
 
-Note the trap in running these: `tools/scpi_console.py` checks the error
-queue after every write, and this instrument has none — so every command
-will look accepted. Nothing in the console's output is evidence a
+Note the trap in running these: this instrument has no error queue, so
+`tools/scpi_console.py` has nothing to check after a write, and says so
+when it connects. Nothing in the console's output is evidence a
 command landed; read the setting back instead.

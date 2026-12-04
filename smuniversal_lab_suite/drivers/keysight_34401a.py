@@ -12,7 +12,7 @@ manual's word. The command and reset tables are in
 the note, `docs/instruments/keysight-34401a.md`.
 
 It joins as a driver only: it is refused by every experiment (see
-`BaseMeter.ROLE_CAVEATS`), and reads DC volts and nothing else until a
+`BaseInstrument.supports_setting_a_level()`), and reads DC volts and nothing else until a
 role asks for more.
 
 Things the manual says that shape the driver

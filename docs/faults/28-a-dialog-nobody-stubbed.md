@@ -78,9 +78,10 @@ blocking.
 
 ## Status
 
-Guarded, not fixed. The underlying import-time patching of `messagebox`
-across shared modules is still open - see
-[technical debt](../open/technical-debt.md).
+Guarded, not fixed, by decision (2026-12-03). The underlying
+import-time patching of `messagebox` across shared modules stays:
+`run_tests.py` gives every GUI file its own process, and the guards
+report the hazard under a hand-run `pytest tests/`.
 
 ## Evidence
 

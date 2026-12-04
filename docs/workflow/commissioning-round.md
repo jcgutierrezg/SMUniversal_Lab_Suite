@@ -158,8 +158,8 @@ Then set the driver's `RANGE_READBACK_TRUSTED`,
 `COMPLIANCE_READBACK_TRUSTED` or `POWER_LIMIT_READBACK_TRUSTED` and
 record it in the contract ledger with the date.
 
-The same applies to the two `sub-count ... levels` warnings each
-instrument carries. They say the converter's bottom count has never been
+The same applies to the `sub-count ... levels` warning on each axis
+whose `SUB_COUNT_LEVELS` is still `unmeasured`. It says the converter's bottom count has never been
 measured on that model — which matters because below one count a
 commanded level is offset residue whose sign is not the one asked for,
 and that has been measured on exactly one instrument here. The step is:
@@ -191,6 +191,12 @@ the condition it exists to rule out, and that has gone wrong here twice.
 The floor it reports is a floor *for that range*; the driver stores
 counts, not an absolute level.
 
+An instrument that does not measure what it sources - the 236, and the
+B2987A and 487 on their voltage axes - is read through the load: the
+current through the resistor has the sign of the voltage across it.
+`--driver "Keithley 236"` names the driver for an instrument that does
+not answer `*IDN?`, and an axis the instrument cannot source is skipped.
+
 `bench_readback.py` is the one that needs you at the front panel for
 ranges, and that part cannot be automated. Over the bus, a query that
 reads hardware and a query that echoes the last value written to it give
@@ -201,8 +207,16 @@ mean something. It tells you the range the instrument is on, you set a
 an echo or a constant fails the first, and a query that latches the
 first value it is told fails only the third.
 
+The bus legs take the narrowest ranges first and read the error queue
+after every range write. A range the instrument refuses - the GSM-20H10
+refuses a measurement range its compliance cannot hold - is named with
+its error and stepped past, rather than read as a query that did not
+follow.
+
 The compliance and power-limit checks at the end run on their own: two
-tracked writes, then one the instrument cannot hold. A query that keeps
+tracked writes, then one the instrument cannot hold. If the instrument
+takes that one, a write below anything it can hold follows - a tenth of
+its narrowest range, or a negative power. A query that keeps
 reporting the surviving value while the error queue says the write was
 refused is reporting state, not the question. The U2722A and miniSMU
 have no panel and no readback warnings, so neither needs this tool.
@@ -229,11 +243,14 @@ have no panel and no readback warnings, so neither needs this tool.
 ## Recording a checkup
 
 A checkup counts once the repository knows it happened. In
-`docs/instruments/<instrument>.md`:
+`docs/instruments/<instrument>.md`, with `bench_code` and
+`bench_result` copied from the report header:
 
 ```yaml
 last_bench: 2026-08-16
 bench_notes: "checkup all tiers, zero failures"
+bench_code: <the bench_code line from the report header>
+bench_result: pass
 ```
 
 then rebuild:

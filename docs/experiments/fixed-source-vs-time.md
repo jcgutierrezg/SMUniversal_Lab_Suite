@@ -14,7 +14,7 @@ and anything else whose interesting axis is time rather than level.
 
 ## Everything here is a decision
 
-There is no original script. Every other experiment in this vault is a
+There is no original script. Every other experiment in this suite is a
 port, and a port has an answer to "why this number" even when the answer
 is only *that is what it did before*. This one does not, so the choices
 are written down here and each was signed off before the code existed.

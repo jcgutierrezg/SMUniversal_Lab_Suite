@@ -5,7 +5,7 @@ title: "Migration status"
 
 # Migration status
 
-The documentation is being rebuilt across four patches. This note says
+The documentation was rebuilt across five patches. This note says
 which is done, so nobody reads a stub and concludes the information was
 lost.
 
@@ -47,7 +47,7 @@ than arriving silently inside a large move.
 
 | Claim | Where | Reality |
 |---|---|---|
-| IV sweep still runs on its own `measuring` flag | `HANDOFF.md` l.838, l.848, l.1206 | Wave 6a migrated it; `begin_run()` at `smuniversal_lab_suite/experiments/iv_sweep/experiment.py` l.529 and l.594, and `self.measuring` does not exist |
+| IV sweep still runs on its own `measuring` flag | `HANDOFF.md` l.838, l.848, l.1206 | Wave 6a migrated it; two `begin_run()` calls in `smuniversal_lab_suite/experiments/iv_sweep/experiment.py`, and `self.measuring` does not exist |
 | A driver's source/measure range ambiguity needs "a wave of its own" | `HANDOFF.md` l.1067–1095 | **corrected**: Wave 6d-ii closed it. Both methods are deleted and every driver implements the four per-axis hooks; that driver has since been removed. A lint now refuses any note that describes them as live |
 | "Twenty-nine test files in `tests/`" | `HANDOFF.md` l.223 | now generated, never stated | <!-- lint-ok -->
 | "drift between five hand-written drivers" | `HANDOFF.md` l.143, l.181 | as above | <!-- lint-ok -->

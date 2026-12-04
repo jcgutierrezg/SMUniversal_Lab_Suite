@@ -9,9 +9,9 @@ maintenance: active
 
 # --- bench facts: hand-written, and the schema requires them -------------
 bench_ever: true
-last_bench: 2026-11-09
-bench_notes: "2026-11-09 fleet round at 0472d2481f13, the 15:48 run on serial 1314733 at GPIB 25: 75 pass, 2 warn, 0 fail, 5 skip - the same as 2026-09-16, and the first round since its sweeps are stepped from the PC (1.0.7): start_linear_sweep() now checks the software sweep. A second unit, serial 4003242 at GPIB 26, had its first checkup at 16:06 with the same result (13.1 ms a reading, +81 ms first read). Burst check 10 of 10 on bursts of up to 10 writes on both. Both warnings are the unmeasured source-voltage floor"
-bench_code: "660b387e0dcc"
+last_bench: 2026-12-04
+bench_notes: "2026-12-04 fleet round at 4550ac5c98d9 (18:00) on serial 1314733 at GPIB 25, nothing attached: 78 pass, 0 warn, 0 fail, 4 skip. The second unit, serial 4003242 at GPIB 26, gave the same at 18:19. No warnings: the voltage floor was declared on 2026-12-03"
+bench_code: "9d54136e4020"
 bench_result: pass
 bench_result_note: null
 bench_revalidated: null
@@ -186,7 +186,7 @@ table in the test suite and the 2611A's reversal is pinned in it twice.
 
 ### 2026-09-14 - commissioning round: clean
 
-The record this instrument's `last_bench` now points at. Run at commit
+The record this instrument's `last_bench` pointed at until 2026-09-16. Run at commit
 `702023916de6`, fingerprint `bf52e9d13a02`: **72 pass, 2 warn, 0 fail,
 5 skip**, first attempt.
 
@@ -225,6 +225,10 @@ into 9958 Ω, 1 PLC.
 | current, 100 µA range | 6.1 nA | −9 nA |
 | voltage, 2 V range | 122 µV | +55 µV |
 
+**Declared 2026-12-03:** the voltage axis refuses below ten counts of
+the active source range, at 16384 counts per range - 1.2 mV on the 2 V
+range.
+
 **The current crossing moved with the offset.** On 2026-09-01 the
 offset was about −18 nA and the crossing 12.2 nA; ten days later both
 had halved. On this instrument the floor the walk finds is the offset,
@@ -247,7 +251,7 @@ Descriptive measurements from the round of 2026-09-04, run at commit
 into `last_bench` / `bench_code` / `bench_result`: the readback fix that
 followed changed `smuniversal_lab_suite/drivers/base_smu.py`, which every driver's
 fingerprint covers, so this round no longer describes the code that is
-running. A fresh round is owed once the driver work lands.
+running. A fresh round was owed once the driver work landed.
 
 | Measured | Value |
 |---|---|

@@ -29,7 +29,7 @@ Envelope
 
 Sweeps
 ------
-Stepped from the PC, through BaseSMU's software sweep - which is what
+Stepped from the PC, through BaseInstrument's software sweep - which is what
 the original script did too. The GSM has a sequence engine (linear
 staircase, up to 2500 points in its buffer), and from 2026-08 to
 2026-10-15 this driver ran its sweeps on it. That was retired, by the
@@ -55,7 +55,8 @@ class GWInstekGSM20H10(BaseSMU):
     # sourced nor measured, +9.9e37 for an over-range reading. It was
     # the first driver here to handle that, and NAN_THRESHOLD has since
     # been promoted to BaseSMU because four other drivers turned out to
-    # need it too. Inherited now; the reasoning is in base_smu.py.
+    # need it too, and later to BaseInstrument, which every fleet
+    # shares. Inherited now; the reasoning is in base_instrument.py.
     # The *IDN? reply was never captured - the original commented its
     # `*IDN?` query out. "GSM-20H10" is the model as printed; the
     # hyphenless and bare forms are fallbacks for reply strings that
@@ -79,14 +80,22 @@ class GWInstekGSM20H10(BaseSMU):
     #: notes them instead of calling the shutdown uncertain.
     #:
     #: `+824 Cannot exceed compliance range` is the first half of the
-    #: range re-send (`_resend_measure_range`): any run whose measure
-    #: range is wider than the compliance already in force logs it, by
-    #: design, before the limit arrives and the range is sent again. It
-    #: is a range refusal; switching the output off sends no range.
-    #: Every other code still makes the shutdown uncertain.
+    #: range re-send (`_resend_measure_range`) on the current axis: any
+    #: run whose measure-current range is wider than the compliance
+    #: already in force logs it, by design, before the limit arrives and
+    #: the range is sent again. The voltage axis refuses the same way
+    #: under a different code, `+826 Attempt to exceed power limit` -
+    #: seen at the bench as a 20 V measure-voltage range sent against a
+    #: 1 V compliance, in every checkup since. Both are range refusals;
+    #: switching the output off sends no range. Every other code still
+    #: makes the shutdown uncertain.
     ERRORS_NOT_FROM_OUTPUT_OFF = {
-        824: "a measure range refused against the compliance in force, "
-             "the expected first half of this driver's range re-send",
+        824: "a measure-current range refused against the compliance in "
+             "force, the expected first half of this driver's range "
+             "re-send",
+        826: "a measure-voltage range refused against the compliance in "
+             "force, the expected first half of this driver's range "
+             "re-send",
     }
 
     LIMITS = SMULimits(
@@ -222,7 +231,7 @@ class GWInstekGSM20H10(BaseSMU):
         everything sent so far was understood. A transport hiccup is
         reported as code 0 as well: failing to *read* the error queue is
         not evidence that a command failed, and treating it as such
-        would disable the hardware sweep over a dropped reply.
+        would end runs over a dropped reply.
         """
         try:
             reply = self.transport.query("SYST:ERR?", timeout_s=3.0)
@@ -292,18 +301,29 @@ class GWInstekGSM20H10(BaseSMU):
     #: sides of zero and separate by about 2L, not merely by more than
     #: L.
     #:
-    #: Current only. The bench procedure sources current and only
-    #: current, so the voltage axis stays `unmeasured`.
-    SOURCE_COUNTS_PER_RANGE = {"current": 32768, "voltage": None}
+    #: **Voltage, measured 2026-09-11** by `tools/bench_envelope.py`
+    #: on the 2 V source range: the output last changed at 3.05e-05 V, and
+    #:
+    #:     2 V / 65536 = 3.05e-05 V
+    #:
+    #: so 65536 is declared, by the same rule as the current axis.
+    #: Ten counts is 0.31 mV on the 2 V range and 3.1 mV on the
+    #: 20 V range: far below any step a real sweep takes, and zero
+    #: itself is never refused. Declared 2026-12-03, when the
+    #: fleet-wide question was settled in favour of refusing.
+    #: 15.3 uV gave the same output as 30.5 uV: the source
+    #: stops resolving there.
+    SOURCE_COUNTS_PER_RANGE = {"current": 32768, "voltage": 65536}
 
     SUB_COUNT_LEVELS = {"current": BaseSMU.SUB_COUNT_REFUSED,
-                        "voltage": BaseSMU.SUB_COUNT_UNMEASURED}
+                        "voltage": BaseSMU.SUB_COUNT_REFUSED}
 
     def set_current_level(self, amps):
         self.guard_source_level("current", amps, "A")
         self.transport.write(f"SOUR:CURR {amps:.6e}")
 
     def set_voltage_level(self, volts):
+        self.guard_source_level("voltage", volts, "V")
         # The original rounded each level to 4 decimals before sending
         # (`round(Vo + i*step, 4)`). Not reproduced: on the 200 mV range
         # that quantises the sweep to 0.1 mV steps, which is 100x coarser
@@ -355,11 +375,12 @@ class GWInstekGSM20H10(BaseSMU):
         wider than it would only report readings the limit will never
         let happen.
 
-        The first refusal stays in the error queue as `+824`. It is a
-        true record of what the instrument did, and the range that
-        matters is the one in force afterwards, which the checkup reads
-        back. At the end of a run it is still in the queue - nothing
-        reads the queue mid-run on this instrument - and
+        The first refusal stays in the error queue - `+824` on the
+        current axis, `+826 Attempt to exceed power limit` on the
+        voltage axis. It is a true record of what the instrument did,
+        and the range that matters is the one in force afterwards, which
+        the checkup reads back. At the end of a run it is still in the
+        queue - nothing reads the queue mid-run on this instrument - and
         `confirm_output_off()` notes it rather than calling the shutdown
         uncertain: see `ERRORS_NOT_FROM_OUTPUT_OFF`.
 
@@ -368,12 +389,14 @@ class GWInstekGSM20H10(BaseSMU):
         is the command that collapses this instrument's compliance
         (fault 23).
 
-        The voltage axis is the mirror and is unmeasured. It is done
-        anyway because the 2026-09-11 readback session asked for a 200 V
-        measure-voltage range with the reset compliance of 21 V in
-        force, saw it not taken, and did not read the queue - which is
-        this refusal, if the rule is symmetric. The round's checkup
-        answers that.
+        The voltage axis is the mirror, and the bench has shown it is
+        one: the checkup asks for a 20 V measure-voltage range against
+        a 1 V compliance, the instrument refuses it with `+826` rather
+        than `+824`, and once the 20 V limit arrives the re-sent range
+        reads back as 21 V. That refusal is very likely why the
+        2026-09-11 readback session's 200 V range, asked for against the
+        reset compliance of 21 V, was not taken; the queue was not read
+        that day, so it is not proven.
         """
         remembered = self._measure_ranges.get(quantity)
         if remembered is None:
@@ -499,15 +522,23 @@ class GWInstekGSM20H10(BaseSMU):
     #: of `tools/bench_readback.py`: it named a range set from the
     #: front panel and followed two bus changes. Measure voltage named
     #: the front-panel range but stayed on it when the bus asked for
-    #: 200 V; the error queue was not read, so why is not known. The
-    #: flag covers both axes, so it stays False.
+    #: 200 V; the error queue was not read that day. The likely reason
+    #: is the `+826` refusal described at `_resend_measure_range()`,
+    #: which leaves the instrument on the range it had - so the query
+    #: may well have told the truth, but it has not been checked
+    #: against a range known independently.
+    #:
+    #: 2026-12-04 closed it. With the narrowest ranges first and the
+    #: error queue read after each write, measure voltage named a range
+    #: set at the front panel (0.2 V) and followed 2 V and 20 V over the
+    #: bus, as measure current did. Both axes, so the flag is set.
     #:
     #: The two *source* range queries are deliberately absent. Nothing
     #: has ever asked this instrument for one, `SOUR:CURR:RANG:AUTO` is
     #: the command that silently resets its compliance (fault 23), and
     #: an unanswered query latches the transport - so a guess costs a
     #: run rather than a line in a report.
-    RANGE_READBACK_TRUSTED = False
+    RANGE_READBACK_TRUSTED = True
 
     def read_measure_current_range(self):
         return self._read_setting("SENS:CURR:DC:RANG?")

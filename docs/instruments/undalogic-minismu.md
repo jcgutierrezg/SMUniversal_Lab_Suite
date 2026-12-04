@@ -9,9 +9,9 @@ maintenance: active
 
 # --- bench facts: hand-written, and the schema requires them -------------
 bench_ever: true
-last_bench: 2026-11-09
-bench_notes: "2026-11-09 fleet round at 49b686bf58d1, the 16:53 run on COM3: 61 pass, 2 warn, 0 fail, 17 skip - the same passes and warnings as 2026-09-16. Sourcing 1 uA into an open circuit it settled at -1.023 V against a 1.0 V limit, the fifth observation of the same negative overshoot. Two timings moved: 53.0 ms a reading against 6.0 ms, and 394 ms de-energised across a source-function change against 111 ms. This checkup was run from a different computer from every earlier one, which all ran on COM5 at about 6 ms; the driver, its transport and minismu-py 0.4.0 are unchanged since 2026-09-16, so the difference is the host and its USB serial path, not the code. Both warnings are the unmeasured source-voltage floor"
-bench_code: "202741bd7ec7"
+last_bench: 2026-12-04
+bench_notes: "2026-12-04 fleet round at 4550ac5c98d9 (18:29) on COM3, nothing attached: 61 pass, 2 warn, 0 fail, 17 skip. Both warnings are the unmeasured source-voltage floor"
+bench_code: "82b2d601dd31"
 bench_result: pass
 bench_result_note: null
 bench_revalidated: null
@@ -206,7 +206,7 @@ reason - see the note in `core/addresses.py`.
 
 ### 2026-09-14 - commissioning round: clean
 
-The record this instrument's `last_bench` now points at. Run at commit
+The record this instrument's `last_bench` pointed at until 2026-09-16. Run at commit
 `702023916de6`, fingerprint `92fdbbe3e782`: **61 pass, 2 warn, 0 fail,
 14 skip** - identical counts to 2026-09-04.
 
@@ -264,7 +264,7 @@ Descriptive measurements from the round of 2026-09-04, run at commit
 into `last_bench` / `bench_code` / `bench_result`: the readback fix that
 followed changed `smuniversal_lab_suite/drivers/base_smu.py`, which every driver's
 fingerprint covers, so this round no longer describes the code that is
-running. A fresh round is owed once the driver work lands.
+running. A fresh round was owed once the driver work landed.
 
 | Measured | Value |
 |---|---|
@@ -552,5 +552,3 @@ streaming desynchronising the connection. The suite does not stream.
   deviation 32. An email to Undalogic is the cheap route; a resolution
   scan against a known source at each setting is the route that does not
   need them. Fixing the range would buy resolution on small sweeps.
-- The exact commissioning date was not recorded, so this driver reads as
-  stale regardless — see [checkup-owed](../open/checkup-owed.md).

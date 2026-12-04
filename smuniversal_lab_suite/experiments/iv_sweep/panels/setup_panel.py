@@ -35,9 +35,10 @@ def build_setup_panel(exp, parent):
     """Build the sweep setup form.
 
     Sets exp.start_var, exp.stop_var, exp.points_var, exp.delay_var,
-    exp.start_delay_var, exp.dataset_var, exp.runs_var,
-    exp.sample_name_var, and the start/stop labels so they can be
-    relabelled on a mode change.
+    exp.start_delay_var, exp.dataset_var, exp.runs_var, and the
+    start/stop labels so they can be relabelled on a mode change. The
+    sample name, next number and save folder boxes show the app's own
+    variables.
     """
     frame = ttk.LabelFrame(exp.col_mid, text="Sweep setup", padding=8)
     frame.pack(fill="x")

@@ -157,10 +157,12 @@ class TDKLambdaZPlus(BaseSupply):
     #: not a missing one.
     MIN_CURRENT_A = 0.0
 
-    #: Not yet: a value set at the front panel has not been read back
-    #: over the bus. Same rule as every other driver here.
-    SETPOINT_READBACK_TRUSTED = False
-    OVP_READBACK_TRUSTED = False
+    #: 2026-12-04, output off: 3.45 V, 1.23 A and a 12.3 V trip set at
+    #: the front panel read back as `03.4538`, `01.2253` and `12.30`.
+    #: None of them a value the bus had sent, and the setpoints finer
+    #: than the display shows - the queries read the instrument.
+    SETPOINT_READBACK_TRUSTED = True
+    OVP_READBACK_TRUSTED = True
 
     NPLC_RANGE = None
     #: A continuous trip, not a menu - see `BaseSupply.OVP_RANGE_V`.
@@ -184,7 +186,10 @@ class TDKLambdaZPlus(BaseSupply):
     #: Held after every write. Not measured either way: every write in
     #: both probe sittings was followed by at least 150 ms before the
     #: next, and the MP710772 lost writes sent back to back. The first
-    #: checkup is where a shorter one can be tried.
+    #: checkup (2026-11-17) answered its burst check 10 of 10 unpaced,
+    #: which shows the link survives unpaced writes, not that every
+    #: write landed - so the pause stays until a check that reads the
+    #: settings back says it can go.
     WRITE_DELAY_S = 0.05
 
     ROLE_CAVEATS = {

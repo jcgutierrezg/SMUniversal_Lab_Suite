@@ -1,5 +1,6 @@
 """
-The first sitting with the Keysight B2987A, before there is a driver.
+The first sitting with the Keysight B2987A: the questions its driver
+was written from.
 
 The B2980 SCPI reference is a proper one - a command summary with reset
 values, an error list, a status-word table - so the spellings are not in
@@ -22,12 +23,14 @@ the driver's shape:
     no return through the ammeter and the sample sees no current.
   * **The ammeter input.** `*RST` leaves it OFF. Does a spot reading
     switch it on by itself, or read "not a number"?
-  * What `*RST` leaves in every setting the driver will depend on, the
+  * What `*RST` leaves in every setting the driver depends on, the
     shape of a reading with its status word, how long one takes, and the
     sign of the current a positive voltage drives into the ammeter.
 
-So this runs before the driver, and the driver is written from what it
-records together with the manual.
+So this ran before there was a driver, and `drivers/keysight_b2987a.py`
+was written from what it recorded together with the manual. It still
+talks to the instrument directly, never through the driver, so a re-run
+asks the instrument again rather than checking the driver.
 
     uv run tools/bench_b2987a.py --address USB0::0x2A8D::...::INSTR
 
@@ -981,9 +984,10 @@ def main():
     session = Session(connect)
     session.run(watching=watching)
 
-    # No driver exists yet, so there is no code for this report to
-    # fingerprint: `bench_code` is left out rather than computed over
-    # files that are not what was tested.
+    # Nothing here runs through the driver - every exchange is sent
+    # directly - so there is no code for this report to fingerprint:
+    # `bench_code` is left out rather than computed over files that are
+    # not what was tested.
     provenance = provenance_of(idn=session.idn)
     stem = f"bench_B2987A_{time.strftime('%Y%m%d_%H%M%S')}"
     os.makedirs(args.out, exist_ok=True)

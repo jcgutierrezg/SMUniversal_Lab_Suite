@@ -5,7 +5,7 @@ Why this file exists
 `pyproject.toml` said `requires-python = ">=3.10"` for most of this
 project's life. It was not true. CPython 3.12 changed the built-in
 `sum()` to use Neumaier compensated summation for floats, and
-`experiments/iv_sweep/iv_math.py` sums with it - so on 3.11 the fitted
+`experiments/iv_sweep/iv_math.py` summed with it - so on 3.11 the fitted
 intercept comes out last-bit different and `tests/golden/iv_linear_fit.json`,
 which compares exactly, goes red.
 

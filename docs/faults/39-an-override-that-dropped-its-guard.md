@@ -17,7 +17,7 @@ table are the shared ones.
 
 ## Cause
 
-`FourPointProbeExperiment.delete_ticked()` was a full override that
+`Ossila4PPExperiment.delete_ticked()` was a full override that
 never called `super()`. It had been that way since the first import, and
 the base class it diverged from is where the confirmation lives.
 

@@ -426,10 +426,11 @@ def confirm_output_off(driver, log=None):
 
     # Entries the driver says output-off cannot raise. They are still
     # reported, but they are not evidence about the output: the
-    # GSM-20H10 and the 2401 log `+824` on every run whose measure range
-    # is wider than the compliance already in force, as the first half
-    # of their range re-send, and an output-off command cannot provoke
-    # a range refusal. Read here as a fault, it left every IV sweep on a
+    # GSM-20H10 and the 2400 series log `+824` (and the GSM `+826` on
+    # its voltage axis) on every run whose measure range is wider than
+    # the compliance already in force, as the first half of their range
+    # re-send, and an output-off command cannot provoke a range
+    # refusal. Read here as a fault, it left every IV sweep on a
     # GSM "uncertain" and blocked once its hardware staircase - whose
     # pre-sweep drain had been quietly consuming the entry - was
     # retired (1.0.8). See `ERRORS_NOT_FROM_OUTPUT_OFF` on those drivers.

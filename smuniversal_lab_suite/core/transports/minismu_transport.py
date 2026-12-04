@@ -51,10 +51,10 @@ abstraction being bent to fit it. The difference is that the miniSMU is
 a real SMU and experiments must be able to drive it, so it still needs
 to arrive as a driver.
 """
-from .base import Transport
+from .base import Transport, TransportDesynchronised
 
-# Imported lazily in connect(), so the suite - and every experiment that
-# never touches a miniSMU - runs without the library installed.
+# `minismu_py` itself is imported in connect(), so a window that never
+# touches a miniSMU never loads it. The port lister below is pyserial's.
 try:
     from serial.tools import list_ports
 except ImportError:
@@ -122,16 +122,17 @@ class MiniSMUTransport(Transport):
 
         version = getattr(minismu_py, "__version__", "0.0.0")
         if _version_tuple(version) < MINIMUM_LIBRARY_VERSION:
-            # Not a hard failure - an older library still works for
-            # simple sourcing - but the sweep paths this driver relies
-            # on were unreliable before 0.4.0, so say so once, loudly,
-            # rather than let it look like an instrument fault later.
+            # Refused at connect. An older library still works for
+            # simple sourcing, but the sweep paths this driver relies on
+            # were unreliable before 0.4.0, and that would otherwise
+            # look like an instrument fault later. The lock file pins a
+            # new enough one, so `uv sync` is the fix.
             raise RuntimeError(
                 f"minismu_py {version} is too old; this driver needs "
                 f"{'.'.join(str(n) for n in MINIMUM_LIBRARY_VERSION)} or "
                 f"later. Earlier versions returned only the first point of a "
                 f"CSV sweep and could exit sweep polling early. "
-                f"Run: uv add 'minismu_py>=0.4.0'")
+                f"Run: uv sync")
 
         self.close()
         address = str(address).strip()
@@ -147,7 +148,45 @@ class MiniSMUTransport(Transport):
 
         self.address = address
         self._begin_session()
+        self._guard_replies(self.client)
         self.connected = True
+
+    def _guard_replies(self, client):
+        """Give the library's replies the desync latch every other
+        transport has.
+
+        `minismu_py` is a text request/response stream underneath: each
+        call writes a line and reads one back within
+        `_response_timeout`. A read that times out returns an empty
+        string rather than raising, and the reply that arrives late is
+        then read as the answer to the *next* command - one command out
+        of step, the failure `TransportDesynchronised` exists for. So
+        the one place every reply passes through, `_read_response`, is
+        wrapped: an empty reply latches this transport and raises, and
+        once latched no reply is read at all until a reconnect.
+
+        Writes still go out, as they do on every transport, so an
+        output-off on a latched link is sent; its acknowledgement is
+        refused, which is honest - nobody can say it arrived.
+
+        A private method of the library, so `tests/test_minismu.py`
+        checks it still exists under the version in the lock file.
+        """
+        original = client._read_response
+
+        def read_response(command):
+            self.check_synchronised()
+            reply = original(command)
+            if reply == "":
+                self._mark_desynchronised(
+                    TimeoutError(
+                        f"no reply within "
+                        f"{getattr(client, '_response_timeout', '?')} s"),
+                    command)
+                raise TransportDesynchronised(self._desync_message())
+            return reply
+
+        client._read_response = read_response
 
     def close(self):
         if self.client is not None:

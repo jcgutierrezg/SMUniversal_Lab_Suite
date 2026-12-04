@@ -92,9 +92,9 @@ def build_mode_panel(exp, parent):
                              sticky="w", pady=(6, 0))
 
     # --- integration time ---
-    # Shared control, defined once in core/gui/widgets.py and used here,
-    # in Van der Pauw and in Hall. See that module for what NPLC is and
-    # why 1 is the default rather than merely a middling value.
+    # Shared control, defined once in core/gui/widgets.py and used by
+    # every tab that sets an integration time. See that module for what
+    # NPLC is and why 1 is the default rather than merely a middling value.
     exp.nplc_var, exp.nplc_combo = nplc_row(frame, 5, owner=exp)
 
     # --- overvoltage protection -------------------------------------

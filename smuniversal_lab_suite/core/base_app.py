@@ -199,11 +199,14 @@ class LabApp:
     Two collaborators are handed in rather than imported:
 
     `registry`
-        Which drivers exist. Importing it here was the last violation of
-        the one-way dependency rule - the registry imports all seven
-        driver modules, so `core` reaching for it made core depend on
-        drivers. The default argument keeps `main.py` unchanged while
-        letting a test hand over a registry holding one fake.
+        Which drivers exist. Reaching for it was the last violation of
+        the one-way dependency rule - the registry imports every driver
+        module, so `core` reaching for it made core depend on drivers.
+        Injection confines that, for the window, to one line: the
+        default, imported at the top of this module, keeps the launcher
+        (`core/launcher.py`) simple while letting a test hand over a
+        registry holding one fake. (The checkup, which exists to commission
+        real drivers, imports the registry itself.)
 
     `ownership`
         Who is allowed to command which instrument. Shared across every
@@ -753,14 +756,11 @@ class LabApp:
         # it passes every requirement below and is still the wrong
         # instrument for a tab that works in microamps.
         #
-        # Asked FIRST, because its text is the instrument's own and is
-        # true in every window. The capability refusal below ends by
-        # recommending IV sweep and Fixed Source, which take anything
-        # that carries the measurement - and a multimeter, which both of
-        # those refuse by its caveat, was being sent there by it. For
-        # every instrument before the meter the order made no
-        # difference: a supply passes the capability checks, and a load
-        # and the 487 declare no caveats.
+        # Asked FIRST, because its text is the instrument's own. For
+        # every instrument the order makes no difference today: a supply
+        # passes the capability checks, a load and the 487 declare no
+        # caveats, and a meter declares none but fails the capability
+        # every window asks for.
         described = self.experiment.ROLES.get(role, role)
         unaccepted = self.experiment.unaccepted_caveats(role, driver)
         if unaccepted:
@@ -774,8 +774,26 @@ class LabApp:
                 f"an instrument without that limitation instead.")
 
         required = (self.experiment.ROLE_REQUIRES or {}).get(role, ())
+        # What every experiment asks of this role. Missing one of those,
+        # the usual advice - try an IV sweep or a fixed-source trace -
+        # would send the operator to a window that refuses it too.
+        # Read off the root of the experiment's class tree - the
+        # `Experiment` base - rather than imported, which would make the
+        # app shell depend on the experiments package.
+        root = [c for c in type(self.experiment).__mro__
+                if "ROLE_REQUIRES" in c.__dict__][-1]
+        everywhere = (root.ROLE_REQUIRES or {}).get(role, ())
         for capability in required:
             asks = getattr(driver, f"supports_{capability}", None)
+            if (asks is None or not asks()) and capability in everywhere:
+                raise InstrumentUnsuitable(
+                    f"{type(driver).DISPLAY_NAME} cannot be used as the "
+                    f"'{described}' for {type(self.experiment).__name__}.\n\n"
+                    f"Every experiment here needs an instrument that "
+                    f"supports {capability.replace('_', ' ')} in this "
+                    f"role, and this one declares that it does not - it "
+                    f"has nothing it can be told to hold. No window in "
+                    f"the suite takes it as the '{described}'.")
             if asks is None or not asks():
                 raise InstrumentUnsuitable(
                     f"{type(driver).DISPLAY_NAME} cannot be used as the "
@@ -1146,7 +1164,7 @@ class LabApp:
             return []
         prefix = f"{sample_name}_"
         return [os.path.join(self.storage_path, name) for name in entries
-                if name.startswith(prefix) and name.endswith((".csv", ".txt"))]
+                if name.startswith(prefix) and name.endswith(".csv")]
 
     def _ask_summary_collision(self, sample_name, count, when):
         """The three-way question. Returns 'same', 'separate' or

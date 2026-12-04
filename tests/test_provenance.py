@@ -24,10 +24,15 @@ from smuniversal_lab_suite.core.provenance import (
     head_commit,
 )
 
-# The identity strings of every instrument in this lab, verbatim from
-# their 2026-08-18 checkups. Five vendors, five shapes - which is the
-# reason `firmware_from_idn` reports what it finds rather than parsing
-# a grammar that does not exist.
+# Identity strings recorded at the bench, verbatim. The first eight are
+# from the earliest checkups, 2026-08-18 onward; the rest are from later
+# checkup reports, each named beside it (checkups/ is the bench's own
+# record and is not tracked in git). Many vendors, many shapes - which
+# is the reason `firmware_from_idn` reports what it finds rather than
+# parsing a grammar that does not exist.
+#
+# The 236 and 487 are not here: they have no *IDN?, so there is no
+# reply of this kind to record.
 REAL_IDNS = [
     ("Keithley2401",
      "KEITHLEY INSTRUMENTS INC.,MODEL 2401,4084766,"
@@ -52,18 +57,42 @@ REAL_IDNS = [
     # Its 2026-09-16 checkup recorded firmware as null for this reason.
     ("MulticompPro7213200",
      "Multicomp Pro 72-13200 V3.30 SN:00028215", "V3.30"),
+    # checkups/20261119/checkup_Keithley2400_20261119_122347.json
+    ("Keithley2400",
+     "KEITHLEY INSTRUMENTS INC.,MODEL 2400,0797936,"
+     "C22   May 21 2001 08:33:10/A02  /H/H",
+     "C22   May 21 2001 08:33:10/A02  /H/H"),
+    # checkups/20261201/checkup_Keithley6485_20261201_131712.json
+    ("Keithley6485",
+     "KEITHLEY INSTRUMENTS INC.,MODEL 6485,1120259,"
+     "B04   Jun 20 2006 16:11:55/A02  /E",
+     "B04   Jun 20 2006 16:11:55/A02  /E"),
+    # checkups/20261201/checkup_Keysight34401A_20261201_142239.json
+    ("Keysight34401A", "HEWLETT-PACKARD,34401A,0,11-5-3", "11-5-3"),
+    # checkups/20261118/checkup_KeysightB2987A_20261118_142021.json
+    ("KeysightB2987A",
+     "Keysight Technologies,B2987A,MY54320335,2.0.1608.8800",
+     "2.0.1608.8800"),
+    # checkups/20261117/checkup_MulticompProMP710772_20261117_142349.json
+    ("MulticompProMP710772", "MP710772 V1.14 SN:0000023205", "V1.14"),
+    # checkups/20261117/checkup_TDKLambdaZ36_24_20261117_171604.json
+    ("TDKLambdaZ36_24", "TDK-LAMBDA,Z36-24,817A137-0013,2.231", "2.231"),
+    # checkups/20261109/checkup_AimTTiTSX1820P_20261109_154936.json
+    ("AimTTiTSX1820P", "THURLBY-THANDAR,TSX1820P,0,1.20", "1.20"),
+    # checkups/20261109/checkup_AimTTiTSX3510P_20261109_160530.json
+    ("AimTTiTSX3510P", "THURLBY-THANDAR,TSX3510P,0,1.20", "1.20"),
 ]
 
 
-def test_every_instrument_in_this_lab_reports_its_firmware(check):
-    """Every one, against the strings they actually send.
+def test_every_recorded_identity_reports_its_firmware(check):
+    """Every reply in `REAL_IDNS`, against the strings they actually send.
 
     Written from the real replies rather than from the SCPI standard,
-    because two of them do not follow it. The 2401's fourth field is a
-    firmware revision with a build date welded on, and the U2722A's
-    starts with an `R`, so a parser expecting a bare dotted version
-    would drop both - the two oldest instruments on the bench, and the
-    ones whose firmware is least likely to be revisited.
+    because several of them do not follow it. The 2401's fourth field
+    is a firmware revision with a build date welded on - the 2400 and
+    6485 answer the same way - and the U2722A's starts with an `R`, so
+    a parser expecting a bare dotted version would drop them all: old
+    instruments, whose firmware is the least likely to be revisited.
     """
     for name, idn, expected in REAL_IDNS:
         check(f"{name}: {expected}", firmware_from_idn(idn) == expected,

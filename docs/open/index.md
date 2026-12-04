@@ -9,7 +9,7 @@ State, not reference. Short, high churn, and some of it generated.
 
 | Note | Kind |
 |---|---|
-| [checkup-owed](checkup-owed.md) | generated from git history |
+| [checkup-owed](checkup-owed.md) | generated from the drivers' code fingerprints |
 | [Known technical debt](technical-debt.md) | hand-written |
 
 **Only what is open belongs here.** A page that has become mostly

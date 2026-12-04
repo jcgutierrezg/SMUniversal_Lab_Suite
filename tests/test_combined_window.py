@@ -673,8 +673,8 @@ def test_tab_labels_are_short_enough_to_read(check):
 
 
 def test_experiment_of_finds_the_other_tab(check):
-    """How Wave 5c's Rs handoff will reach across without going through
-    the notebook."""
+    """How the Rs handoff (Wave 5c) reaches across without going
+    through the notebook."""
     root, app = make_app()
     try:
         check("finds Van der Pauw",

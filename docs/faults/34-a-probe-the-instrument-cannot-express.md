@@ -72,7 +72,8 @@ that quotes 1e-06 A while the instrument was handed 73 µA is a report
 somebody will quote later.
 
 Where a floor cannot be derived, say so rather than proceeding quietly.
-Most drivers declare their sub-count behaviour `unmeasured` - the
+Most drivers declare at least one axis's sub-count behaviour
+`unmeasured` in their `SUB_COUNT_LEVELS` - the
 contract ledger in `tests/test_driver_contract.py` records which - and
 the checkup raises a warning on each. One bench measurement per
 instrument closes it, and until then a clean report on those models
@@ -80,10 +81,10 @@ still means *none observed*.
 
 ## Status
 
-Code closed; the bench fact is open. The 2026-08-25 U2722A report
-carries `bench_result: fail` and stands until the checkup is run again
-against the hardware. See
-[technical debt](../open/technical-debt.md).
+Closed. The 2026-08-25 U2722A report carried `bench_result: fail` until
+the checkup was run again against the hardware; it has since passed
+(2026-09-04, and again in later rounds), and the
+[U2722A note](../instruments/keysight-u2722a.md) now records a pass.
 
 ## Evidence
 

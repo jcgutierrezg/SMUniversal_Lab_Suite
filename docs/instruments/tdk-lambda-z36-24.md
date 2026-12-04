@@ -9,9 +9,9 @@ maintenance: active
 
 # --- bench facts: hand-written, and the schema requires them -------------
 bench_ever: true
-last_bench: 2026-11-17
-bench_notes: "2026-11-17 checkup at 63d72e860255 (17:16) on COM7, nothing attached: 49 pass, 5 warn, 0 fail, 2 skip. The error probe CURR 30 came back -222 with errors enabled by reset(); 1 V read 1.0003 V, 0 A, CV. The warnings are the four untrusted readbacks (setpoints and trip) and a burst check that answered 10 of 10 unpaced against the declared 50 ms. The driver was written from the Z+ manual and two probe sittings with tools/bench_z36.py on 2026-11-17, on COM7 with nothing attached: 03e6c87b81b2 (checkups/20261117/bench_Z36-24_20261117_150156.md) and f953dd6cc2c6 (bench_Z36-24_20261117_151543.md)"
-bench_code: "2acc553b9691"
+last_bench: 2026-12-04
+bench_notes: "2026-12-04 fleet round at 4550ac5c98d9 (17:59) on COM7, nothing attached: 53 pass, 1 warn, 0 fail, 2 skip. The four readbacks pass, trusted on the 2026-12-04 front-panel evidence. The warning is the burst check answering 10 of 10 unpaced against the declared 50 ms"
+bench_code: "d169ac5050ed"
 bench_result: pass
 bench_result_note: null
 bench_revalidated: null
@@ -151,7 +151,9 @@ about 0.26 s - all with nothing attached. `SETTLING_S` is 0.5 s.
   output going on, because the register clears when the cause does.
   The supply also files 320-327 in the error queue.
 - **Writes are paced 50 ms.** Not measured either way; the probe left at
-  least 150 ms after every write. The first checkup can try less.
+  least 150 ms after every write. The first checkup's burst check
+  showed the link survives unpaced writes but not that every write
+  landed, so 50 ms stays (see below).
 - **The setpoint readback is not trusted yet.** A value set at the front
   panel has to be read back over the bus first, as was done for the
   TSX-Ps.
@@ -178,6 +180,23 @@ attached (`checkups/20261117/checkup_TDKLambdaZ36_24_20261117_171604.md`):
   so the 50 ms pause stays until a check that reads the settings back.
 - **Skipped:** the sign of a sourced current and the current limit
   clamping. Both need a load.
+
+## Readbacks against the front panel, 2026-12-04
+
+Output off. 3.45 V, 1.23 A and a 12.3 V trip set at the front panel
+(PREV and the encoders; PROT, Voltage encoder, Current encoder for the
+trip), then asked in `tools/scpi_console.py`
+(`checkups/20261204/TDK scpi.txt`):
+
+| Query | Reply |
+|---|---|
+| `VOLT?` | `03.4538` |
+| `CURR?` | `01.2253` |
+| `VOLT:PROT:LEV?` | `12.30` |
+
+None is a value the bus had sent, and the two setpoints are finer than
+the display shows - the queries read the instrument.
+`SETPOINT_READBACK_TRUSTED` and `OVP_READBACK_TRUSTED` are set.
 
 ## Not done yet
 

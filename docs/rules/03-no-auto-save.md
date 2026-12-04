@@ -24,6 +24,9 @@ this order:
 Copy ticked → Calc  |  Save snapshot → CSV  |  Delete ticked  |  Clear all
 ```
 
+The first reads "Copy ticked → Plot" where the experiment derives
+nothing to calculate (IV sweep, Fixed Source).
+
 **Saving is a snapshot, and the button says so.**
 A save writes *everything* in the store and leaves it there, so pressing
 Save twice writes the earlier runs again. That overlap is the design,
@@ -64,8 +67,8 @@ them onto every sample in the table would invent results for samples
 never calculated.
 
 **Known cost, accepted deliberately:** an unsaved run exists only in
-memory. `has_unsaved_runs()` drives a confirmation on close and on Clear
-all, but a crash or power cut loses unsaved work. If that ever bites,
+memory. `RunStore.has_unsaved` drives a confirmation on close (read
+through `LabApp.unsaved_state()`) and on Clear all, but a crash or power cut loses unsaved work. If that ever bites,
 the fix to offer is a quiet session-recovery file written as runs
 complete and deleted on successful save — crash safety without clutter,
 since it never accumulates. Not built, because it was not asked for.

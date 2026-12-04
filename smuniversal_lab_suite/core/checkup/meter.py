@@ -159,12 +159,13 @@ class MeterCheckup(CheckupBase):
                     ", ".join(driver.measure_functions()) or
                     "declares nothing measure() reports")
 
-        caveats = driver.ROLE_CAVEATS or {}
-        self.record(1, "offered to experiments by invitation",
-                    "pass" if caveats else "fail",
-                    ", ".join(sorted(caveats)) if caveats else
-                    "no caveat declared - IV sweep and Fixed Source would "
-                    "accept a meter as their source")
+        self.record(1, "refused as an experiment's source",
+                    "fail" if driver.supports_setting_a_level() else "pass",
+                    "declares a level it can be told to hold - every "
+                    "window would accept it as its source"
+                    if driver.supports_setting_a_level() else
+                    "nothing it can be told to hold, so every window "
+                    "refuses it at Connect")
 
         menu = driver.NPLC_CHOICES
         span = driver.NPLC_RANGE

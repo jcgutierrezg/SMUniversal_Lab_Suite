@@ -58,7 +58,8 @@ A driver can name error codes an output-off command cannot raise, with
 the reason, in `ERRORS_NOT_FROM_OUTPUT_OFF`. `confirm_output_off()`
 notes those entries in the log and the shutdown detail, and confirms
 the shutdown if nothing else is in the queue. The GSM-20H10 and the
-2401 name `824`, a range refusal; switching the output off sends no
+2401 name `824` (the 2401's entry now sits on `Keithley2400Series`, so
+the 2400 names it too), a range refusal; switching the output off sends no
 range. Every other code still makes the shutdown uncertain, and so does
 `824` from a driver that has not named it.
 
@@ -68,8 +69,10 @@ check, and the shutdown check had come to depend on it.
 
 ## Status
 
-Closed in the change that adds `ERRORS_NOT_FROM_OUTPUT_OFF`. The GSM-20H10
-and 2401 need a checkup on the new driver code.
+Closed in the change that adds `ERRORS_NOT_FROM_OUTPUT_OFF`. The 2401
+has been checked on the new driver code (2026-11-19); the GSM-20H10's
+last checkup (2026-11-09) predates it. See
+[checkup owed](../open/checkup-owed.md).
 
 ## Evidence
 

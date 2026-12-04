@@ -9,9 +9,9 @@ maintenance: active
 
 # --- bench facts: hand-written, and the schema requires them -------------
 bench_ever: true
-last_bench: 2026-11-09
-bench_notes: "2026-11-09 fleet round at 0472d2481f13, the 15:49 run at GPIB 3, nothing attached: 45 pass, 2 warn, 0 fail, 16 skip. The three readback warnings of 2026-10-14 are gone - the source-voltage range, the measure-current range and the compliance surviving a ranging sequence now pass, since its readbacks were trusted on the 2026-10-15 bench evidence. Burst check 10 of 10 on bursts of up to 15 writes. 77.6 ms a reading at fast integration. Both warnings are the unmeasured source-voltage floor"
-bench_code: "a0974991fb83"
+last_bench: 2026-12-04
+bench_notes: "2026-12-04 fleet round at 4550ac5c98d9 (18:06) at GPIB 3, nothing attached: 48 pass, 0 warn, 0 fail, 15 skip. No warnings: the voltage floor was declared on 2026-12-03"
+bench_code: "f28fafb61f2e"
 bench_result: pass
 bench_result_note: null
 bench_revalidated: null
@@ -396,11 +396,13 @@ That −29 nA is the 0 V setting itself: about −2.0 mV across 67.9 kΩ.
 
 Positive settings land about 2 mV low and negative ones about 1.7 mV
 high, so the magnitude is short by roughly that on either side, and the
-current follows the commanded sign only from about ±2 mV. This is the
-voltage-axis floor question the fleet has parked
-([plan](../plan.md)): a refusal below the floor would stop a fine
-sweep at its first point near zero, so nothing is declared here; the
-measurement is recorded for that decision.
+current follows the commanded sign only from about ±2 mV. Declared
+on 2026-12-03 as 25250 counts of the source range (50.5 V / 25250 =
+2 mV): the driver refuses a level below ten counts, 20 mV on the 50 V
+range and 200 mV on the 500 V range. It matters more here than on any
+other instrument, because nothing in the 487 measures a voltage: a run
+records the level it commanded, so a sub-floor point would be saved
+with whatever sign the offset gave it.
 
 ## Open questions
 
@@ -412,6 +414,3 @@ correction is decided against. What is left:
   sample from there. Not measured, and not planned: there is no
   interlock or closed fixture here, and runs above 50 V go through the
   high-voltage warning instead.
-- **The voltage floor**, measured above and left undeclared, waits on
-  the fleet-wide decision about voltage-axis floors in the
-  [plan](../plan.md).

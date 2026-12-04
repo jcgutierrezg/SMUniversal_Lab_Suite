@@ -81,9 +81,9 @@ def build_calc_panel(exp, parent):
 
     # One status line, carrying the result's provenance, its staleness,
     # and any note from the solver. One label rather than several: the
-    # 4PP panel showed that a second line can push a window
-    # past the 1000 px ceiling `test_layout.py` enforces, and this
-    # column already carries a table above it.
+    # 4PP panel showed that a second line can push a window past the
+    # height budget `test_layout.py` enforces (`MAX_HEIGHT`, 860 px),
+    # and this column already carries a table above it.
     exp.calc_status_var = tk.StringVar(value="")
     exp.calc_status_label = ttk.Label(
         frame, textvariable=exp.calc_status_var, style="Hint.TLabel",

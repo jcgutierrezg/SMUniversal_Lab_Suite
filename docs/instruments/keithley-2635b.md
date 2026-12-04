@@ -9,9 +9,9 @@ maintenance: active
 
 # --- bench facts: hand-written, and the schema requires them -------------
 bench_ever: true
-last_bench: 2026-11-09
-bench_notes: "2026-11-09 fleet round at 0472d2481f13, the 15:44 run: 75 pass, 3 warn, 0 fail, 4 skip - the same as 2026-09-16. Burst check 10 of 10 on bursts of up to 15 writes, slowest reply 18 ms. Warnings: the unmeasured source-voltage floor twice, and the power limit read back as 0 W, a readback never checked against a known value"
-bench_code: "9e0e0ae0013a"
+last_bench: 2026-12-04
+bench_notes: "2026-12-04 fleet round at 4550ac5c98d9 (17:57) at GPIB 27, nothing attached: 78 pass, 1 warn, 0 fail, 3 skip. The warning is the power-limit readback, still untrusted: inconclusive at the 2026-12-04 bench, where -1 W read back as 1 W"
+bench_code: "a9075240bb70"
 bench_result: pass
 bench_result_note: null
 bench_revalidated: null
@@ -230,7 +230,7 @@ drivers here.
 
 ### 2026-09-14 - commissioning round: clean
 
-The record this instrument's `last_bench` now points at. Run at commit
+The record this instrument's `last_bench` pointed at until 2026-09-16. Run at commit
 `702023916de6`, fingerprint `068e3c754fd9`: **72 pass, 3 warn, 0 fail,
 4 skip**, first attempt.
 
@@ -264,6 +264,10 @@ into 9958 Ω, 1 PLC, each reading taken after the output settles.
 | current, 100 µA range | 6.1 nA | −8 nA |
 | voltage, 2 V range | 30.5 µV | −42 µV |
 
+**Declared 2026-12-03:** the voltage axis refuses below ten counts of
+the active source range, at 65536 counts per range - 0.31 mV on the 2 V
+range.
+
 **The current crossing moved with the offset.** The offset was about
 −5 nA on 2026-09-01 and on a run earlier the same day, with the crossing
 at 3.05 nA; by the afternoon it was −8 nA and the crossing one halving
@@ -295,7 +299,7 @@ Descriptive measurements from the round of 2026-09-04, run at commit
 into `last_bench` / `bench_code` / `bench_result`: the readback fix that
 followed changed `smuniversal_lab_suite/drivers/base_smu.py`, which every driver's
 fingerprint covers, so this round no longer describes the code that is
-running. A fresh round is owed once the driver work lands.
+running. A fresh round was owed once the driver work landed.
 
 | Measured | Value |
 |---|---|
@@ -463,13 +467,20 @@ limits (see Bench findings), so an agreement there is a pass.
 power limit is still a warning: the instrument accepted 3000 W, and a
 query answering a write it accepted proves nothing either way.
 
+2026-12-04 asked again with the tool's leg below the minimum
+(`checkups/20261204/2635B readback.txt`): it took 3000 W again, then a
+write of −1 W with no error, and the query answered 1. A query echoing
+the write would have said −1, so the instrument stored something; but
+1 W is the write's magnitude, so it does not tell a stored setting from
+the last write either. Inconclusive, and the flag stays False. Both
+compliances verified again (`1101 Parameter too big`, the surviving
+value reported).
+
 ## Open questions
 
 - **The 100 pA measure range is unreachable from the app.** Fixing it
   needs a `measure_current_ranges` field on `SMULimits` and a dropdown
   to feed from it — a shared-layer change wanting its own wave.
-- **The driver has changed since 13 August** (Wave 6d added per-axis
-  ranging hooks) and has not been re-checked. See [checkup-owed](../open/checkup-owed.md).
 - **The 2600B reset table is not yet transcribed** into
   [the manual extracts](../reference/manuals/index.md), so the table above is
   reconstructed from the driver and the decision record rather than

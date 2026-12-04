@@ -49,8 +49,8 @@ an integration time and an input resistance, each read back.
 A load is **not** a `BaseSMU` subclass, and the reason is not tidiness:
 `issubclass(load, BaseSMU)` would be true, so any guard written against
 that would wave it through in the dangerous direction. The same holds
-for a supply. The registry keeps `KNOWN_SMUS`, `KNOWN_LOADS` and
-`KNOWN_SUPPLIES` separate and identifies from the union, so the SMU
+for a supply. The registry keeps `KNOWN_SMUS`, `KNOWN_LOADS`,
+`KNOWN_SUPPLIES` and `KNOWN_METERS` separate and identifies from the union, so the SMU
 contract suites are never asked to grade a load or a supply against
 questions that do not apply to it.
 
@@ -129,8 +129,10 @@ Source accept it, because both already record the commanded level where
 no measurement of it exists, and the four-contact windows do not.
 `measure()` returns None for the sourced quantity, and
 `MEASURES_SOURCED_QUANTITY = False` tells the checkup that None is the
-answer. Both live on the driver for now, so that no other instrument's
-checkup went stale for it - see [technical debt](../open/technical-debt.md).
+answer; every other instrument inherits `True` from `BaseInstrument`,
+read through `supports_measuring_the_sourced_quantity()`. Whether the
+four-contact windows should take the programmed current, which would
+let the 236 run Van der Pauw and Hall, was decided on 2026-12-03: no.
 
 ## A meter sets nothing
 
@@ -162,15 +164,14 @@ always succeeds - every exit path calls it on every instrument. The
 shared base was not edited to make room, so adding the fleet staled no
 other instrument's checkup.
 
-It is refused by every experiment through a caveat, `measures_only`,
-for the reason a supply is refused by most: IV sweep and Fixed Source
-require nothing of their `source` role, because a load has to pass, and
-on declarations alone they would take a meter and fail at Run. Strictly
-that is a capability rather than a caveat; it becomes one at the next
-round that edits the shared base (see
-[technical debt](../open/technical-debt.md)). The connection check asks
-the caveat first, so the operator reads "it is a meter" in every
-window rather than advice to try an IV sweep.
+It is refused by every experiment by capability. Every experiment's
+`source` role requires `supports_setting_a_level()` - can the
+instrument be told to hold a level of anything - which `BaseInstrument`
+derives from `SOURCE_FUNCTIONS`, and a meter's is empty. A load and a
+supply pass, because to them a source function is the quantity they
+regulate at. Because every window asks it, the refusal says that no
+window takes the instrument in that role, rather than suggesting an IV
+sweep.
 
 The role a meter is *for* - a voltmeter beside an SMU in the
 four-contact tabs, or a picoammeter in series with a source - will be
@@ -196,8 +197,9 @@ is a heater left on in an empty lab.
 It goes through `confirm_pid_off()` rather than `pid_off()`. The board
 never acknowledges a command, so a write that returned cleanly is not
 evidence a heater stopped; the confirmation waits for a status line the
-board broadcast **after** the OFF, reporting a state that is not
-`HEATING` or `COOLING`. Anything else is `UNCERTAIN` and the operator
+board broadcast **after** the OFF, reporting `IDLE`. Anything else -
+still `HEATING` or `COOLING`, `FAULT`, or a state a later firmware adds -
+is `UNCERTAIN` and the operator
 gets a modal warning telling them to switch the stage off at the
 controller itself. The bare `pid_off()` stays for the panel's OFF
 button, where somebody is watching the readout.

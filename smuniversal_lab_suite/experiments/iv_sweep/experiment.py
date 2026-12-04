@@ -17,14 +17,16 @@ and what's left is Basic; the sequencing code doesn't change either way.
 Sequence per sweep:
     1. Configure source function, compliance and range for the mode
     2. Output ON (skipped if a bias hold already has it on)
-    3. Fire the instrument's own linear sweep into its buffer
+    3. Start the sweep into a buffer - stepped from the PC by the driver
+       (`sweep_kind` "software"), or the instrument's own sweep on a
+       driver that declares "hardware"
     4. Poll the buffer until every point has landed
     5. Read back the sourced levels and the measured values
     6. Fit a line, derive resistance and R²
     7. Output OFF (skipped if a bias hold should keep it on)
 
 Deviations from the originals are marked `# DEVIATION` and listed in
-docs/rules/07-run-is-a-transaction.md. The significant one is step 4.
+docs/experiments/iv-sweep.md. The significant one is step 4.
 """
 import datetime
 import time
@@ -59,6 +61,7 @@ from smuniversal_lab_suite.core.progress import (
 )
 from smuniversal_lab_suite.core.ranges import RangePlan
 from smuniversal_lab_suite.core.run_store import Run
+from smuniversal_lab_suite.core.validation import whole_number
 from smuniversal_lab_suite.experiments.base_experiment import Experiment
 
 from .iv_math import EQUATIONS, fit_sweep
@@ -311,12 +314,12 @@ class IVSweepExperiment(Experiment):
                 "Start and stop must differ.\n\n"
                 "Use Van der Pauw or Hall for single-point measurements.")
 
-        try:
-            points = int(float(self.points_var.get()))
-        except Exception:
-            raise ValueError("Points must be a whole number.") from None
-        if points < 2:
-            raise ValueError("A sweep needs at least 2 points.")
+        # `whole_number` refuses 10.7 rather than truncating it to 10:
+        # a count the operator did not type is a sweep they did not ask
+        # for (house rule 6).
+        points = whole_number(
+            self.points_var.get(), "Points", minimum=2,
+            reason="A sweep needs at least two points.")
 
         try:
             delay = float(self.delay_var.get())
@@ -327,12 +330,7 @@ class IVSweepExperiment(Experiment):
 
         start_delay = self.parse_start_delay()
 
-        try:
-            repeats = int(float(self.runs_var.get()))
-        except Exception:
-            raise ValueError("Repeats must be a whole number.") from None
-        if repeats < 1:
-            raise ValueError("Repeats must be at least 1.")
+        repeats = whole_number(self.runs_var.get(), "Repeats", minimum=1)
 
         try:
             compliance = float(parse_si(self.compliance_var.get()))
@@ -392,12 +390,7 @@ class IVSweepExperiment(Experiment):
 
     def _periodic_params(self):
         """Read and validate the periodic form. Raises ValueError."""
-        try:
-            cycles = int(float(self.cycles_var.get()))
-        except Exception:
-            raise ValueError("Cycles must be a whole number.") from None
-        if cycles < 1:
-            raise ValueError("Cycles must be at least 1.")
+        cycles = whole_number(self.cycles_var.get(), "Cycles", minimum=1)
 
         try:
             period = float(self.period_var.get())
@@ -919,9 +912,9 @@ class IVSweepExperiment(Experiment):
             smu.set_voltage_protection(params["ovp"])
 
         # Stamp which mechanism will run the sweeps. Taken from the
-        # driver rather than assumed, so a run saved from a 2611A and one
-        # saved from a point-by-point instrument are told apart in the
-        # file, not just on screen.
+        # driver rather than assumed, so a run swept by the instrument's
+        # own timebase and one stepped point by point from the PC are
+        # told apart in the file, not just on screen.
         params["sweep_kind"] = smu.sweep_kind()
 
     def _energise(self, smu):
@@ -1128,11 +1121,12 @@ class IVSweepExperiment(Experiment):
         the buffer. Short sweeps could read a partly-filled buffer and
         silently return fewer points than requested.
 
-        Polling the buffer count removes the guess. On a TSP instrument
+        Polling the buffer count removes the guess. On a hardware sweep
         the query may not answer until the sweep has finished anyway,
         since commands are processed in order - which is fine, and is
-        itself a real completion signal. Either way the loop exits on
-        the instrument's own count reaching the requested points.
+        itself a real completion signal. On a software sweep the count
+        is the driver's worker's. Either way the loop exits on the
+        sweep's own count reaching the requested points.
 
         The timeout is a backstop against an instrument that stalls, not
         a duration estimate; it is deliberately several times the

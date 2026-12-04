@@ -1,23 +1,19 @@
-import pytest
-
-pytestmark = [pytest.mark.gui]
-
-
 """Cross-driver contract: what every driver must do, and a signed-off
 record of where they legitimately differ.
 
 WHY THIS EXISTS
 ---------------
 Drivers are the one place in this codebase where the same idea gets
-written five times. That is deliberate - three SCPI dialects and a TSP
-one genuinely cannot share an implementation - but it means a change to
-one driver leaves four behind, silently. The originals died of exactly
+written once per instrument. That is deliberate - several SCPI dialects,
+TSP and Keithley's older device-dependent commands genuinely cannot
+share an implementation - but it means a change to one driver leaves
+the others behind, silently. The originals died of exactly
 this: six drifting copies of LabeledEntry, and function families
 suffixed _2611/_2401 that differed only where somebody had fixed one.
 
 So this file is not "assert all drivers are identical". They aren't, and
-shouldn't be: the 2611A integrates to 25 NPLC where the SCPI boxes stop
-at 10, and only the GSM has overvoltage protection. Demanding parity
+shouldn't be: the TSP instruments integrate to 25 NPLC where the 2400
+family stops at 10, and only the GSM has overvoltage protection. Demanding parity
 would force fake capabilities, which is worse than having none.
 
 WHAT IT DOES INSTEAD
@@ -28,7 +24,7 @@ reality and fails on any disagreement in either direction.
 
 That makes the ledger the thing you have to edit. Add `set_nplc` to a
 new driver and the test fails until the ledger says so. Add a brand-new
-capability to one driver and the test fails for the other four until
+capability to one driver and the test fails for every other one until
 each is either implemented or explicitly recorded as "not supported".
 Either way the decision gets made once, on purpose, rather than
 discovered on the bench a year later.
@@ -52,6 +48,8 @@ The checks, in order:
 import inspect
 import tkinter as tk
 
+import pytest
+
 from smuniversal_lab_suite.core.base_app import LabApp
 from smuniversal_lab_suite.core.transports.null_transport import NullTransport
 from smuniversal_lab_suite.drivers.base_smu import BaseSMU
@@ -62,6 +60,8 @@ from smuniversal_lab_suite.drivers.registry import (
 from smuniversal_lab_suite.experiments.iv_sweep.experiment import (
     IVSweepExperiment,
 )
+
+pytestmark = [pytest.mark.gui]
 
 
 def overrides(cls, name):
@@ -103,8 +103,8 @@ LEDGER = {
         "source_level_floor": True,      # MEASURED 2026-09-01: the sign stops
                                     # following below 3.052e-09 A on the
                                     # 100 uA source range, which is 1e-4/32768
-                                    # - one count. Current axis only; the
-                                    # bench procedure never sources voltage
+                                    # - one count. Voltage 2026-09-11: 61 uV
+                                    # on the 2 V range, 2/32768
         "renders_not_sourced": False,           # default verified harmless: 0 checkup failures, 2026-08-18
         "independent_source_range": True,   # :SOUR:*:RANG confirmed, autorange ON at reset
         "has_measure_range": True,
@@ -122,11 +122,14 @@ LEDGER = {
     "Keithley2400": {
         "compliance_readback": True,    # :SENS:{CURR,VOLT}:PROT?, the 2401's
                                     # queries in the shared dialect.
-                                    # NOT trusted: no bench session on a 2400
-        "range_readback": True,     # the same four :RANG? queries. NOT trusted
+                                    # TRUSTED: a 2400's own bench session,
+                                    # 2026-12-04
+        "range_readback": True,     # the same four :RANG? queries. TRUSTED,
+                                    # same session
         "power_limit_readback": False,   # no power-limit setting on this model
-        "source_level_floor": False,     # UNMEASURED on both axes; the
-                                    # 2401's 32768 counts are that unit's
+        "source_level_floor": True,      # MEASURED 2026-12-04 on a 2400:
+                                    # 6.104e-09 A on 100 uA (1e-4/16384),
+                                    # 6.104e-05 V on 2 V (2/32768)
         "renders_not_sourced": False,    # the 2401's default, same dialect
         "independent_source_range": True,   # :SOUR:*:RANG, as on the 2401
         "has_measure_range": True,
@@ -159,7 +162,8 @@ LEDGER = {
                                     # following below 1.221e-08 A on the
                                     # 100 uA source range, which is 1e-4/8192
                                     # - one count, and the coarsest converter
-                                    # of the five measured. Current axis only
+                                    # of the five measured. Voltage 2026-09-11:
+                                    # 122 uV on the 2 V range, 2/16384
         "renders_not_sourced": False,           # must keep sending it - source.autorangei IS the compliance range
         "independent_source_range": True,   # source.rangeY separate from measure.rangeY
         "has_measure_range": True,
@@ -195,7 +199,8 @@ LEDGER = {
                                     # following below 3.052e-09 A on the
                                     # 100 uA source range = 1e-4/32768, the
                                     # same count the 2401 and the GSM landed
-                                    # on. Current axis only
+                                    # on. Voltage 2026-09-11: 30.5 uV on the
+                                    # 2 V range, 2/65536
         "renders_not_sourced": False,           # must keep sending it - source.autorangei IS the compliance range
         "independent_source_range": True,   # source.rangeY separate from measure.rangeY
         "has_measure_range": True,
@@ -222,7 +227,8 @@ LEDGER = {
                                     # reason this exists. NOT trusted: that
                                     # shows the query answers, not that it was
                                     # checked against a range known
-                                    # independently. The two SOURce range
+                                    # independently - which 2026-12-04 did:
+                                    # TRUSTED. The two SOURce range
                                     # queries are deliberately absent
         "power_limit_readback": False,   # no power-limit setting on this model
         "source_level_floor": True,      # MEASURED 2026-09-01: the sign stops
@@ -230,7 +236,8 @@ LEDGER = {
                                     # 100 uA source range = 1e-4/32768. This
                                     # instrument is also why the PROCEDURE is
                                     # believable - see the driver constant.
-                                    # Current axis only
+                                    # Voltage 2026-09-11: 30.5 uV on the 2 V
+                                    # range, 2/65536
         "renders_not_sourced": True,            # sends nothing: the command resets the compliance (fault 23)
         "independent_source_range": True,   # SOUR:*:RANG confirmed, autorange ON at reset
         "has_measure_range": True,
@@ -309,9 +316,8 @@ LEDGER = {
         "remote_sense_control": True,   # :SENS:REM, and it resets to OFF
         "compliance_trip": True,    # :SENS:CURR:PROT:TRIP?
         "hardware_sweep": False,    # the staircase is documented and
-                                    # deliberately not wired up until this
-                                    # instrument has been on a bench - the
-                                    # GSM's cost three bench-found deviations
+                                    # deliberately not wired up: the lab
+                                    # steps sweeps from the PC (2026-10-15)
     },
     "UndalogicMiniSMU": {
         "compliance_readback": False,   # not a gap in this driver: minismu_py
@@ -357,7 +363,9 @@ LEDGER = {
                                     # from the V and R fields of U0.
                                     # TRUSTED, same session
         "power_limit_readback": False,   # no power-limit setting on this model
-        "source_level_floor": False,     # voltage UNMEASURED; no current source
+        "source_level_floor": True,      # voltage MEASURED 2026-10-15: +/-2 mV
+                                    # on the 50 V range, 50.5/25250. No
+                                    # current source
         "renders_not_sourced": False,    # default: the unsourced current
                                     # axis is AUTO, which the driver
                                     # accepts as "nothing to range"
@@ -385,7 +393,8 @@ LEDGER = {
                                     # range, so the source axes cannot
                                     # be asked. TRUSTED, same session
         "power_limit_readback": False,   # no power-limit setting
-        "source_level_floor": False,     # both axes UNMEASURED
+        "source_level_floor": True,      # MEASURED 2026-12-04 through the
+                                    # load: 1e-4/8192 A, 1.1/2253 V
         "renders_not_sourced": False,    # default: the unsourced source
                                     # axis is AUTO, kept for the other
                                     # source and sent with its B command
@@ -409,7 +418,7 @@ LEDGER = {
                                     # there is none to read back: the
                                     # range's own 20 mA / 1 mA is it
         "range_readback": True,     # :SOUR:VOLT:RANG? and
-                                    # :SENS:CURR:RANG?. NOT trusted
+                                    # :SENS:CURR:RANG?. TRUSTED 2026-12-04
         "power_limit_readback": False,   # no power-limit setting
         "source_level_floor": False,     # voltage UNMEASURED; no current source
         "renders_not_sourced": False,    # default: the unsourced current

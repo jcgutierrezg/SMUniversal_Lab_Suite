@@ -90,8 +90,8 @@ A driver is only *commissioned* while the code that was checked is the
 code that is running. Change the driver and the checkup's answers were
 about software that no longer exists.
 
-That is derived automatically — [checkup-owed](../../open/checkup-owed.md) compares each
-instrument's last checkup date against the repository's own history — so
+That is derived automatically — [checkup-owed](../../open/checkup-owed.md) compares a
+digest of each driver's code against the one recorded at its last checkup — so
 it is never a matter of anyone remembering. If an instrument's page carries
 the warning **"The software for this instrument has changed since it was
 last checked against it"**, that is what it means: the measurement may well be fine,

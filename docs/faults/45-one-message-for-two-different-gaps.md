@@ -4,7 +4,7 @@ fault: 45
 title: "One message standing in for two different gaps"
 ---
 
-# 46. One message standing in for two different gaps
+# 45. One message standing in for two different gaps
 
 ## Symptom
 

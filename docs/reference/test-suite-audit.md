@@ -150,7 +150,7 @@ pytest test_rs_handoff.py test_vdp_calculation.py   →  24 passed
 ```
 
 **This mechanism is loud in one direction and silent in the other**, which
-is why it belongs in this vault rather than in a commit message.
+is why it belongs in these docs rather than in a commit message.
 `test_rs_handoff.py` contains assertions of the *absence* of a dialog —
 "no dialog on a clean transfer", "no warning", "no error". A stolen
 recorder is empty, so those pass, and they pass whether or not the code
@@ -183,7 +183,8 @@ worse than no audit.
 
 ## What was left undone, and why
 
-Recorded in [technical debt](../open/technical-debt.md) rather than acted on. The
+Recorded in [technical debt](../open/technical-debt.md) rather than acted on, and
+removed from there on 2026-12-03 as accepted. The
 short version: the audit set out to find redundancy to remove, found
 none worth defending the removal of, and the honest recommendation was to
 change nothing.

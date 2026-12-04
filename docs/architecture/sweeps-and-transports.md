@@ -11,7 +11,7 @@ not have to know which instrument is underneath.
 ## Sweeps
 
 Some instruments sweep on their own timebase; the rest are stepped from
-the host. `BaseSMU` owns the software sweep, and a driver that has a
+the host. `BaseInstrument` owns the software sweep, and a driver that has a
 hardware one overrides it. `SWEEP_KIND` declares which, and **every run
 records it in the CSV.**
 
@@ -147,18 +147,18 @@ Normal startup still selects and scans `VISA`; the direct adapter is probed only
 after the operator selects **NI GPIB-HS**, and a GPIB-looking address passed to
 `smu_checkup.py` still infers `visa` unless `--transport gpib-hs` is stated.
 That makes a change of hardware stack visible rather than a silent fallback.
-The third-party package is an optional dependency imported at connect time.
+The third-party package is part of every install but imported only at connect time.
 Its current 0.1.0 scope is primary addressing and synchronous write/read/query:
 no secondary addresses, SRQ, serial poll, parallel poll, or multi-controller
 sharing. On Windows, 0.1.0 also needs an explicit IFC pulse after controller
 initialisation before it can issue command bytes; without it a genuine adapter
-returned `NO_BUS`. Basic `*IDN?` communication is bench-proven, while the full
-checkup commissioning remains open in
+returned `NO_BUS`. It has been commissioned on Windows against a B2901A, all
+three checkup tiers; what remains open is listed from
 [Direct NI GPIB-USB-HS transport](direct-gpib-usb-hs.md).
 
 The direct path still has to obey the transport timeout contract. Upstream
 0.1.0 exposes GPIB/USB timeout values only as controller fields, so the adapter
-temporarily changes those fields around `_read(timeout_s)` and the optional
+temporarily changes those fields around `_read(timeout_s)` and the
 dependency is pinned exactly. `clear()` closes and reopens the USB controller
 and sends an IEEE-488 Selected Device Clear; if that recovery fails it marks
 the transport disconnected rather than allowing later checks to look

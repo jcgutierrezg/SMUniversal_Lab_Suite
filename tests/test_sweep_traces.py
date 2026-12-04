@@ -1,11 +1,14 @@
 
 """Sweep and recovery traces. Wave 6c.
 
-Three transitions that 6b left alone, and one it could not reach:
+Transitions that 6b left alone:
 
   * **hardware sweep setup and completion** - a sweep is configured,
     armed, run and read, and the order matters in a way no single
-    command reveals.
+    command reveals. Of the drivers here only the miniSMU still runs
+    its sweep on the instrument (the 2611A and GSM-20H10 have stepped
+    from the PC since 2026-10-15), and its fake records library calls
+    rather than SCPI, so the trace below reads either.
   * **no reconfiguration mid-sweep** - house rule 12 applied to the
     sweep itself. A range change part way through leaves a step in the
     data where the two segments were sourced with different gain and
@@ -16,9 +19,8 @@ Three transitions that 6b left alone, and one it could not reach:
     reports a code once and then keeps reporting it, or one that
     reports nothing because it never drains, makes every downstream
     check meaningless.
-  * **abort uses the command that model accepts** - settled on the
-    bench for the GSM-20H10, where `:ABOR` is rejected with
-    `-113 Undefined header` and `:TRIG:CLE` is the documented route.
+  * **abort reports whether the sweep stopped** - see section C for
+    why it no longer pins a per-model abort spelling.
 
 Software-sweep cancellation is *not* here: `test_sweep_ownership.py`
 covers it from Wave 6a, including the orphan-worker corruption, and
@@ -42,7 +44,40 @@ CONFIG_MARKERS = (
 #: Commands that legitimately appear inside a sweep, and would
 #: otherwise trip CONFIG_MARKERS on a substring.
 SWEEP_EXEMPT = ("swe", "trig", "init", "read", "fetc", "outp", "abor",
-                "trac", "arm", "meas", "nvbuffer", "sweeplinmeasure")
+                "trac", "arm", "meas", "nvbuffer")
+
+
+class _CallNames:
+    """A live, clearable view of a fake client's call names."""
+
+    def __init__(self, calls):
+        self._calls = calls
+
+    def clear(self):
+        self._calls.clear()
+
+    def __iter__(self):
+        return (name for name, _args in self._calls)
+
+    def __len__(self):
+        return len(self._calls)
+
+
+def wire(transport):
+    """What the driver has said to the instrument, or None where the
+    fake keeps no record.
+
+    SCPI fakes keep the strings in `sent`. The miniSMU's fake keeps the
+    library calls the driver made, as `(name, args)` on its client; the
+    names are the miniSMU's wire, and they carry the same words the
+    markers above look for (`set_voltage_range`, `configure_iv_sweep`).
+    """
+    if hasattr(transport, "sent"):
+        return transport.sent
+    calls = getattr(getattr(transport, "client", None), "calls", None)
+    if calls is None:
+        return None
+    return _CallNames(calls)
 
 
 def make(driver_cls, transport_factory):
@@ -109,17 +144,18 @@ def test_arming_never_re_enables_autorange_for_the_sourced_quantity(
     nothing set a source range for it to override.
     """
     driver, transport = make(driver_cls, transport_factory)
-    if not hasattr(transport, "sent"):
+    sent = wire(transport)
+    if sent is None:
         pytest.skip(f"{name}'s fake transport does not record writes")
 
     configured(driver)
-    transport.sent.clear()
+    sent.clear()
     try:
         driver.start_linear_sweep("voltage", 0.0, 1.0, 5, 0.0)
     except (NotImplementedError, RuntimeError) as exc:
         pytest.skip(f"{name}: {exc}")
 
-    offenders = [t for t in transport.sent
+    offenders = [t for t in sent
                  if "autorange" in t.lower()
                  and ("on" in t.lower() or "auto on" in t.lower())
                  and "measure" not in t.lower()]
@@ -138,7 +174,8 @@ def test_nothing_is_reconfigured_once_the_sweep_is_running(
     is allowed to configure, stepping is not.
     """
     driver, transport = make(driver_cls, transport_factory)
-    if not hasattr(transport, "sent"):
+    sent = wire(transport)
+    if sent is None:
         pytest.skip(f"{name}'s fake transport does not record writes")
 
     configured(driver)
@@ -148,7 +185,7 @@ def test_nothing_is_reconfigured_once_the_sweep_is_running(
     except (NotImplementedError, RuntimeError) as exc:
         pytest.skip(f"{name}: {exc}")
 
-    transport.sent.clear()          # arming is over; stepping begins
+    sent.clear()                    # arming is over; stepping begins
     deadline = time.monotonic() + 10.0
     while (driver.sweep_points_ready() < 5
            and time.monotonic() < deadline):
@@ -158,7 +195,7 @@ def test_nothing_is_reconfigured_once_the_sweep_is_running(
     check(f"{name}: the sweep returned points to trust",
           len(measured) > 0, "no data, so the trace proves nothing")
 
-    offenders = [t for t in transport.sent if looks_like_configuration(t)]
+    offenders = [t for t in sent if looks_like_configuration(t)]
     check(f"{name}: nothing reconfigured while the sweep runs",
           not offenders, "; ".join(offenders[:4]))
 
@@ -179,18 +216,19 @@ def test_a_hardware_sweep_is_configured_before_it_is_armed(
     tends to be the former, which is the quiet failure this project
     exists to catch.
     """
-    if driver_cls.SWEEP_KIND != "hardware":
+    driver, transport = make(driver_cls, transport_factory)
+    if driver.sweep_kind() != "hardware":
         pytest.skip(f"{name} steps its sweep from the host")
 
-    driver, transport = make(driver_cls, transport_factory)
-    if not hasattr(transport, "sent"):
+    recorded = wire(transport)
+    if recorded is None:
         pytest.skip(f"{name}'s fake transport does not record writes")
 
     configured(driver)
-    transport.sent.clear()
+    recorded.clear()
     driver.start_linear_sweep("voltage", 0.0, 1.0, 5, 0.0)
 
-    sent = transport.sent
+    sent = list(recorded)
     if not sent:
         # A simulated instrument has no wire to inspect. Skipped rather
         # than failed: there is no ordering to get wrong.
@@ -202,13 +240,18 @@ def test_a_hardware_sweep_is_configured_before_it_is_armed(
                 return i
         return None
 
-    setup_at = first_index(lambda t: "swe" in t and "abor" not in t)
-    trigger_at = first_index(
-        lambda t: t.startswith("init") or ":init" in t
-        or "sweeplinmeasure" in t or "trigger.initiate" in t)
+    def is_trigger(t):
+        return (t.startswith("init") or ":init" in t
+                or "trigger.initiate" in t or t.startswith("execute"))
+
+    setup_at = first_index(
+        lambda t: "swe" in t and "abor" not in t and not is_trigger(t))
+    trigger_at = first_index(is_trigger)
 
     check(f"{name}: the sweep is described before it is started",
           setup_at is not None, f"no sweep setup found in {sent[:6]}")
+    check(f"{name}: the sweep is started", trigger_at is not None,
+          f"no trigger found in {sent[:6]}")
     if setup_at is not None and trigger_at is not None:
         check(f"{name}: setup precedes the trigger",
               setup_at < trigger_at,
@@ -222,7 +265,7 @@ def test_a_hardware_sweep_is_configured_before_it_is_armed(
 # This section used to pin each hardware sweep's abort spelling: `abort`
 # on the 2611A and `TRIG:CLE`, never `:ABOR`, on the GSM-20H10 (bench,
 # 2026-08-14: `:ABOR` is rejected with -113). Both instruments sweep
-# from the PC since 2026-10-15, and abort is BaseSMU's on both.
+# from the PC since 2026-10-15, and abort is BaseInstrument's on both.
 
 
 @pytest.mark.parametrize("name,driver_cls,transport_factory", CASES,

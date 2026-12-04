@@ -6,10 +6,10 @@ the house rule is `docs/rules/10-provenance.md`.
 
 Why this exists
 ---------------
-Every calculation in this suite currently begins by reading strings out
-of entry boxes and ends by writing strings into labels. Between those
-two points the numbers are real, but nothing anywhere records *which
-measurements they came from*. Three failures follow, and all three
+Every calculation in this suite used to begin by reading strings out of
+entry boxes and end by writing strings into labels. Between those two
+points the numbers were real, but nothing anywhere recorded *which
+measurements they came from*. Three failures followed, and all three
 produce a plausible number rather than an error:
 
 * a sheet resistance copied from sample A is calculated against the
@@ -79,7 +79,7 @@ CALCULATION_SCHEMA_VERSION = 1
 #: module declaring its own version - would put the version next to the
 #: equation, which reads better but means `core` importing `experiments`
 #: to collect them, reversing the layering rule - nothing in `core/`
-#: imports from `experiments/` - for a lookup table of seven rows.
+#: imports from `experiments/` - for a lookup table of a few rows.
 #:
 #: **Bump a version when the number a method returns changes for an
 #: input it already accepted.** Not when a docstring is rewritten, not
@@ -144,7 +144,7 @@ def version_of(method):
 
 
 def tag(method):
-    """`'hall_coefficient:1'` - a method name welded to its version."""
+    """`'hall_mobility:1'` - a method name welded to its version."""
     return f"{method}:{version_of(method)}"
 
 
@@ -268,10 +268,10 @@ class UpstreamResult:
     product you cite its part number and its own BOM stays attached to
     it. Paste its screws into your parts list instead and nobody can
     tell afterwards which screws belong to which assembly. Concretely,
-    folding Van der Pauw's four runs into Hall's `sources` would make
-    `require_set()` see Pos1-4 among the eight Hall combinations and
-    refuse them as unexpected, and would leave a header claiming eight
-    Hall voltages came from twelve runs.
+    folding Van der Pauw's runs into Hall's `sources` would make
+    `require_set()` see them among the Hall position/field combinations
+    and refuse them as unexpected, and would leave a header claiming the
+    Hall voltages came from Van der Pauw's runs as well as Hall's own.
 
     `supplies` names the input this result fills - `"sheet_resistance"`
     - so the saved header can say which box the number went into rather
@@ -435,8 +435,8 @@ def validate(calc, *, distinct_runs=False):
     3. every source measurement belongs to the sample being calculated
        (the mixed-sample check);
     4. optionally, that no run is used twice where distinct runs are
-       expected - Van der Pauw's four positions, Hall's eight
-       polarity combinations.
+       expected - Van der Pauw's positions, Hall's position and
+       field-sign combinations.
 
     Note what is *not* checked here: that the source runs completed.
     That is guaranteed structurally rather than by inspection - a run
@@ -513,11 +513,9 @@ def validate(calc, *, distinct_runs=False):
 def require_set(sources, expected, *, what="position"):
     """Check the source set is exactly `expected`.
 
-    Used by Van der Pauw (Pos1-4) and Hall (the eight polarity/position
-    combinations). Written now, in this wave, with tests; wired up in
-    the wave that gives those two experiments their run lifecycle - the
-    same order the validators were built in, before an experiment
-    called them.
+    Used by Van der Pauw (its positions) and Hall (its position and
+    field-sign combinations, `PosC+` and the rest, with
+    `what="both"`).
 
     `expected` is a set of the keys `key_of` produces. Missing and
     duplicated are reported separately because they mean different

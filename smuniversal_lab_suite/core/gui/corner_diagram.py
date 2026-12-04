@@ -83,9 +83,9 @@ def paint_corner_roles(exp, mapping):
     """Recolour and relabel the corners from a {corner: role} mapping.
 
     A role containing "I" is treated as current-carrying, one containing
-    "V" as voltage-sensing. That covers both experiments' notations -
-    Van der Pauw's "I,H"/"V,L" and Hall's plain "I"/"V" - without either
-    having to know about the other's.
+    "V" as voltage-sensing. Both experiments write roles as "I,H",
+    "V,L" and so on - the quantity, then the terminal - but the test
+    needs only the letter, so a plain "I" or "V" works too.
     """
     palette = theme_for(exp.canvas).palette
     # Kept so a mode switch can re-apply the roles rather than reset

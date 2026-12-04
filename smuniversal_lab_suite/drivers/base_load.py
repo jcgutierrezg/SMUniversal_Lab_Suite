@@ -27,9 +27,9 @@ It would inherit a contract half of whose questions are meaningless for
 it, and answer them `False` in a ledger where every other `False` means
 "this model lacks this feature". Worse, `issubclass(load, BaseSMU)`
 would be true, so every guard written against that would wave it
-through in the dangerous direction. Both fleets sit on `BaseInstrument`
-instead; `drivers/registry.py` keeps them in separate lists and
-identifies from the union.
+through in the dangerous direction. Loads and SMUs - like supplies and
+meters - sit on `BaseInstrument` instead; `drivers/registry.py` keeps
+each fleet in its own list and identifies from the union.
 
 The sign convention, which is this file's sharpest edge
 -------------------------------------------------------

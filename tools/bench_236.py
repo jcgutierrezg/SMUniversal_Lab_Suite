@@ -1,18 +1,21 @@
 """
 One sitting with the Keithley 236: the questions its checkup cannot ask.
 
-The checkup passes on the 236 (2026-11-16). What it leaves open is in
-the instrument note's *Open questions*, and each needs a hand on the
-front panel or a resistor across the output. This asks them, in two
-parts, and records what came back.
+Each question needs a hand on the front panel or a resistor across the
+output, which the checkup cannot have. This asks them, in two parts,
+and records what came back. The sittings of 2026-11-16 and 2026-11-17
+answered them; the answers are in the instrument note's *Bench answers*
+sections, and this is how to ask again.
 
     uv run tools/bench_236.py --address GPIB0::16::INSTR
 
+The numbers below are the section headings the report uses.
+
 Part 1 - nothing connected to the output
-  1. The compliance and measurement-range readbacks against the front
-     panel: you set them by hand, it reads `U5` and `U4`. Skippable.
-  2. How long after a reading the unit is ready for the next trigger,
-     from its serial-poll byte - at 0 V, in operate.
+  1.1 The compliance and measurement-range readbacks against the front
+      panel: you set them by hand, it reads `U5` and `U4`. Skippable.
+  1.2 How long after a reading the unit is ready for the next trigger,
+      from its serial-poll byte - at 0 V, in operate.
 
 What `*IDN?` does to it and the line frequency were answered by the
 first sitting (2026-11-16) and are in the instrument note.
@@ -20,14 +23,16 @@ first sitting (2026-11-16) and are in the instrument note.
 Part 2 - a resistor from OUTPUT HI to OUTPUT LO (1 kOhm to 2 MOhm,
 10 kOhm ideal), local sense, and a handheld meter across it. You type
 in the resistor's value, and the meter's reading whenever it asks.
-  4. Does a new level reach the output on `X`, or only at the next
-     trigger? No 236 reading can tell, because every reading is a
-     triggered cycle whose source phase applies the level. This is what
-     decides whether `LEVEL_NEEDS_TRIGGER` can go.
-  5. The same for a compliance, which the manual says needs a trigger
-     in dc operation.
-  6. A short sweep with the extra trigger and without it: the time
-     per point, and whether the readings differ.
+  2   The wiring first: one level, to see the resistor is there and the
+      handheld meter sees it. Part 2 stops here if it does not.
+  2.4 Does a new level reach the output on `X`, or only at the next
+      trigger? No 236 reading can tell, because every reading is a
+      triggered cycle whose source phase applies the level. This is what
+      decides whether `LEVEL_NEEDS_TRIGGER` can go.
+  2.5 The same for a compliance, which the manual says needs a trigger
+      in dc operation.
+  2.6 A short sweep with the extra trigger and without it: the time
+      per point, and whether the readings differ.
 
 Not asked, on purpose: what an overflow looks like. With a fixed range
 the compliance *is* the range (manual 3.6.10, note 1), so a passive

@@ -82,9 +82,9 @@ both.
 ## Status
 
 Closed on the 2401, 2611A, 2635B and B2901A, which now read the limit as
-well as the flag. None of those readbacks is trusted yet; each is
-`unverified` until a bench session compares it against a compliance the
-instrument was known to be holding. Genuinely open on the miniSMU, whose
+well as the flag. None of those readbacks was trusted at first; each was
+`unverified` until a bench session compared it against a compliance the
+instrument was known to be holding, and all four are now `TRUSTED`. Genuinely open on the miniSMU, whose
 vendor library exposes neither.
 
 ## Evidence

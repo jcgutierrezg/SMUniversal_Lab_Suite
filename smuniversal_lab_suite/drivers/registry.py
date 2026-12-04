@@ -19,8 +19,7 @@ Adding a model:
        is the point: it makes you decide what happens to the other
        drivers when this one gains something they lack.
 Nothing in experiments/ changes. Full walkthrough in
-docs/workflow/adding-an-smu.md,
-"Adding the next SMU".
+docs/workflow/adding-an-smu.md.
 
 Four fleets, one lookup
 -----------------------
@@ -127,7 +126,7 @@ KNOWN_SUPPLIES = [
 
 #: Meters: they read one quantity and set nothing. Everything here
 #: implements `BaseMeter`, and every experiment refuses it at Connect
-#: until one has a role for it - see `BaseMeter.ROLE_CAVEATS`.
+#: until one has a role for it - see `BaseMeter`.
 KNOWN_METERS = [
     Keysight34401A,
     # A picoammeter: current only, no source - the 487's ammeter half

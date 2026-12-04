@@ -1,9 +1,10 @@
 """Which addresses reach the dropdown, and what they are called.
 
 The rules are in `core/addresses.py`. The cases below are the actual
-contents of this bench's scan: four GPIB instruments, two USB ones, two
-USB serial ones, a pair of phantom motherboard COM ports and a network
-address that a scan invented.
+contents of this bench's scan: three GPIB addresses, two USB instruments
+and a USB device that is not one, two USB serial ones, a pair of phantom
+motherboard COM ports and a network address that a scan invented. A few
+more serial ports are added to `PORTS` for the naming fallbacks.
 
 Nothing here can make an instrument unreachable - the address box stays
 editable and a typed address is opened as written - so these are about

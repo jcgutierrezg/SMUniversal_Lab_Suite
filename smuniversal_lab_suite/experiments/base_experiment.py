@@ -11,7 +11,7 @@ belongs to the app shell in core/base_app.py and is inherited free.
 
 Adding a panel later is a two-step job: write the builder function, add
 it to PANELS. Adding a whole experiment is a folder in experiments/ plus
-a line in main.py.
+its entries in `WINDOWS` and `DESCRIPTIONS` in core/launcher.py.
 
 On variants: for measurements that grew over time (the IV scripts being
 the case in point), prefer one experiment whose optional features are
@@ -76,16 +76,20 @@ class Experiment:
     # still plugging things in, not after they have committed a sample
     # to it.
     #
-    # Empty by default, which is every experiment that works on
-    # anything carrying a measurement. The ones that declare something
-    # are the ones whose measurement is defined by pushing into a
-    # passive sample.
+    # By default the `source` role asks only that the instrument can be
+    # told to hold a level of something - source it, sink it or
+    # regulate at it - which is every experiment that works on anything
+    # carrying a measurement, and refuses a meter. The ones that ask for
+    # more are the ones whose measurement is defined by pushing into a
+    # passive sample; they repeat this entry first, so a meter is
+    # refused for what it lacks everywhere rather than for the narrower
+    # thing.
     #
     # Deliberately a capability rather than a type. Nothing here knows
     # what an electronic load is, and an instrument that gains the
     # ability - or a second fleet nobody has thought of - is accepted
     # or refused on what it declares.
-    ROLE_REQUIRES = {}
+    ROLE_REQUIRES = {"source": ("setting_a_level",)}
 
     # role key -> caveats this role has accepted.
     #
@@ -179,15 +183,8 @@ class Experiment:
         # The run lifecycle: one state machine, one run ID and one
         # cancellation token per run, and the atomic commit gate that
         # decides whether a run's readings are allowed into run_store at
-        # all. See core/run_control.py.
-        #
-        # Wave 1 builds and tests this; the four existing experiments
-        # still use their own `measuring` flags and are migrated onto it
-        # one at a time in Wave 2, starting with the simplest. That is
-        # deliberate - the review asks for the infrastructure to exist
-        # and be provable before any scientific behaviour changes, so a
-        # bad lifecycle design is found in a unit test rather than in
-        # four half-converted experiments.
+        # all. See core/run_control.py. Every experiment runs on it; the
+        # per-experiment `measuring` flags it replaced are gone.
         self.run_controller = RunController(name=self.CSV_SLUG,
                                             policy=self.COMPLETION_POLICY,
                                             log=app.log,
@@ -839,9 +836,9 @@ class Experiment:
         file can never disagree about which sample a run belongs to.
 
         Superseded by `current_sample_ref()` for anything that needs to
-        say *which* sample rather than what it is called. Kept because
-        Van der Pauw, Hall and the IV sweep still call it; it is
-        retired once they stop.
+        say *which* sample rather than what it is called. Still used
+        here, by the save path and the summary-collision check, where a
+        file name is what is wanted.
         """
         return (self.sample_name_var.get() or "sample").strip().replace(" ", "_")
 
@@ -892,11 +889,10 @@ class Experiment:
         """Sample identifier the calculated results belong to, or None.
 
         None means "this experiment cannot say", and `save_runs()` falls
-        back to matching on the sample name - which is what Van der
-        Pauw, Hall and the IV sweep still do. 4PP overrides it with the
-        identifier off its `DerivedResult`, so its results follow the
-        sample rather than the text box, which is what house rule 10
-        asks for.
+        back to matching on the sample name. An experiment with a
+        calculation overrides it with the identifier off its
+        `DerivedResult`, so its results follow the sample rather than
+        the text box, which is what house rule 10 asks for.
         """
         return None
 
@@ -1151,8 +1147,10 @@ class Experiment:
     def has_unsaved_runs(self):
         """True when the results table holds runs that aren't on disk.
 
-        The app asks before closing on the strength of this. It is the
-        safety net for not auto-saving: without it, closing the window
+        The same answer as `run_store.has_unsaved`, which is what the
+        app's close prompt reads directly (`LabApp.unsaved_state()`
+        says why it does not call this). Together they are the safety
+        net for not auto-saving: without the prompt, closing the window
         after a long measurement would discard it silently.
         """
         return self.run_store.has_unsaved

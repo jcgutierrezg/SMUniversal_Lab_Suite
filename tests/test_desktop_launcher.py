@@ -158,6 +158,46 @@ def test_windows_open_maximised(monkeypatch, check):
           "plotter" in maximised, maximised)
 
 
+def test_the_thread_guard_switch_reaches_a_measurement_window(
+        monkeypatch, check):
+    """`SMULAB_TK_THREAD_GUARD` is documented as the way to run a bench
+    session with the tell-tale on. Until 1.1.17 nothing in the
+    application read it - only the tests called
+    `install_from_environment()` - so setting it did nothing. `launch()` now installs it, and points its
+    log at the window's console."""
+    from smuniversal_lab_suite.core.launcher import IVSweepExperiment
+
+    class Guard:
+        log = None
+
+    class App:
+        def __init__(self, root, _spec):
+            self.lines = []
+
+        def log(self, *args):
+            self.lines.append(" ".join(str(a) for a in args))
+
+    guard = Guard()
+    built = []
+
+    def app_factory(root, spec):
+        built.append(App(root, spec))
+        return built[-1]
+
+    monkeypatch.setattr(launcher, "install_from_environment", lambda: guard)
+    monkeypatch.setattr(tk.Tk, "mainloop", lambda root, *_a: root.destroy())
+    monkeypatch.setattr(launcher, "LabApp", app_factory)
+    monkeypatch.setattr(launcher, "maximize", lambda root: None)
+
+    launcher.launch(IVSweepExperiment)
+    check("the window was built", len(built) == 1, built)
+    check("violations go to the window's console",
+          built and guard.log == built[0].log, guard.log)
+    check("and the console says the guard is on",
+          built and any("thread-guard" in line for line in built[0].lines),
+          built and built[0].lines)
+
+
 @pytest.mark.skipif(sys.platform != "win32",
                     reason="elsewhere the window manager decides")
 def test_maximize_zooms_on_windows(check):

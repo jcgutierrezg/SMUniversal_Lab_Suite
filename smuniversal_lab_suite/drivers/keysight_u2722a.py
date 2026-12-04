@@ -35,25 +35,26 @@ R1uA gets the limit clamped to something near 1 uA. Nothing raises. You
 then source 1 V into your sample with a ~100 nA compliance and record a
 flat line that reads exactly like an open circuit.
 
-`IVSweepExperiment._one_sweep` calls `set_current_limit()` *before*
-`set_current_range()`, which is the wrong order for this instrument and
-the right order for the other four. Rather than change the experiment
-for one model, this driver remembers the requested limit and re-sends it
-after any range change. Same result, no experiment change, one-way
-dependency intact.
+The IV sweep ranges first and sets compliance second: its `_prepare()`
+hands `apply_ranges()` a `RangePlan.for_sourcing()` plan, which fixes
+the sourced quantity's range to the sweep span, and only then applies
+the compliance (fault 15). That is the right order here too, but the
+driver does not depend on it. A range change on this instrument can move
+a limit already in force (see `_apply_current_range()`), and ranges can
+still change after the compliance is in - the level setters range up
+for a level that does not fit. So this driver remembers the requested
+limit, and re-sends it and reads it back after every range change,
+whatever order the caller used.
 
 Source range for the swept quantity
 -----------------------------------
-The experiment sets the range of the quantity it *measures* (the
-compliance side) and leaves the sourced quantity's range to the
-instrument, because every other SMU in the suite auto-ranges its source.
-This one does not: after `*RST` it sits on R2V, so a sweep to 5 V would
-clip at 2 V and still return a tidy, entirely wrong curve.
-
-`start_linear_sweep()` therefore picks a source range covering both ends
-of the sweep before it starts - the same job the GSM does with
-`SOUR:SWE:RANG BEST`. The level setters do the same check for the
-bias-hold path, which does not go through a sweep.
+This instrument has no source autorange: after `*RST` it sits on R2V,
+so a sweep to 5 V left on that range would clip at 2 V and still return
+a tidy, entirely wrong curve. The IV sweep's plan names a source range
+covering the span, and `start_linear_sweep()` picks one covering both
+ends of the sweep again before it starts, so a caller that did not range
+the source first is covered too. The level setters do the same check
+for the bias-hold path, which does not go through a sweep.
 
 Sensing is a wiring decision
 ----------------------------
@@ -71,7 +72,7 @@ sequencer, which genuinely is a hardware sweep engine, is a **U2723A**
 feature - same command set otherwise, so if the lab ever buys a 23A the
 upgrade path is `SOUR:MEM:*` in this file and nothing above it. Until
 then this driver inherits the point-by-point software sweep from
-BaseSMU, which is what the original script did by hand anyway.
+BaseInstrument, which is what the original script did by hand anyway.
 
 Measured on the bench (2026-08-05)
 ----------------------------------
@@ -1120,7 +1121,8 @@ class KeysightU2722A(BaseSMU):
 
         `[SOURce:]MEMory:SOURce:DELay` exists but is a memory-list
         entry, which is U2723A territory. The panel's delay field still
-        works: the software sweep in BaseSMU does its settling host-side
+        works: the software sweep inherited from BaseInstrument does its
+        settling host-side
         and never calls this method.
 
         What cannot be removed is the instrument's own auto delay -
@@ -1216,6 +1218,8 @@ class KeysightU2722A(BaseSMU):
     def _read_number(self, head, timeout_s):
         try:
             reply = self._query(head, timeout_s=timeout_s)
+        except TransportDesynchronised:
+            raise
         except Exception:
             return None
         try:
@@ -1224,24 +1228,26 @@ class KeysightU2722A(BaseSMU):
             return None
         # Two separate queries here, so there is no column to shift -
         # but a no-reading sentinel is still not a measurement. See
-        # BaseSMU.drop_sentinel.
+        # BaseInstrument.drop_sentinel.
         return self.drop_sentinel(value)
 
     # ---- sweeps -------------------------------------------------------
     def start_linear_sweep(self, mode, start, stop, points, delay_s):
         """Pick a source range covering the whole sweep, verify the
-        configure sequence was accepted, then run BaseSMU's software
-        sweep.
+        configure sequence was accepted, then run the software sweep
+        inherited from BaseInstrument.
 
         Two jobs the base class cannot do for itself.
 
-        **The range.** The experiment sets the range of the quantity it
-        measures and leaves the sourced one alone, because every other
-        SMU here auto-ranges its source. This one cannot: left at the
-        *RST default of R2V, a sweep to 5 V clips at 2 V and returns a
-        perfectly tidy wrong curve. One range covering both ends is
-        chosen up front rather than switched mid-sweep, so resolution
-        does not change partway through a dataset.
+        **The range.** This instrument has no source autorange: left at
+        the *RST default of R2V, a sweep to 5 V clips at 2 V and returns
+        a perfectly tidy wrong curve. The IV sweep's `_prepare()` has
+        normally ranged the source to the span already, through
+        `RangePlan.for_sourcing()` and before the compliance; this picks
+        the range covering both ends again, so a caller that did not is
+        covered too; a range already in force is not sent again. One
+        range is chosen up front rather than switched mid-sweep, so
+        resolution does not change partway through a dataset.
 
         **The check.** Mode selection on this instrument is an ordered
         sequence rather than an explicit command, so it is inferred
@@ -1276,10 +1282,9 @@ class KeysightU2722A(BaseSMU):
     def sweep_note(self):
         """What the console should say about this instrument at connect.
 
-        Reuses the hook the GSM uses to report its sweep probe. Here
-        there is nothing to probe - the answer is always the software
-        sweep - but there are two timing floors the panel cannot show
-        and somebody would otherwise discover by watching a sweep crawl.
+        The sweep is always the software one, but there are two timing
+        floors the panel cannot show and somebody would otherwise
+        discover by watching a sweep crawl.
         """
         parts = [
             "no staircase sweep in the immediate command set (the memory"

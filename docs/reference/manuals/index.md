@@ -38,6 +38,15 @@ transcribed from the instrument manuals into Markdown.
 - [6485 command summary](6485-commands.md) — the picoammeter's SCPI
   commands, the default-settings table with the zero check it leaves
   on, the ranges and their accuracy, and the input limits.
+- [72-13200 command summary](72-13200-commands.md) — the electronic
+  load's command table, from a document written for the product family
+  rather than this model.
+- [GSM-20H10 buffer feed and error queue](gsm-20h10-buffer-and-errors.md)
+  — `:TRACe:FEED` and the error queue as the manual describes them,
+  beside what firmware V1.16 actually does.
+- [U2722A source limit commands](u2722a-source-limit.md) —
+  `[SOURce:]CURRent:LIMit` and `[SOURce:]VOLTage:LIMit`, the manual's
+  text only.
 
 The rest arrive as each driver's note is written.
 
@@ -45,7 +54,7 @@ The rest arrive as each driver's note is written.
 
 The PDFs are not in the repository (see `manuals/README.md`), and even
 where they are on disk, a PDF cannot be grepped, diffed, or linked to
-from a driver note. These two tables are the parts every driver here was
+from a driver note. These tables are the parts every driver here was
 actually written from.
 
 The reset-default table is the one that keeps earning its place: every

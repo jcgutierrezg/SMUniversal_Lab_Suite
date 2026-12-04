@@ -45,7 +45,19 @@ The three legs, for a range
 2. **Bus tracking.** The driver sets a different range; the query must
    follow. Catches a query that returns a constant.
 3. **Bus tracking again**, to a third range. Catches a query that
-   latches the first thing it is told, which passes legs 1 and 2.
+   latches the first thing it is told, which passes legs 1 and 2. On a
+   model with only two ranges this leg goes back to the one set by hand,
+   which a latched query cannot report either.
+
+The bus legs take the narrowest ranges first, and read the error queue
+after every range write. Some instruments refuse a measurement range the
+compliance in force cannot hold - the GSM-20H10 answers `+824` on the
+current axis and `+826` on the voltage axis - and on 2026-09-11 a
+measure-voltage range that "did not follow" a request for 200 V was
+very likely that refusal, unread. A narrow range is the one a
+compliance can hold. A write the instrument refuses is no leg: the tool
+says so, names the error, and moves to the next range. A refused write
+the query reports anyway is a query repeating the write.
 
 A range is compared by the range it *names*, not by its digits: the
 Keithley and GW Instek families report full scale 5% above the nominal
@@ -69,7 +81,11 @@ maximum. What the query says next is the discriminating answer:
   the write. Not verified.
 * **the written value, with no error**: the instrument took it, so the
   state and the write are the same number and nothing is told apart.
-  Inconclusive.
+  The tool then tries the other end: a value below anything the model
+  can hold - a tenth of its narrowest range for a compliance, a negative
+  power for a power limit - and reads the answer the same way, with the
+  accepted value as the one in force. The 2635B took 3000 W on
+  2026-09-11, which is why. If that is taken too, inconclusive.
 
 What to do with the result
 --------------------------
@@ -114,13 +130,16 @@ SUBJECTS = (
 
 #: The settings the refused-write legs are put to: a name, the quantity
 #: sourced while it applies, how to read and write it, the unit, two
-#: values every instrument here holds, and the `LIMITS` field ten times
-#: which no instrument here can.
+#: values every instrument here holds, the `LIMITS` field ten times
+#: which no instrument here can, and the ladder a tenth of whose
+#: narrowest rung is the value below anything it can.
 COMPLIANCES = (
     ("current_compliance", "voltage", "read_current_limit",
-     "set_current_limit", "A", (1e-3, 2e-4), "max_current"),
+     "set_current_limit", "A", (1e-3, 2e-4), "max_current",
+     "current_ranges"),
     ("voltage_compliance", "current", "read_voltage_limit",
-     "set_voltage_limit", "V", (5.0, 2.0), "max_voltage"),
+     "set_voltage_limit", "V", (5.0, 2.0), "max_voltage",
+     "voltage_ranges"),
 )
 
 #: How far outside the model's maximum the refused write goes.
@@ -137,6 +156,9 @@ POWER_LIMIT_WRITERS = {
         f"{driver.channel}.source.limitp = {watts:.6e}"),
 }
 POWER_LIMIT_VALUES = (1.0, 0.5)
+#: Below anything a power ceiling can be: no instrument holds a negative
+#: one. Tried only when the write above the maximum was taken.
+POWER_LIMIT_BELOW = -1.0
 
 
 def ask(prompt, scripted=None):
@@ -210,21 +232,18 @@ def _names(rung, unit):
     return f" (the {rung:g} {unit} range)"
 
 
-def bus_candidates(driver, ladder, avoid, wanted=2):
-    """Two declared ranges, different from each other and from `avoid`.
+def bus_candidates(driver, ladder, avoid):
+    """Every declared range other than `avoid`, narrowest first.
 
     Picked from the driver's own ladder rather than invented, so the
-    instrument is never asked for a range it does not have - a refusal
-    would be a fact about the request, not about the readback.
+    instrument is never asked for a range it does not have. Narrowest
+    first, because a wide measurement range can be refused against the
+    compliance in force, and a refusal is a fact about the request, not
+    about the readback. All of them rather than two, so a refused range
+    can be stepped past.
     """
-    out = []
-    for value in sorted(rungs_of(driver, ladder), reverse=True):
-        if avoid is not None and _readback.agrees(avoid, value):
-            continue
-        out.append(value)
-        if len(out) == wanted:
-            break
-    return out
+    return [value for value in rungs_of(driver, ladder)
+            if avoid is None or not _readback.agrees(avoid, value)]
 
 
 def leg(driver, reader, expected, ladder, unit, log, label):
@@ -307,21 +326,60 @@ def one_subject(driver, axis, reader, setter, ladder, unit, log,
         return row
 
     candidates = bus_candidates(driver, ladder, avoid=by_hand)
+    if len(candidates) == 1:
+        # Two ranges in all - the B2987A's source, whose 20 V range and
+        # 1000 V pair read back as two values. Leg 3 goes back over the
+        # bus to the range set by hand. That still catches all three
+        # shapes: a constant fails leg 1 or 2, an echo fails leg 1, and
+        # a query that latches the first bus write fails leg 3, which
+        # asks for something else.
+        candidates = candidates + [by_hand]
+        log("  this model has two ranges, so the second bus leg goes back "
+            "to the one set by hand")
     if len(candidates) < 2:
         row["verdict"] = "inconclusive"
         log("  this model declares too few ranges for the bus legs, so "
             "a query that returns a constant cannot be ruled out here")
         return row
 
-    for i, value in enumerate(candidates, start=2):
+    number = 2
+    for value in candidates:
+        # Anything queued so far belongs to earlier writes.
+        drain_errors(driver)
         getattr(driver, setter)(value)
+        errors = drain_errors(driver)
+        if errors:
+            said = ", ".join(f"{code} {message!r}" for code, message in errors)
+            reported = getattr(driver, reader)()
+            named = rung_of(driver, ladder, reported)
+            row.setdefault("refused", []).append((value, errors))
+            if named is not None and _readback.agrees(value, named):
+                row["verdict"] = "not verified"
+                log(f"  {value:g} {unit}: the instrument refused it ({said}) "
+                    f"and the query names it anyway - it repeats the write")
+                log("  STOP: the query reports a range the instrument "
+                    "refused.")
+                return row
+            log(f"  {value:g} {unit}: the instrument refused it ({said}) - "
+                f"a refused range is no leg; trying the next")
+            continue
         ok, reported = leg(driver, reader, value, ladder, unit, log,
-                           f"leg {i} (bus)")
-        row[f"leg{i}"] = ok
+                           f"leg {number} (bus)")
+        row[f"leg{number}"] = ok
         if not ok:
             row["verdict"] = "not verified"
             log("  STOP: the query did not follow a range change.")
             return row
+        number += 1
+        if number > 3:
+            break
+
+    if number <= 3:
+        row["verdict"] = "inconclusive"
+        log("  the instrument refused too many of this model's ranges for "
+            "two bus legs, so a query that returns a constant cannot be "
+            "ruled out here")
+        return row
 
     row["verdict"] = "verified"
     log("  VERIFIED on this unit: the query tracked a range it was never "
@@ -347,19 +405,23 @@ def setting_subjects(driver):
     """The compliance and power-limit subjects this driver can be put to.
 
     Each is (name, sourced quantity or None, read, write, unit, the two
-    values to track, the value to refuse, the value to leave behind).
+    values to track, the value to refuse, the value below anything it
+    holds or None, the value to leave behind).
     """
     cls = type(driver)
     limits = getattr(driver, "LIMITS", None)
     out = []
-    for name, mode, reader, setter, unit, goods, maximum in COMPLIANCES:
+    for (name, mode, reader, setter, unit, goods, maximum,
+         ladder) in COMPLIANCES:
         if getattr(cls, reader) is getattr(BaseSMU, reader):
             continue
         if limits is None or not hasattr(driver, setter):
             continue
+        rungs = rungs_of(driver, ladder)
+        below = rungs[0] / OUTSIDE if rungs else None
         out.append((name, mode, getattr(driver, reader),
                     getattr(driver, setter), unit, goods,
-                    OUTSIDE * getattr(limits, maximum), None))
+                    OUTSIDE * getattr(limits, maximum), below, None))
     writer = POWER_LIMIT_WRITERS.get(cls.__name__)
     if (writer is not None and limits is not None
             and driver.supports_power_limit_readback()):
@@ -367,7 +429,7 @@ def setting_subjects(driver):
                     lambda watts: writer(driver, watts), "W",
                     POWER_LIMIT_VALUES,
                     OUTSIDE * limits.max_voltage * limits.max_current,
-                    cls.POWER_LIMIT_SETTING))
+                    POWER_LIMIT_BELOW, cls.POWER_LIMIT_SETTING))
     return out
 
 
@@ -403,8 +465,9 @@ def _refused_write_verdict(reported, outside, survivor, errors):
 
 
 def refused_write(driver, name, mode, read, write, unit, goods, outside,
-                  restore_to, log):
-    """Two tracked writes, then one no instrument here can hold."""
+                  below, restore_to, log):
+    """Two tracked writes, then one no instrument here can hold - and,
+    if the instrument took that, one below anything it can."""
     log("")
     log(f"--- {name.replace('_', ' ')} ({unit}) - no front panel needed ---")
     if mode is not None:
@@ -456,6 +519,11 @@ def refused_write(driver, name, mode, read, write, unit, goods, outside,
         row["verdict"] = verdict
         log(f"  leg 3 (refused write): wrote {outside:g}, query reports "
             f"{'nothing' if reported is None else f'{reported:g}'} - {why}")
+        taken = (not errors and reported is not None
+                 and _readback.agrees(outside, reported))
+        if taken and below is not None:
+            verdict = _below_the_minimum(driver, read, write, unit, outside,
+                                         below, row, log)
         if verdict == "verified":
             log("  VERIFIED on this unit.")
         return row
@@ -463,6 +531,32 @@ def refused_write(driver, name, mode, read, write, unit, goods, outside,
         write(restore)
         drain_errors(driver)
         log(f"  put back to {restore:g} {unit}")
+
+
+def _below_the_minimum(driver, read, write, unit, in_force, below, row,
+                       log):
+    """Leg 4, after the instrument took a value above its maximum.
+
+    The same question from the other end. `in_force` is the value it
+    took, so a query that keeps reporting it after a refused write is
+    reporting state. Returns the verdict, which it also puts in `row`.
+    """
+    drain_errors(driver)
+    try:
+        write(below)
+    except (RangeError, ValueError) as exc:
+        log(f"  leg 4 (below the minimum): the driver refuses {below:g} "
+            f"{unit} before sending it - {exc}")
+        return row["verdict"]
+    errors = drain_errors(driver)
+    reported = read()
+    verdict, why = _refused_write_verdict(reported, below, in_force, errors)
+    row["leg4_reported"] = reported
+    row["leg4_errors"] = errors
+    row["verdict"] = verdict
+    log(f"  leg 4 (below the minimum): wrote {below:g}, query reports "
+        f"{'nothing' if reported is None else f'{reported:g}'} - {why}")
+    return verdict
 
 
 def main(argv=None):

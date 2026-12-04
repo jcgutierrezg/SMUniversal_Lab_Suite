@@ -109,7 +109,27 @@ def test_error_queue_spellings(check):
     check("the U2722A gets the un-prefixed form",
           console.ERROR_QUERIES["KeysightU2722A"] == "SYST:ERR?")
     check("the 2400-family get the colon-prefixed form",
-          console.ERROR_QUERIES["Keithley2401"] == ":SYST:ERR?")
+          console.ERROR_QUERIES["Keithley2400Series"] == ":SYST:ERR?")
+
+
+def test_every_driver_with_errors_is_covered(check):
+    """Every registered driver that can report errors either has a
+    query here or a stated reason it cannot be polled line by line.
+
+    The table used to be written by hand per model and stopped at six;
+    the 2400, 2635B, B2901A, B2987A and Z+ all have queues, and the
+    console told the operator to "add it to ERROR_QUERIES" for each.
+    """
+    from smuniversal_lab_suite.drivers.registry import KNOWN_DRIVERS
+
+    for cls in KNOWN_DRIVERS:
+        if not cls.supports_error_queue():
+            continue
+        driver = cls.__new__(cls)      # the lookup needs only the type
+        covered = (console.error_query_for(driver) is not None
+                   or console.no_queue_reason(driver) is not None)
+        check(f"{cls.__name__}: the console can check its errors, or says "
+              f"why not", covered)
 
 
 def test_probe_script_is_valid(check):
@@ -126,5 +146,6 @@ def test_probe_script_is_valid(check):
           lines[-2:] == [":OUTP OFF", ":SYST:ERR?"], lines[-2:])
     check("it turns the output on only after a source level is set",
           lines.index(":OUTP ON") > lines.index(":SOUR:VOLT:LEV 0"))
-    check("and it probes the source range, which the driver never sets",
+    check("and it probes the source range, which the driver did not set "
+          "when the script was written",
           any(x.startswith(":SOUR:CURR:RANG") for x in lines))

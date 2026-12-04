@@ -85,6 +85,10 @@ def test_a_finished_run_is_judged_on_its_results(check):
     report = build_report(checkup.driver, checkup.results,
                           stopped_early=checkup._stopped_early)
     check("not incomplete", not checkup._stopped_early)
+    # PASS since 2026-12-03, when the 487's voltage floor was declared
+    # and its two sub-count warnings went; what matters here is that the
+    # heading is a verdict on the results, not INCOMPLETE.
     check("headed by its results",
-          "- **Result:** PASS WITH WARNINGS" in report,
+          "- **Result:** PASS" in report
+          and "INCOMPLETE" not in report.splitlines()[2],
           report.splitlines()[2])

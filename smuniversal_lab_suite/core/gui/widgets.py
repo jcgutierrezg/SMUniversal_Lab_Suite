@@ -51,43 +51,12 @@ def entry_row(frame, row, text, initial="", width=13, column=0,
     return var
 
 
-def combo_row(frame, row, text, values, initial=None, width=11,
-              column=0, readonly=True):
-    """A labelled Combobox on one grid row.
-
-    Returns (variable, widget). The widget comes back too because range
-    dropdowns get repopulated from the connected instrument's declared
-    limits in on_connected().
-    """
-    field_label(frame, row, text, column=column)
-    var = tk.StringVar(value=initial if initial is not None
-                       else (values[0] if values else ""))
-    combo = ttk.Combobox(frame, textvariable=var, width=width,
-                         state="readonly" if readonly else "normal",
-                         values=list(values))
-    combo.grid(row=row, column=column + 1, sticky="w", pady=2)
-    return var, combo
-
-
-def readout_row(frame, row, text, initial="-", column=0, bold=False):
-    """A labelled read-only value that gets updated later.
-
-    Returns the StringVar to write results into.
-    """
-    field_label(frame, row, text, column=column)
-    var = tk.StringVar(value=initial)
-    style = {"style": "Bold.TLabel"} if bold else {}
-    ttk.Label(frame, textvariable=var, **style).grid(
-        row=row, column=column + 1, sticky="w")
-    return var
-
-
 # ---------------------------------------------------------------
 # Integration time (NPLC)
 # ---------------------------------------------------------------
 #
-# Three experiments want this control and they want it to behave
-# identically, so it lives here rather than in three panels. That is the
+# Several experiments want this control and they want it to behave
+# identically, so it lives here rather than in each panel. That is the
 # same reasoning that moved the corner diagram and the temperature panel
 # into this package - and the lesson from the six drifting copies of
 # LabeledEntry described at the top of this file.

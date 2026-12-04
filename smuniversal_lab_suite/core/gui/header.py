@@ -11,7 +11,9 @@ It carries four things:
   measures, in its own colour;
 * the **name** and, under it, what the experiment measures - both split
   from the experiment's own `NAME`, so there is one place to change it;
-* the **mode button**, which switches dark and light in place.
+* the **mode button**, which switches dark and light in place;
+* the **[?] button** under it, which opens the user-guide page of the
+  tab in front (`core/gui/help_link.py`).
 
 In the Van der Pauw + Hall window the strip follows the tab in front:
 the accent, the emblem and the name all change with it, because those

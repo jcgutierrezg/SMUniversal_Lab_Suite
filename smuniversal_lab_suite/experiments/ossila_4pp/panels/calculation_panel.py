@@ -100,8 +100,9 @@ def build_calculation_panel(exp, parent):
     # does any good is beside the number it is about.
     #
     # **One label, not two.** A second line put the 4PP window at
-    # 1005 px against the 1000 px ceiling and `test_layout.py` refused
-    # it. That is the layout rule working, not an obstacle to route
+    # 1005 px against the 1000 px ceiling of the time (`MAX_HEIGHT` is
+    # 860 px now) and `test_layout.py` refused it. That is the layout
+    # rule working, not an obstacle to route
     # around: this column already carries an extra panel, and the
     # landscape constraint is a house requirement. The composition
     # lives in `Ossila4PPExperiment._refresh_calc_status()`.

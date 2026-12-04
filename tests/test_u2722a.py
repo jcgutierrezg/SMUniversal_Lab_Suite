@@ -1,50 +1,53 @@
-import pytest
-
-from smuniversal_lab_suite.core.ranges import AUTO, RangeError
-
-pytestmark = [pytest.mark.gui]
-
-
-"""The Keysight U2722A driver: dialect, command order, and two silent
+"""The Keysight U2722A driver: dialect, command order, and three silent
 wrong-answer traps.
 
 Most of this file is not the happy path, because the happy path is the
 part that would still look fine if the driver were wrong. Three things
 on this instrument produce a tidy, plausible, incorrect dataset:
 
-1. **Compliance clamped by the active range.** `CURRent:LIMit`'s
-   accepted maximum depends on the current range that is set at the
-   time, and after *RST the range is R1uA with a 100 nA limit. The
-   experiment sets the limit before the range. Send them in that order
-   without compensating and you source volts into a sample with a
-   ~100 nA compliance and record something that reads exactly like an
-   open circuit. The fake instrument here models the clamp, so the test
-   fails if the driver stops re-sending the limit.
+1. **Compliance bound to the active range.** `CURRent:LIMit` is
+   settable only inside a window set by the current range in force, and
+   after *RST the range is R1uA with a 100 nA limit. A limit outside the
+   window is refused, and a later range change drags the limit into the
+   new window silently. Miss either and you source volts into a sample
+   with a compliance nobody chose - ~100 nA reads exactly like an open
+   circuit. The fake instrument models both, so the tests fail if the
+   driver stops putting the limit on a range that can hold it, or lets
+   a range change strand it.
 
-2. **Source range left at R2V.** There is no auto range and the
-   experiment does not set the range of the quantity it sweeps, because
-   every other SMU in the suite auto-ranges its source. A sweep to 5 V
-   would clip at 2 V and return a straight line with an excellent R².
-   The fake clamps to the active range, so a driver that forgets to
-   range up fails the resistor recovery.
+2. **Source range left at R2V.** There is no auto range. The IV
+   experiment now fixes the source range from the sweep's span through
+   its RangePlan, but the driver does not rely on that: a sweep started
+   with the range still at R2V would clip a 5 V sweep at 2 V and return
+   a straight line with an excellent R². The fake clamps to the active
+   range, so a driver that forgets to range up fails the resistor
+   recovery.
 
-3. **A neighbour's spelling.** SCPI instruments log an unrecognised
+3. **Another dialect's spelling.** SCPI instruments log an unrecognised
    command and carry on with the previous setting. So the tests assert
    the exact strings sent, including the channel list and its
-   whitespace, and assert that the source-limit, 2401 and GSM spellings
-   are absent.
+   whitespace, and assert that the 2401's and the GSM's spellings, and
+   the `:SOUR:VOLT:ILIM` source-limit form, are absent.
 
 The instrument is faked; the driver under test is the one that will run
 on the bench.
 """
 import time
 
+import pytest
+
 from smuniversal_lab_suite.core.gui.widgets import apply_remote_sense
-from smuniversal_lab_suite.core.transports.base import Transport
+from smuniversal_lab_suite.core.ranges import AUTO, RangeError
+from smuniversal_lab_suite.core.transports.base import (
+    Transport,
+    TransportDesynchronised,
+)
 from smuniversal_lab_suite.drivers.gwinstek_gsm20h10 import GWInstekGSM20H10
 from smuniversal_lab_suite.drivers.keithley_2401 import Keithley2401
 from smuniversal_lab_suite.drivers.keysight_u2722a import KeysightU2722A
 from smuniversal_lab_suite.drivers.registry import driver_for_idn
+
+pytestmark = [pytest.mark.gui]
 
 SAMPLE_OHM = 470.0
 
@@ -916,8 +919,9 @@ def test_source_range_covers_the_sweep(check):
     # clip the endpoints for a reason that has nothing to do with ranging.
     smu4.set_current_limit(0.1)
     smu4._apply_source_current_range(0.1)
-    # The experiment never sets the swept quantity's range - it relies on
-    # the source auto-ranging, which this model cannot do.
+    # No source voltage range is set here. The IV experiment sets one
+    # through its RangePlan, but a sweep must not clip because a caller
+    # left that out: this model cannot auto-range its source.
     check("the instrument is still on R2V before the sweep starts",
           t4.voltage_range == "R2V")
 
@@ -1144,6 +1148,29 @@ def test_measurement(check):
           f"{volts}, {amps}")
     check("and obeys Ohm's law", abs(amps - 1.0 / SAMPLE_OHM) < 1e-9,
           f"{amps:.6e}")
+
+
+def test_a_desynchronised_link_is_not_read_as_no_reading():
+    """A reading that fails because the link is out of step must stop
+    the run, not come back as `None`.
+
+    `_read_number()` turns an ordinary failed query into `None`, which
+    is right: one dropped reply is a missing point. It used to turn a
+    `TransportDesynchronised` into `None` as well, so a run carried on
+    over a link whose every reply answered the previous command. The
+    lint in `test_desync_not_swallowed.py` missed it because it looked
+    for `.query(` and this driver calls `self._query(`.
+    """
+    t = U2722ATransport()
+    smu = KeysightU2722A(t)
+    smu.reset()
+
+    def poisoned(*_a, **_kw):
+        raise TransportDesynchronised("one reply out of step")
+
+    t.query = poisoned
+    with pytest.raises(TransportDesynchronised):
+        smu.measure()
 
     # ---------------------------------------------------------------
     # L. capability declarations match the hardware

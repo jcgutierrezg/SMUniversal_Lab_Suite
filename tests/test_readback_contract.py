@@ -214,8 +214,8 @@ def test_the_u2722a_probe_clears_its_own_sub_count_floor(check):
 def test_a_driver_with_no_floor_keeps_the_nominal_probe(check):
     """The other half: instrument-aware does not mean instrument-moved.
 
-    Seven of the eight drivers declare no floor, and their probe must
-    come out at the nominal. Without this, a change that raised every
+    A driver that declares no floor must keep its probe at the nominal.
+    Without this, a change that raised every
     probe to some model-derived value would pass the U2722A test above
     and silently re-range the whole fleet - which is exactly the kind of
     change that makes two commissioning reports incomparable.
@@ -743,8 +743,8 @@ def test_a_guard_that_stopped_guarding_is_a_failure(check):
 def test_an_unmeasured_sub_count_axis_warns_rather_than_passes(check):
     """Absence of evidence is not a pass, and this is where it shows.
 
-    Six of the eight drivers have never had their converter's bottom
-    count measured. A checkup on those instruments has to say so on its
+    Most drivers have at least one axis whose converter's bottom count
+    has never been measured. A checkup on those instruments has to say so on its
     own line - a skip would read as a model difference, and there is no
     model difference here, only an unasked question.
     """

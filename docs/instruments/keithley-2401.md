@@ -9,9 +9,9 @@ maintenance: active
 
 # --- bench facts: hand-written, and the schema requires them -------------
 bench_ever: true
-last_bench: 2026-11-19
-bench_notes: "2026-11-19 12:23 checkup at af6a8c0, on the shared 2400-series reset without :OUTP:ENAB 0: 73 pass, 2 warn, 0 fail, 5 skip - check for check the same as 2026-11-10 and the 12:01 run on the new layout. Burst check 10 of 10 on bursts of up to 15 writes, slowest reply 81 ms. Both warnings are the unmeasured source-voltage floor. Steady-state reading 37.4 ms at NPLC 0.01; the 89.9 ms of the 12:01 run was a one-off"
-bench_code: "63df4cf74a19"
+last_bench: 2026-12-04
+bench_notes: "2026-12-04 fleet round at 4550ac5c98d9 (18:00) at GPIB 24, nothing attached: 76 pass, 0 warn, 0 fail, 4 skip. No warnings: the voltage floor was declared on 2026-12-03"
+bench_code: "2d9e514c72d3"
 bench_result: pass
 bench_result_note: null
 bench_revalidated: null
@@ -81,7 +81,7 @@ nothing here, and the 2400's firmware C22 refuses it.
 GSM's were: the 2401 spelled its reset `configure()`, so there was no single name for the app to
 call, and nothing called either. Deviation 19.
 
-The third one has a consequence that reads as a dead instrument — see
+`:SOUR:CLE:AUTO 0` has a consequence that reads as a dead instrument — see
 below.
 
 ## Decisions and deviations
@@ -148,7 +148,7 @@ nobody has to re-derive it.
 
 ### 2026-09-16 - a range wider than the compliance is refused
 
-The record `last_bench` points at: re-run at `5d32980234ae`,
+The record `last_bench` pointed at until 2026-11-09: re-run at `5d32980234ae`,
 fingerprint `1b4595a9e2a5`, **73 pass, 2 warn, 0 fail, 5 skip**.
 
 The first run that day, at `3c2164e`, failed the checkup's new tier 2
@@ -181,7 +181,7 @@ write pacing is declared.
 
 ### 2026-09-14 - commissioning round: clean
 
-The record this instrument's `last_bench` now points at. Run at commit
+The record this instrument's `last_bench` pointed at until 2026-09-16. Run at commit
 `702023916de6`, fingerprint `0e82874b3a47`: **70 pass, 2 warn, 0 fail,
 5 skip**, first attempt.
 
@@ -215,6 +215,10 @@ into 9958 Ω, 1 PLC.
 | current, 100 µA range | 6.1 nA | +3 nA |
 | voltage, 2 V range | 61 µV | +0.1 mV |
 
+**Declared 2026-12-03:** the voltage axis refuses below ten counts of
+the active source range, at 32768 counts per range - 0.61 mV on the 2 V
+range.
+
 **The current floor below is one halving too low.** The walk reported
 3.05 nA on 2026-09-01 and again today, but on both days the output at
 3.05 nA was identical to the output at 6.1 nA — the command halved and
@@ -237,7 +241,7 @@ Descriptive measurements from the round of 2026-09-04, run at commit
 into `last_bench` / `bench_code` / `bench_result`: the readback fix that
 followed changed `smuniversal_lab_suite/drivers/base_smu.py`, which every driver's
 fingerprint covers, so this round no longer describes the code that is
-running. A fresh round is owed once the driver work lands.
+running. A fresh round was owed once the driver work landed.
 
 | Measured | Value |
 |---|---|

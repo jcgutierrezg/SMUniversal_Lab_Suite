@@ -15,7 +15,7 @@ instrument notes within a month.
 |---|---|
 | install it on a PC | [Install](#install), below |
 | take a measurement | [User guide](https://jcgutierrezg.github.io/SMUniversal_Lab_Suite/) ([source](docs/index.md)) |
-| pick an instrument, and see whether it has been checked | [Choosing an SMU](https://jcgutierrezg.github.io/SMUniversal_Lab_Suite/guide/instruments/) ([source](docs/guide/instruments/index.md)) |
+| pick an instrument, and see whether it has been checked | [Instruments](https://jcgutierrezg.github.io/SMUniversal_Lab_Suite/guide/instruments/) ([source](docs/guide/instruments/index.md)) |
 | change the code | [Developer docs](https://jcgutierrezg.github.io/SMUniversal_Lab_Suite/developer/) ([source](docs/developer/index.md)) |
 | add an SMU | [docs/workflow/adding-an-smu.md](docs/workflow/adding-an-smu.md) |
 | write or run tests | [tests/README.md](tests/README.md) |
@@ -173,7 +173,7 @@ Two gates run alongside it, in CI and locally, and both are green on the tree
 today — which is what makes them enforceable:
 
 ```powershell
-uv tool run ruff check --no-cache .
+uv run ruff check .
 uv run mypy
 ```
 
@@ -204,7 +204,7 @@ snapshot, is [house rule 3](docs/rules/03-no-auto-save.md).
 `smuniversal_lab_suite/drivers/registry.py` is the list that matters. Which instrument suits a
 sample, and whether its driver has been checked against that instrument
 recently, are both **generated rather than written**:
-[choosing an SMU](docs/guide/instruments/index.md) and
+[Instruments](docs/guide/instruments/index.md) and
 [checkup owed](docs/open/checkup-owed.md).
 
 Read the second one before trusting a driver. It distinguishes a driver that

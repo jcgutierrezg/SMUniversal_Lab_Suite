@@ -5,11 +5,11 @@ which is the reason this is a separate file rather than a shared
 parameterised one. Hall differs from Van der Pauw in two ways that
 matter here:
 
-* **A run is one of eight.** The calculation needs Pos1+, Pos1-, Pos2+
-  and Pos2-, and each of those runs contributes two voltages. A run that
-  half-committed would put a row in the table looking exactly like the
-  other seven, and the eight-term average would silently draw on a
-  combination that was never measured.
+* **A run is one of four.** The calculation needs PosC+, PosC-, PosD+
+  and PosD-, and each of those runs contributes two of the eight
+  voltages. A run that half-committed would put a row in the table
+  looking exactly like the other three, and the eight-term average would
+  silently draw on a combination that was never measured.
 * **The polarities are not averaged.** Van der Pauw folds +I and -I into
   one R(ave); Hall keeps them apart because the difference between them
   *is* the signal. So there is no "average of one block" failure here -
@@ -274,7 +274,7 @@ def test_cancelling_at_the_reversal_leaves_no_half_run(check):
 
     Van der Pauw would produce an average of one block. Hall would
     produce something worse: a row carrying a V+ and no V-, sitting in
-    the table looking exactly like the other seven, feeding an
+    the table looking exactly like the other three, feeding an
     eight-term average that draws on a field direction only half
     measured.
 

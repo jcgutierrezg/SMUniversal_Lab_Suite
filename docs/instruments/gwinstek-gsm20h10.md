@@ -9,9 +9,9 @@ maintenance: active
 
 # --- bench facts: hand-written, and the schema requires them -------------
 bench_ever: true
-last_bench: 2026-11-09
-bench_notes: "2026-11-10 checkup at 10d0453f7c25, the 13:43 run, after the driver declared +824 as an error output-off cannot raise (fault 48): 73 pass, 5 warn, 0 fail, 5 skip - the same as 2026-11-09. Unpaced, the query after 22 writes went unanswered on burst 1 of 10, which is what the declared 5 ms write pacing prevents. Warnings: the unmeasured voltage floor twice, and three range readbacks never checked against a known value"
-bench_code: "e7df5ad557c1"
+last_bench: 2026-12-04
+bench_notes: "2026-12-04 fleet round at 4550ac5c98d9 (18:21) over USB, nothing attached: 79 pass, 0 warn, 0 fail, 4 skip. The measure-range readbacks pass, trusted on the 2026-12-04 front-panel evidence, and the voltage-floor warnings are gone with the floor declared on 2026-12-03"
+bench_code: "de1469e1fe77"
 bench_result: pass
 bench_result_note: null
 bench_revalidated: null
@@ -250,6 +250,17 @@ the ordering fix was needed *and* so was the token fallback.
 
 ## Bench findings
 
+### 2026-12-04 - both range readbacks verified
+
+`tools/bench_readback.py`, now taking the narrowest ranges first and
+reading the error queue after every range write
+(`checkups/20261204/20H10 readback.txt`). Measure current named 1 µA
+set at the front panel and followed 10 µA and 100 µA over the bus;
+measure voltage named 0.2 V set at the front panel and followed 2 V and
+20 V. No range write was refused. Both compliances again refused a write
+ten times the maximum (`-222`) and kept reporting the value that
+survived. `RANGE_READBACK_TRUSTED` is set.
+
 ### 2026-09-16 - the timeout was a dropped command
 
 **Not a commissioning record.** Probes at the SCPI console, not a
@@ -315,7 +326,12 @@ Two things found on the way:
   2026-08-20 was, and the 200 V range that did not take on 2026-09-11.
   **The refusal still happens and still beeps** once per axis, on any
   run whose compliance is higher than the one already set; the range in
-  force afterwards is the one asked for.
+  force afterwards is the one asked for. Both codes are listed in
+  `ERRORS_NOT_FROM_OUTPUT_OFF`, so `confirm_output_off()` notes them
+  rather than calling the shutdown uncertain: `+824` since
+  [fault 48](../faults/48-a-drain-that-was-doing-a-second-job.md),
+  `+826` since 2026-12-03, on the evidence of this round and the
+  checkup traces since.
 - **A latched session can leave the instrument unreachable.** After one
   run latched, ten fresh connections in a row failed `*IDN?` with
   `VI_ERROR_IO`; a power cycle cleared it. **Not repeated:** later the
@@ -343,10 +359,13 @@ sweep. `tools/probes/20h10_doubled_sweep.txt` and
 
 So a poll never reads a sweep part-way, and the harm was confined to
 shorter sweeps - but a fixed 5 s budget on that waiting query would
-have failed any sweep longer than 5 s. `read_sweep()` now keeps the
+have failed any sweep longer than 5 s. `read_sweep()` then kept the
 first N readings of the sweep that was armed, `sweep_points_ready()`
-caps the count at N, and the query's budget is sized from the sweep
-(`_sweep_wait_budget()`). Confirmed in the 16:08 checkup: 60 readings
+capped the count at N, and the query's budget was sized from the sweep
+(`_sweep_wait_budget()`). The GSM's versions of all three went when the
+staircase sweep was retired on 2026-10-15: sweeps are stepped from the
+PC now (`BaseInstrument`'s software sweep), and the driver turns buffer
+storage off (`TRAC:FEED:CONT NEV`). Confirmed in the 16:08 checkup: 60 readings
 held for its 5-point sweep, 55 discarded. `TRAC:POIN?`, `TRIG:COUN?`,
 `ARM:COUN?` and `SOUR:SWE:POIN?` all answer on V1.16, which nothing had
 asked before.
@@ -360,7 +379,7 @@ attempt.
 
 ### 2026-09-14 - commissioning round: clean on the fourth attempt
 
-The record this instrument's `last_bench` now points at. Run at commit
+The record this instrument's `last_bench` pointed at until 2026-09-16. Run at commit
 `702023916de6`, fingerprint `098699572dad`: **72 pass, 3 warn, 0 fail,
 5 skip** - the same counts as 2026-09-04, and the same three warnings.
 
@@ -428,6 +447,10 @@ into 9958 Ω, 1 PLC, each reading taken after the output settles.
 | current, 100 µA range | 3.05 nA | +2 nA |
 | voltage, 2 V range | 30.5 µV | +25 µV |
 
+**Declared 2026-12-03:** the voltage axis refuses below ten counts of
+the active source range, at 65536 counts per range - 0.31 mV on the 2 V
+range.
+
 The crossing sits where the level drops below the offset, as it did on
 2026-09-01. On the voltage axis the output at 15.3 µV was identical to
 the output at 30.5 µV: the source stops resolving there.
@@ -435,8 +458,9 @@ the output at 30.5 µV: the source stops resolving there.
 **Readback.** The measure-current range passed every leg — a range set
 from the front panel was named, and two bus changes were followed. The
 measure-voltage range named the front-panel range but stayed on it when
-the bus asked for 200 V; the error queue was not read, so why is open,
-and `RANGE_READBACK_TRUSTED` stays False. Both compliance limits
+the bus asked for 200 V; the error queue was not read. The `+826`
+voltage-range refusal found on 2026-09-16 (above) very likely explains
+it. `RANGE_READBACK_TRUSTED` stays False. Both compliance limits
 refused a write ten times the maximum (`-222`) and kept reporting the
 value that survived — the flag set on 2026-08-20, confirmed by a second
 method.
@@ -454,8 +478,8 @@ Descriptive measurements from the round of 2026-09-04, run at commit
 into `last_bench` / `bench_code` / `bench_result`: the readback fix
 that followed changed `smuniversal_lab_suite/drivers/base_smu.py`, which every driver's
 fingerprint covers, so this round no longer describes the code that is
-running. A fresh round is owed once the driver work lands, and those
-fields get set from its report headers.
+running. A fresh round was owed once the driver work landed, and those
+fields were set from its report headers.
 
 | Measured | Value |
 |---|---|
@@ -538,11 +562,13 @@ five spellings — full table in
 So it is not a long-versus-short mnemonic rule. `TRAC:FEED?` returns
 `SENSe1`; writing `SENSe1` back is refused.
 
-`BUFFER_FEED_TOKENS` in the driver probes `SENS1`, `SENSe1`, `SENS` in
-order and caches the first accepted, so the driver already lands on
-`SENS`. **The two `-140`s that appear in every GSM checkup trace are
-that probe working, not a fault.** Recorded because they read exactly
-like a defect, and did: a whole bench session was spent on them.
+`BUFFER_FEED_TOKENS` in the driver probed `SENS1`, `SENSe1`, `SENS` in
+order and cached the first accepted, so the driver landed on `SENS`.
+**The two `-140`s that appeared in every GSM checkup trace were that
+probe working, not a fault.** Recorded because they read exactly like a
+defect, and did: a whole bench session was spent on them. The probe
+went with the staircase sweep on 2026-10-15; nothing selects a buffer
+feed now.
 
 `:TRACe:FEED?` exists, is undocumented in the manual section, and
 answers in ~10 ms. Nothing uses it. It is the only way to know what the
@@ -671,8 +697,8 @@ swallowed timeout, and the 2026-08-27 failures remain open.
   `compliance_tripped()` while the output was still ramping — five
   readings climbing 0.23 V apiece, stopped at 0.9151 V against a 1 V
   limit because the settle loop exits at 80% of the limit rather than
-  when the reading stops moving. `0` was the correct answer. Recorded as
-  C1 in `docs/open/technical-debt.md`.
+  when the reading stops moving. `0` was the correct answer. Recorded at
+  the time as C1 in the technical-debt list.
 
   So `compliance_tripped()` on this driver is still **unproven in both
   directions**: it has not yet been asked at a moment when `True` was
@@ -838,8 +864,10 @@ hit compliance.**
   code.
 - **Why did the measure-voltage range not follow a bus request for
   200 V?** It followed the front panel, and the 2611A, 2635B and B2901A
-  all followed the same request. Reading the error queue after the write
-  would answer it.
+  all followed the same request. Very likely `+826`: the voltage-range
+  refusal found on 2026-09-16. `tools/bench_readback.py` now reads the
+  error queue after every range write and takes the narrowest ranges
+  first, so the next session will name the refusal if it recurs.
 - **What moved the current compliance to 1 A?** It read 1 A when the
   2026-09-11 readback session reached it, where reset leaves 105 µA.
   Nothing but range changes came before — including a 1 A measurement

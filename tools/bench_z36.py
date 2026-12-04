@@ -16,8 +16,9 @@ suite can connect at all:
     answer at any baud - the Korad loads do - and some do not.
   * The USB ids, for `core/addresses.py`, and the shape of every reply.
 
-So this runs before the driver, and the driver is written from what it
-records together with the manual.
+So this ran before there was a driver, and `drivers/tdk_lambda_zplus.py`
+was written from what it recorded together with the manual. It still
+talks to the instrument directly, never through the driver.
 
     uv run tools/bench_z36.py --address COM8 --baud 9600 --bus-address 6
 
@@ -58,8 +59,9 @@ Part 2 - the output on, open circuit, never above 5 V or 50 mA
       nothing to discharge it.
   2.4 Off: how fast the terminals fall, and what the queries say.
 
-At the end the voltage, current and trip settings are put back as they
-were found, with the output off, and the front panel handed back.
+Part 3 - put back
+  The voltage, current and trip settings as they were found, with the
+  output off, and the front panel handed back.
 
 Part 4 - a power cycle, if the operator agrees
   With the port closed, the AC switch off and on. Then: is `*IDN?`
@@ -966,9 +968,10 @@ def main():
                       port=port, can_set_baud=transport_name == "serial")
     session.run(watching=watching)
 
-    # No driver exists yet, so there is no code for this report to
-    # fingerprint: `bench_code` is left out rather than computed over
-    # files that are not what was tested.
+    # Nothing here runs through the driver - every exchange is sent
+    # directly - so there is no code for this report to fingerprint:
+    # `bench_code` is left out rather than computed over files that are
+    # not what was tested.
     provenance = provenance_of(idn=session.idn)
     stem = f"bench_Z36-24_{time.strftime('%Y%m%d_%H%M%S')}"
     os.makedirs(args.out, exist_ok=True)

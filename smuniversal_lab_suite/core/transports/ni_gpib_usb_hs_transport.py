@@ -4,14 +4,16 @@ Opt-in direct transport for a genuine NI GPIB-USB-HS (USB 3923:709b).
 This is deliberately NOT part of VisaTransport's backend fallthrough.
 Selecting it means "talk to this adapter directly through PyUSB/libusb",
 which is a different hardware stack and must never replace VISA silently.
-The third-party driver is imported only by connect(), so a normal install
-and normal application startup do not require it.
+The third-party driver is part of every install, but it is imported only
+by connect(), so application startup never loads it unless this
+transport is chosen.
 
 The upstream 0.1.0 API covers the request/response subset this suite needs:
 primary GPIB addressing plus command/write/read. It does not implement
 secondary addressing, serial poll, SRQ, parallel poll, or multi-controller
-sharing. Windows use is a commissioning item in docs/open/ because upstream
-currently advertises macOS/Linux rather than Windows.
+sharing. Upstream advertises macOS/Linux rather than Windows; the Windows
+path, its WinUSB prerequisite and what is still untested are in
+docs/architecture/direct-gpib-usb-hs.md.
 """
 from __future__ import annotations
 
@@ -86,7 +88,7 @@ class NIUSBGPIBTransport(Transport):
 
     @staticmethod
     def _load_driver():
-        """Load the optional dependency and force the bundled libusb backend.
+        """Load the driver library and force the bundled libusb backend.
 
         ni-gpib-usb-hs 0.1.0 calls usb.core.find() without a backend
         argument. On Windows that can miss the DLL carried by
@@ -98,8 +100,9 @@ class NIUSBGPIBTransport(Transport):
             found = importlib.metadata.version("ni-gpib-usb-hs")
         except importlib.metadata.PackageNotFoundError as exc:
             raise RuntimeError(
-                "Direct GPIB-USB-HS support is optional and is not installed. "
-                f"Run: {_INSTALL_HINT}") from exc
+                "The ni-gpib-usb-hs library is missing, though every "
+                "install should have it, so this environment is "
+                f"incomplete. Run: {_INSTALL_HINT}") from exc
         if found != _DRIVER_VERSION:
             raise RuntimeError(
                 "Direct GPIB-USB-HS is pinned to ni-gpib-usb-hs "

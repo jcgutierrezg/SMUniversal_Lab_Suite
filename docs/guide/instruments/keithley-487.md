@@ -39,8 +39,7 @@ How it compares with the others: [Instruments](index.md).
 ## Choose it for
 
 - **Picoamp currents.** Its smallest range is 2 nA with 10 fA
-  resolution - fifty times below the lowest range anywhere else in the
-  lab.
+  resolution.
 - **High voltage on a high-resistance sample.** Insulators, leakage and
   dielectrics: 500 V across 1 TΩ is 500 pA, which it measures well.
 

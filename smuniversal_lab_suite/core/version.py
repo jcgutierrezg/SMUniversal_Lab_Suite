@@ -6,12 +6,13 @@ The obvious spelling is `importlib.metadata.version("smuniversal-lab-suite")`,
 and it is wrong here for two reasons that both bite at exactly the
 moment the number matters most.
 
-`importlib.metadata` reads an **installed distribution**. This project
-is run from a checkout (`uv run python main.py`) and is intended to ship
-as a frozen `.exe`; neither is an installed distribution, so the lookup
-raises `PackageNotFoundError` in both of the environments that actually
-exist. Packaging settles part of that question, and this still holds
-afterwards: a frozen executable has no dist-info to read.
+`importlib.metadata` reads an **installed distribution**. When this was
+written the project ran only from a bare checkout (`uv run python
+main.py`), which is not one, so the lookup raised
+`PackageNotFoundError`. Packaging has since made a checkout installable
+- `uv sync` installs it, and the desktop shortcut runs its entry point -
+but the other target still holds: a frozen executable has no dist-info
+to read.
 
 So the number lives in the code, which is the thing that is definitely
 present at runtime, and `pyproject.toml` mirrors it.
@@ -26,26 +27,26 @@ constraint nothing tests is not a constraint. That test exists because
 `requires-python` claimed support for two Python versions nobody ran,
 and the claim sat there being false until a bench machine believed it.
 A version number is the same shape of claim, and it goes stale the same
-silent way - a release tagged 0.2.0 whose event log says 0.1.0 sends
+silent way - a release tagged 1.2.0 whose event log says 1.1.0 sends
 whoever is reading that log to the wrong commit.
 
 So: change it here, and the test tells you to change it there.
 
 Why the version alone was never enough
 --------------------------------------
-`0.1.0` was set once and has not moved since. Every wave of
-behaviour-changing work landed under it, so every stored file produced
-by materially different code claims the same application identity -
+For a long stretch the version sat at `0.1.0` while every wave of
+behaviour-changing work landed under it, so stored files produced by
+materially different code claimed the same application identity -
 which defeats the whole purpose of stamping a version into scientific
-output. "Which code computed this?" is the question the header exists
-to answer, and `app_version` alone answers it to a resolution of
-*months*.
+output. It now moves on every push, but even so a version answers
+"which code computed this?" only to the resolution of a release, and
+a working tree between releases has no version of its own.
 
 `build_id()` closes that. It is the version with the commit welded on::
 
-    0.1.0+g5e7308eff34a          a clean checkout at that commit
-    0.1.0+g5e7308eff34a.dirty    the same commit, plus uncommitted changes
-    0.1.0+unknown                no way to tell (see below)
+    <version>+g5e7308eff34a          a clean checkout at that commit
+    <version>+g5e7308eff34a.dirty    the same commit, plus uncommitted changes
+    <version>+unknown                no way to tell (see below)
 
 The shape is a PEP 440 local version, so the whole string is still a
 recognisable version and `tests/test_version.py`'s shape check still
@@ -61,7 +62,7 @@ than shelling out to git a second time.
 
 What a commit sha can and cannot promise
 ----------------------------------------
-[Fault 24](../docs/faults/24-derived-from-a-rewritable-date.md) says a
+[Fault 24](../../docs/faults/24-derived-from-a-rewritable-date.md) says a
 derived claim must not rest on something the delivery pipeline can
 rewrite, and a sha is rewritable: a squash-merge replaces it. That rule
 governs *generated files that are rebuilt and compared* - the failure
@@ -82,7 +83,7 @@ lookup is only the fallback for a checkout.
 
 Where the build cannot be determined, the field says `unknown` rather
 than being omitted. An absent key reads as "this version of the writer
-did not record builds"; `0.1.0+unknown` reads as "this writer records
+did not record builds"; `<version>+unknown` reads as "this writer records
 builds and could not determine one", and they are different facts.
 
 Where it is used
@@ -116,7 +117,7 @@ _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 #: The single source of truth. `pyproject.toml` mirrors this, and
 #: `tests/test_version.py` fails if the two disagree.
-__version__ = "1.1.17"
+__version__ = "1.2.6"
 
 #: The commit this build was made from, written by the freeze step.
 #:
@@ -161,7 +162,7 @@ def app_version():
 
 
 def build_id():
-    """The version with the build welded on: `0.1.0+g5e7308eff34a`.
+    """The version with the build welded on: `<version>+g5e7308eff34a`.
 
     Resolved once and cached. Three reasons, and the third is the one
     that matters:
@@ -175,7 +176,7 @@ def build_id():
       exactly the confusion this field exists to remove.
 
     Never raises. A build that cannot be determined is reported as
-    `0.1.0+unknown`, not omitted and not guessed.
+    `<version>+unknown`, not omitted and not guessed.
     """
     global _build_id
     with _lock:

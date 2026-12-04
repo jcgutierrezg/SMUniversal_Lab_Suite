@@ -2,10 +2,10 @@
 picoammeter: identified by every window, accepted by none.
 
 The rule lives in the app shell, not the driver, so it is tested end to
-end. IV sweep and Fixed Source state no `ROLE_REQUIRES` - an electronic
-load has to pass them - so without the meter's caveat both would take
-it, reset it, and fail at Run asking it for a level. Nothing would have
-said so at Connect.
+end. Every window's `source` role requires `supports_setting_a_level()`,
+which a meter fails; without that, IV sweep and Fixed Source - which ask
+nothing more, because an electronic load has to pass them - would take
+it, reset it, and fail at Run asking it for a level.
 """
 import sys
 import tkinter as tk
@@ -114,18 +114,19 @@ def test_every_window_refuses_a_meter_at_connect(experiment, auto, meter,
           (refused or "").startswith("InstrumentUnsuitable"), refused)
     check(f"{name}: names the instrument",
           meter.DISPLAY_NAME in (refused or ""), refused)
-    check(f"{name}: and says it is a meter",
-          "is a meter" in (refused or ""), refused)
+    check(f"{name}: and says no window takes it",
+          "No window in the suite takes it" in (refused or ""), refused)
+    check(f"{name}: without sending it to another window",
+          "an IV sweep" not in (refused or ""), refused)
     check(f"{name}: the port was closed again", not transport.connected)
     check(f"{name}: nothing was configured on it",
           not [s for s in transport.sent if s != "*IDN?"], transport.sent)
 
 
-def test_no_window_has_invited_a_meter(check):
+def test_every_window_requires_a_level_of_its_source(check):
     """Guards against a quiet widening: the first role for a meter is a
     decision, and it should arrive as a change to this file."""
     for experiment in EVERY_EXPERIMENT:
-        accepted = {name for names in (experiment.ROLE_ACCEPTS or {}).values()
-                    for name in names}
-        check(f"{experiment.__name__} has not accepted measures_only",
-              "measures_only" not in accepted, f"{experiment.ROLE_ACCEPTS}")
+        needs = (experiment.ROLE_REQUIRES or {}).get("source", ())
+        check(f"{experiment.__name__} requires setting_a_level",
+              "setting_a_level" in needs, f"{experiment.ROLE_REQUIRES}")

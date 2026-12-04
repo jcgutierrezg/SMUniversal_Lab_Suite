@@ -33,7 +33,8 @@ What is different, and why the 487's driver was not reused: the status
 words are numbered differently (`U0` is identity here, `U3` the machine
 status, `U4` the measurement parameters, `U5` the compliance), the
 reading format is different, and so is the trigger model. The two share
-habits, not code - see `docs/open/technical-debt.md`.
+habits, not code. A shared sender and flag-word parser are worth
+extracting only if a third instrument in this command style arrives.
 
 It measures only the quantity it is not sourcing
 ------------------------------------------------
@@ -253,9 +254,31 @@ class Keithley236(BaseSMU):
     MEASURE_FUNCTIONS = ("voltage", "current")
 
     #: False: `measure()` returns None for whichever quantity is being
-    #: sourced. Read by the checkup with a default of True, so it lives
-    #: on this driver alone and no other instrument's checkup goes stale.
+    #: sourced. True on every other instrument - see `BaseInstrument`.
     MEASURES_SOURCED_QUANTITY = False
+
+    #: `tools/bench_envelope.py`, 2026-12-04, 9958 ohm, 1 PLC, each axis
+    #: read through the load since this model never measures what it
+    #: sources. Current, on the 100 uA range: the reading last changed
+    #: at 1.221e-08 A, and
+    #:
+    #:     1e-4 A / 8192 = 1.221e-08 A
+    #:
+    #: Voltage, on the 1.1 V range: the sign followed down to
+    #: 4.883e-04 V and not at 2.441e-04 V, against an offset of about
+    #: -0.2 mV, and
+    #:
+    #:     1.1 V / 2253 = 4.882e-04 V
+    #:
+    #: Both are bounded by what the other quantity's readings can show
+    #: through the load (one step of the current axis's readings is
+    #: about 1e-8 A), so they are floors the readings can vouch for,
+    #: not the converter's own. Ten counts is 122 nA on the 100 uA range
+    #: and 4.9 mV on the 1.1 V range.
+    SOURCE_COUNTS_PER_RANGE = {"current": 8192, "voltage": 2253}
+
+    SUB_COUNT_LEVELS = {"current": BaseSMU.SUB_COUNT_REFUSED,
+                        "voltage": BaseSMU.SUB_COUNT_REFUSED}
 
     #: The four-contact tabs need a measured current, and this instrument
     #: never measures the current it sources. The IV sweep and Fixed

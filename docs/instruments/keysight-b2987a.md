@@ -9,9 +9,9 @@ maintenance: active
 
 # --- bench facts: hand-written, and the schema requires them -------------
 bench_ever: true
-last_bench: 2026-11-18
-bench_notes: "2026-11-18 14:20 at d6e9ced over USB, nothing attached, the fixture's interlock closed: 44 pass, 4 warn, 0 fail, 16 skip. Output-on switched the ammeter input on and confirmed it before the output; the checkup ended with INP 0, so the Ammeter light goes off. compliance_tripped() False with the output off. Warnings: the unmeasured voltage floor (twice) and the two untrusted range readbacks. Earlier runs the same day at 6671b9a and 13b944f found the checkup's readback fault, the flag before a first reading and the input left on"
-bench_code: "c80c17a25875"
+last_bench: 2026-12-04
+bench_notes: "2026-12-04 fleet round at 4550ac5c98d9 (18:05) over USB, nothing attached: 46 pass, 2 warn, 0 fail, 16 skip. The range readbacks pass, trusted on the 2026-12-04 front-panel evidence. Both warnings are the voltage floor, left unmeasured: the 2026-12-04 walk read the ammeter's offset on its 20 mA range"
+bench_code: "fbbeff59b81b"
 bench_result: pass
 bench_result_note: null
 bench_revalidated: null
@@ -172,14 +172,33 @@ A fourth run at d6e9ced, interlock closed, passed the same way - 44
 pass, 4 warn, 0 fail - with the input switched on and confirmed before
 the output, and `INP 0` the last command sent. Nothing is owed.
 
+## Bench session, 2026-12-04
+
+**Readback: both ranges verified** (`tools/bench_readback.py`,
+`checkups/20261204/B2987A readback.txt`). The current range named 2 nA
+set at the front panel and followed 2 pA and 20 pA over the bus. The
+source range named +1000 V set at the front panel (Meter view, Spot
+Source Range) and followed 20 V and 1000 V over the bus - the second
+bus leg going back to the hand-set range, since the source reads back
+two ranges. `RANGE_READBACK_TRUSTED` is set.
+
+**The voltage floor is not declared.** `tools/bench_envelope.py --axis
+voltage`, 9958 Ω from Voltage Source HI to the ammeter input, the
+current read through the load: the sign followed down to 3.9 mV and not
+at 2.0 mV, with an offset of about +2.8 mV that held from 1 V down. That
+offset is about 280 nA through the load, and the walk had the ammeter on
+its 20 mA range - the tool ranges the measurement to the compliance,
+and the 20 V range holds 20 mA - so it is more likely the ammeter's
+offset on that range than the source's. Declared as counts it would also
+scale to 1.9 V on the 1000 V range. The axis stays `unmeasured` until a
+walk with the ammeter on a range that carries the bias.
+
 ## Not done yet
 
 - **A sweep through zero beyond 21 V on a real sample**: an IV sweep
   from the app, −50 V to +50 V into a 1 GΩ resistor in the fixture at
   the 1 mA compliance. It exercises the switch at 0 V, the interlock
   asked on each reading, and whether `ZERO_HOLD_S` is long enough.
-- **The readbacks** are not trusted until a range set at the front panel
-  has been read back.
 - **The ammeter's own over-current emergency.** The source holds about
   25.5 mA and the ammeter's top range is 20 mA, so a shorted sample in
   the normal wiring may set it off, switching the source off and asking

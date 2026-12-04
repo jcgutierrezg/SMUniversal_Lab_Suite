@@ -12,12 +12,14 @@ a level or the input. What there is instead is circumstantial:
   * a community driver for the MP71077x family (mayermakes/lab_UI,
     `lab_api/dcload_device/mp71077x.py`) agrees with that dialect
     almost everywhere - and sets the mode with `:MODE CC|CV`, where the
-    72-13200 takes `:FUNCtion CC|CV`. Nobody has checked which is right.
+    72-13200 takes `:FUNCtion CC|CV`. Nobody had checked which is right.
 
 The 72-13200's own manual was wrong about `:FUNCtion`, and that unit has
 no error queue, so the wrong spelling was ignored in silence. This tool
-is how that does not happen twice: it asks before any driver exists,
+is how that did not happen twice: it asked before there was a driver,
 and grades every write on what the instrument reports afterwards.
+`drivers/multicomp_mp710772.py` was written from what it recorded. It
+still talks to the instrument directly, never through the driver.
 
     uv run tools/bench_mp710772.py --address COM7
 
@@ -938,9 +940,10 @@ def main():
     session = Session(connect, port=port)
     session.run(watching=watching)
 
-    # No driver exists yet, so there is no code for this report to
-    # fingerprint: `bench_code` is left out rather than computed over
-    # files that are not what was tested.
+    # Nothing here runs through the driver - every exchange is sent
+    # directly - so there is no code for this report to fingerprint:
+    # `bench_code` is left out rather than computed over files that are
+    # not what was tested.
     provenance = provenance_of(idn=session.idn)
     stem = f"bench_MP710772_{time.strftime('%Y%m%d_%H%M%S')}"
     os.makedirs(args.out, exist_ok=True)

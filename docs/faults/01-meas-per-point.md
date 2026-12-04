@@ -43,7 +43,9 @@ existing conditions, and say so in the driver.
 
 ## Status
 
-Closed. All drivers use `:READ?` except the B2901A, deliberately.
+Closed. The 2400 family and its relatives use `:READ?`. The B2901A uses
+`:MEAS?` deliberately; drivers added since (B2987A, U2722A, Z+) use
+their own `MEAS` queries, none of which is the 2400-style composite.
 
 ## Evidence
 

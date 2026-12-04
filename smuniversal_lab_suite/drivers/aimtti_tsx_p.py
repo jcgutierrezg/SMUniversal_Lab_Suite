@@ -235,9 +235,14 @@ class AimTTiTSXP(BaseSupply):
     #: It says nothing about whether the *output* is at the setting. On
     #: the 3510 it was not: see that class.
     #:
-    #: `OVP_READBACK_TRUSTED` stays False. The trip was only ever
-    #: compared with a value the software had just written.
+    #: The trip, 2026-12-04: 13.37 V set at each unit's front panel
+    #: read back as `OVP 13.20` on both. The driver leaves the trip at
+    #: its widest, so 13.20 is no value the bus had sent - the query
+    #: reads the instrument. It lands below what was dialled, as
+    #: `OVP 20.5` landed at 20.40 on the 3510: the trip does not sit on
+    #: the output's 10 mV grid.
     SETPOINT_READBACK_TRUSTED = True
+    OVP_READBACK_TRUSTED = True
 
     # ---- what these models do not have ----
     #: No integration-time setting. `DAMPING` averages the current

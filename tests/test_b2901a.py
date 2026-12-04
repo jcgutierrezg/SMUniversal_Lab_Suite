@@ -224,7 +224,7 @@ class B2901ATransport(Transport):
         """Volts and amps across the resistor, clamped, honouring the
         sentinel.
 
-        The clamp models what `_in_compliance()` above already claims:
+        The clamp models what `_clamping()` above already claims:
         an instrument riding its voltage limit holds that limit rather
         than reporting the voltage an unclamped source would have
         produced. Without it this returned 1e6 V against a 1 V limit

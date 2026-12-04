@@ -1,12 +1,11 @@
 """
 The V-I plot, beside the calculation under the results table.
 
-Each run is two clusters of points - the +I block and the -I block -
-with the straight line fitted through both. The slope is the run's
-resistance and the intercept is the offset voltage the polarity
-reversal cancels, so a run whose line misses a cluster, or whose
-clusters are smeared along the current axis, is visible before its
-number is copied into the calculation.
+Each run is its sweep through zero current, with the straight line
+fitted through it. The slope is the run's resistance and the intercept
+is the offset voltage the polarity reversal cancels, so a run whose
+points leave the line is visible before its number is copied into the
+calculation.
 
 The plot shares a row with the calculation rather than stacking under
 it. The calculation is a narrow form, the width beside it was empty,

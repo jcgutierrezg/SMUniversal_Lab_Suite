@@ -3,7 +3,19 @@ One bench pass per instrument: how fast can it poll, and where does the
 commanded sign stop being commanded.
 
     uv run python tools/bench_envelope.py --address GPIB0::9::INSTR --load 9958
+    uv run python tools/bench_envelope.py --address GPIB0::16::INSTR \
+        --load 9958 --driver "Keithley 236"
     uv run python tools/bench_envelope.py --transport demo --load 9958
+
+`--driver` names the driver for an instrument that does not answer
+`*IDN?` - the 236 and the 487 - as at the app's Connect.
+
+An instrument that does not measure the quantity it sources - the 236,
+and the B2987A and 487 on their voltage axes - is read through the load
+instead: the current through a resistor has the sign of the voltage
+across it, and `V = I x R` (or `I = V / R`) puts the reading back in the
+sourced quantity's units. An axis the instrument cannot source is
+skipped, and so is the envelope, which sources current.
 
 Run `tools/smu_checkup.py` first on the same fixture. This tool does not
 repeat it; the checkup writes its own report and owns commissioning.
@@ -40,10 +52,12 @@ against the envelope phase's RSD at the same NPLC before reading it as
 a source floor: if they coincide, the answer is "quieter integration
 needed", not "here is the count".
 
-The floor is *measured*, not predicted. No driver here declares its
-converter bits, so where one count falls is exactly what is unknown.
+The floor is *measured*, not predicted. Most drivers'
+`SOURCE_COUNTS_PER_RANGE` were fitted from walks like this one rather
+than taken from a datasheet, so the walk cannot take its answer from
+the driver.
 Halving from full scale brackets the crossing, and the crossing is the
-number a deviation-54 equivalent would need.
+number a deviation-54 equivalent needs.
 
 Nothing is predicted from the load resistance. The load is measured with
 one of these instruments, so using it to judge them is circular. The
@@ -87,7 +101,10 @@ from smuniversal_lab_suite.core.transports.visa_transport import (  # noqa: E402
     VisaPyTransport,
     VisaTransport,
 )
-from smuniversal_lab_suite.drivers.registry import driver_for_idn  # noqa: E402
+from smuniversal_lab_suite.drivers.registry import (  # noqa: E402
+    driver_by_display_name,
+    driver_for_idn,
+)
 
 TRANSPORTS = {
     "visa": VisaTransport,
@@ -277,15 +294,46 @@ class Axis:
         compliance's range, and after reset that compliance is 105 uA.
         Limit, ranges, limit satisfies both.
         """
-        compliance = self.compliance_for(load_ohm)
+        wanted = self.compliance_for(load_ohm)
+        # A compliance that is a menu - the 487's and the B2987A's - is
+        # tried from the smallest entry that still holds it upward, then
+        # the rest. The B2987A's entry is fixed by its range (20 mA on
+        # the 20 V range) and its driver refuses the other one, so the
+        # first entry is not always the one that is taken.
+        limited = "current" if self.name == "voltage" else "voltage"
+        choices = getattr(driver, "compliance_choices", None)
+        menu = choices(limited) if choices else None
+        if menu:
+            holding = [c for c in sorted(menu) if c >= wanted]
+            candidates = holding + sorted(
+                (c for c in menu if c < wanted), reverse=True)
+        else:
+            candidates = [wanted]
+        self.through_load = self._through_load(driver, load_ohm)
+        if self.through_load is not None and log is not None:
+            other = "current" if self.name == "voltage" else "voltage"
+            name = getattr(driver, "DISPLAY_NAME", type(driver).__name__)
+            log(f"  {name} does not measure the {self.name} "
+                f"it sources, so it is read through the {load_ohm:g} ohm "
+                f"load: the {other}, which has its sign, times "
+                f"{self.through_load:.4g}.")
+        set_limit = getattr(driver, self._set_compliance)
+        driver.set_source_function(self.name)
+        compliance = None
+        for candidate in candidates:
+            try:
+                set_limit(candidate)
+            except (ValueError, RangeError):
+                if candidate is candidates[-1]:
+                    raise
+                continue
+            compliance = candidate
+            break
         plan = RangePlan.for_sourcing(self.name, source_range=self.bias,
                                       measure_range=compliance)
         if not getattr(driver, "INDEPENDENT_SOURCE_RANGE", True):
             plan = dataclasses.replace(
                 plan, **{f"measure_{self.name}": self.bias})
-        set_limit = getattr(driver, self._set_compliance)
-        driver.set_source_function(self.name)
-        set_limit(compliance)
         driver.apply_ranges(plan, log=log)
         set_limit(compliance)
         # `apply_ranges` records the source range, and a driver with a
@@ -299,11 +347,35 @@ class Axis:
         driver._record_source_range(self.name, None)
         getattr(driver, self._set_level)(0.0)
 
+    #: None, or the factor from the other reading to this quantity when
+    #: the instrument does not measure what it sources. Set by
+    #: `prepare()`, which knows the load.
+    through_load = None
+
+    def _through_load(self, driver, load_ohm):
+        # Read with defaults, so a test double that only measures does
+        # not have to declare what every real driver inherits.
+        measures = getattr(driver, "measure_functions",
+                           lambda: ("voltage", "current"))()
+        sourced = getattr(driver, "supports_measuring_the_sourced_quantity",
+                          lambda: True)()
+        if self.name in measures and sourced:
+            return None
+        # Through a resistor: V = I x R sourcing voltage, I = V / R
+        # sourcing current.
+        return load_ohm if self.name == "voltage" else 1.0 / load_ohm
+
     def command(self, driver, level):
         getattr(driver, self._set_level)(level)
 
     def read(self, driver):
-        return driver.measure()[self.reading_index]
+        reading = driver.measure()
+        if self.through_load is None:
+            return reading[self.reading_index]
+        other = reading[1 - self.reading_index]
+        if not isinstance(other, (int, float)) or isinstance(other, bool):
+            return None
+        return other * self.through_load
 
 
 CURRENT = Axis("current", "A", BIAS_A, "V",
@@ -482,9 +554,9 @@ def sign_test(driver, level, axis=None, settle=SETTLE_READINGS):
                 # The driver refused before energising anything, which
                 # is the best possible answer to this question - it is
                 # the floor, stated by the driver rather than inferred
-                # from readings. Only the U2722A does this today
-                # (deviation 54), and the first version of this tool
-                # crashed on the one instrument that gets it right.
+                # from readings. The U2722A did it first (deviation 54),
+                # and the first version of this tool crashed on it; every
+                # driver that declares SOURCE_COUNTS_PER_RANGE now does.
                 return {"commanded": "refused", "positive": None,
                         "negative": None, "scatter": None,
                         "settle_shift": None}
@@ -761,6 +833,11 @@ def main(argv=None):
     parser.add_argument("--transport", default="visa", choices=TRANSPORTS)
     parser.add_argument("--load", type=float, required=True,
                         help="measured load resistance in ohms, e.g. 9958")
+    parser.add_argument("--driver", default=None, metavar="NAME",
+                        help="use this driver rather than identifying the "
+                             "instrument by *IDN?, for the 236 and the 487: "
+                             "the display name, e.g. --driver "
+                             "\"Keithley 236\"")
     parser.add_argument("--axis", default="both",
                         choices=("current", "voltage", "both"),
                         help="which source axis to probe for its "
@@ -770,24 +847,44 @@ def main(argv=None):
 
     transport = TRANSPORTS[args.transport]()
     transport.connect(args.address)
-    idn = transport.query("*IDN?")
-    driver = driver_for_idn(idn)(transport)
-    driver.identify()
+    if args.driver:
+        # Chosen by hand: *IDN? is never sent, because an instrument of
+        # this kind flags it as an illegal command and never answers.
+        chosen_cls = driver_by_display_name(args.driver)
+        if chosen_cls is None:
+            transport.close()
+            raise SystemExit(f"No driver is called {args.driver!r}.")
+        driver = chosen_cls(transport)
+        idn = driver.identify()
+    else:
+        idn = transport.query("*IDN?")
+        driver = driver_for_idn(idn)(transport)
+        driver.identify()
     driver.reset()
 
     def log(text):
         print(text, flush=True)
 
-    chosen = ["current", "voltage"] if args.axis == "both" else [args.axis]
+    asked = ["current", "voltage"] if args.axis == "both" else [args.axis]
+    sources = driver.source_functions()
+    chosen = [name for name in asked if name in sources]
     log(f"{idn}")
     log(f"load {args.load} ohm")
+    for name in asked:
+        if name not in sources:
+            log(f"Sub-count ({name}): not run - {driver.DISPLAY_NAME} "
+                f"cannot source {name}.")
     floors = {}
     rows = []
     stopped = None
     try:
         log("")
-        log("Envelope:")
-        rows = envelope(driver, log)
+        if "current" in sources:
+            log("Envelope:")
+            rows = envelope(driver, log)
+        else:
+            log("Envelope: not run - it sources current, which "
+                f"{driver.DISPLAY_NAME} cannot.")
         for name in chosen:
             axis = AXES[name]
             if transport.is_desynchronised:

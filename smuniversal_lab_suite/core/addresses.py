@@ -327,8 +327,8 @@ def keep(address, ports=None):
     if interface == "USB":
         return usb_ids(address) in USB_IDS
     if interface == "ASRL" or str(address).upper().startswith("COM"):
-        # Kept when it is a USB device, named or not: the miniSMU's ids
-        # are not written down anywhere and it must still be in the
+        # Kept when it is a USB device, named or not: an instrument
+        # whose ids are not in `SERIAL_IDS` yet must still be in the
         # list. A port with no USB ids behind it is a motherboard UART.
         info = port_info(address, ports)
         return bool(info and info["ids"][0] is not None)

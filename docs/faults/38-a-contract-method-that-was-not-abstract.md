@@ -66,8 +66,10 @@ construction, which is where a driver written in a later wave finds out.
 
 ## Prevention
 
-`smuniversal_lab_suite/drivers/base_smu.py` declares `measure()` abstract with the real
-signature, so an SMU class missing it cannot be instantiated at all.
+`smuniversal_lab_suite/drivers/base_smu.py` declared `measure()` abstract with the real
+signature (the declaration now lives on `BaseInstrument` in
+`drivers/base_instrument.py`, which `BaseSMU` extends), so an SMU class
+missing it cannot be instantiated at all.
 `tests/test_driver_contract.py` keeps its own check, which still catches
 the different mistake of a driver that satisfies the class and then
 inherits a base hook it should have overridden.

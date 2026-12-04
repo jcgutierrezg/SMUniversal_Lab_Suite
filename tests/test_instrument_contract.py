@@ -2,7 +2,8 @@
 
 WHY THIS EXISTS
 ---------------
-`BaseSMU`, `BaseLoad` and `BaseSupply` are siblings on `BaseInstrument`.
+`BaseSMU`, `BaseLoad`, `BaseSupply` and `BaseMeter` are siblings on
+`BaseInstrument`.
 The whole point of that split is a rule that cannot be expressed as a
 class relationship:
 
@@ -14,7 +15,7 @@ They ask about declared *capabilities* - `supports_nplc()`,
 one `isinstance` check against a driver type anywhere in the package,
 and that was true before the split; what was missing was anything
 holding it true. A method added to `BaseSMU` and called from an
-experiment would work perfectly on all nine SMUs and raise
+experiment would work perfectly on every SMU and raise
 `AttributeError` on the first load, at the bench, mid-run.
 
 So this scans the code rather than trusting the convention, and the
@@ -165,7 +166,7 @@ def test_the_compliance_setters_have_exactly_one_call_site(check):
 
     `widgets.apply_compliance()` is where `supports_compliance()` is
     consulted, so a second call site anywhere else is an unguarded one
-    by construction - it would work on all nine SMUs and raise on the
+    by construction - it would work on every SMU and raise on the
     first load, which is the failure this whole file exists to prevent.
 
     Written as "one file" rather than "one line" deliberately: the

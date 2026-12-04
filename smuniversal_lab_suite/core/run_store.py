@@ -13,9 +13,9 @@ deletes them, and presses Save once - producing one CSV per sample name
 holding only the runs worth keeping.
 
 The cost of that change is real and worth stating: an unsaved run exists
-only in memory. Experiment.has_unsaved_runs() drives a confirmation
-prompt on close, but a power cut or a hard crash still loses whatever
-hasn't been saved. At 200 points and a 2 s settle that can be a quarter
+only in memory. `RunStore.has_unsaved` drives a confirmation prompt on
+close (`LabApp.unsaved_state()`), but a power cut or a hard crash still
+loses whatever hasn't been saved. At 200 points and a 2 s settle that can be a quarter
 of an hour of measuring.
 
 File format
@@ -76,7 +76,9 @@ class Run:
         # months later and gets duplicate rows they cannot tell apart.
         #
         # Putting it on `Run` makes forgetting it unrepresentable, the
-        # same reason `RangePlan.for_sourcing()` was built that way in
+        # same reason `RangePlan.for_sourcing()` exists: a mistake that
+        # every caller has to remember to avoid is better made
+        # impossible to write.
         #
         # `record_id` is accepted as an argument only so a test can pin
         # one; nothing in the application passes it.

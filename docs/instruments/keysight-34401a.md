@@ -9,9 +9,9 @@ maintenance: active
 
 # --- bench facts: hand-written, and the schema requires them -------------
 bench_ever: true
-last_bench: 2026-12-01
-bench_notes: "2026-12-01 re-run at c164cfb317cb (14:22), after BaseMeter learned current for the 6485, GPIB0::22 through the GPIB-USB-HS adapter, nothing attached, firmware 11-5-3: 72 pass, 0 warn, 0 fail, 0 skip. Burst check 10 of 10 on bursts of up to 16 writes, no pacing. 22 ms a reading at 0.02 PLC; 4.05 s at 100 PLC against 4.10 s expected. Open input -0.88 mV on 10 MOhm at 1 PLC (-35 uV on 2026-11-16)"
-bench_code: "aeefd67140a3"
+last_bench: 2026-12-04
+bench_notes: "2026-12-04 fleet round at 4550ac5c98d9 (18:23) at GPIB 22, nothing attached: 72 pass, 0 warn, 0 fail, 0 skip"
+bench_code: "7cd0d647c1b6"
 bench_result: pass
 bench_result_note: null
 bench_revalidated: null
@@ -161,11 +161,10 @@ about 340 ms partway through them. Nothing is lost.
 - **`output_off()` sends nothing**, because there is nothing to switch
   off. It succeeds, since every exit path calls it. Every source method
   refuses.
-- **Refused at Connect by a caveat, `measures_only`.** Strictly it is a
-  capability, since a meter *cannot* set an operating point, but
-  declaring a capability means editing `BaseInstrument`, and that would
-  stale the whole fleet. See
-  [technical debt](../open/technical-debt.md).
+- **Refused at Connect by every window**, by capability: a meter
+  cannot set an operating point, so it fails
+  `supports_setting_a_level()`, which every experiment's `source` role
+  requires. A caveat, `measures_only`, did this until 2026-12-03.
 
 ## Bench answers (2026-11-16)
 

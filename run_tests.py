@@ -73,7 +73,7 @@ Three things change when more than one group runs:
 * tests marked `timing` are deselected from the parallel phase and run
   afterwards, alone.
 
-That second one is the whole reason this is not simply a worker pool.
+That last one is the whole reason this is not simply a worker pool.
 A test asserting `elapsed < 0.26` is making a claim about the machine as
 much as about the code, and other pytest processes competing for the
 same cores make it false with nothing wrong. It has already cost

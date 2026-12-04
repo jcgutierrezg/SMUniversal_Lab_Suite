@@ -168,13 +168,15 @@ off the unit on 13 August 2026, is
 ### `bench_revalidated` is the escape hatch, and it costs a sentence
 
 The staleness check ignores comments, docstrings and layout, and
-nothing else. A change to the *code* of either base class —
-`smuniversal_lab_suite/drivers/base_instrument.py` or
-`smuniversal_lab_suite/drivers/base_smu.py` — marks the whole fleet
-stale, whether or not a checkup could ever tell: a message reworded, a
-variable renamed. Both are named in `core.provenance.SHARED_CODE_PATHS`
-and `tests/test_instrument_contract.py` fails if a base is ever left
-out, since a list that silently stopped covering the software sweep
+nothing else. A change to the *code* of a fleet's base classes —
+`smuniversal_lab_suite/drivers/base_instrument.py` for every fleet, plus
+`base_smu.py`, `base_load.py`, `base_supply.py` or `base_meter.py` —
+marks that whole fleet stale, whether or not a checkup could ever tell:
+a message reworded, a variable renamed. A driver's own bases outside
+the fleet's list, such as the Korad loads' `korad_load.py`, are read off
+its classes and count too. The fleet bases are named in
+`core.provenance.SHARED_CODE_PATHS_BY_FLEET`, and
+`tests/test_instrument_contract.py` fails if a base is ever left out, since a list that silently stopped covering the software sweep
 would go on answering while proving less. That is the right trade — a
 checkup takes three minutes, and a driver wrongly believed current costs
 a dataset — but it will occasionally be wrong in a way a person can see
@@ -208,7 +210,7 @@ is computed against, so they name the same files in a checkout and in an
 installed copy.
 
 `compliance_trip` is asked by comparing the driver's method against
-`BaseSMU`'s stub rather than by looking for the name, because a driver
+`BaseInstrument`'s stub rather than by looking for the name, because a driver
 could define the method and still not implement it — and "not reported"
 is the answer that matters at the bench either way.
 
@@ -367,6 +369,8 @@ sequence number restarts at 1 and the timestamp resolves to one second.
 log, so that collision joined one run's readings to another run's
 outcome.
 
-**Old identifiers still read.** Stored files carry 8-character tails
-and run identifiers with no session part. `core.identity.parse_object_id`
-and `parse_run_id` accept both shapes; only the new one is written.
+**Only the current shapes are read.** The 8-character tails and the run
+identifiers with no session part were retired on 2026-09-02, before the
+first CSV the suite still supports (2026-09-16).
+`core.identity.parse_object_id` and `parse_run_id` accept only what is
+minted now and return `None` for the older shapes.

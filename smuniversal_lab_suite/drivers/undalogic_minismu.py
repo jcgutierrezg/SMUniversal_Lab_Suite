@@ -79,17 +79,18 @@ features degrade rather than fail: no onboard sweep means the inherited
 software sweep, and no 4-wire means the sensing control is declared as
 unavailable, exactly as on an instrument that never had it.
 
-This is the first driver whose capabilities are decided at runtime by
-something other than the instrument's answer to a probe. The GSM asks
-"do you understand this command?"; this one asks "what version are you?".
+So capabilities here are decided at runtime, by asking the instrument
+"what version are you?" rather than trying a command and seeing whether
+it is understood.
 
 ---------------------------------------------------------------------
 Sweep kind varies per run, not per instrument
 ---------------------------------------------------------------------
 The onboard sweep is **voltage-only** - `SOUR<n>:SWEEP:VOLT:START` and
 `:END`, with no current equivalent. So a voltage sweep runs on the
-instrument's own timebase and a current sweep falls back to BaseSMU's
-point-by-point software sweep on the same connection.
+instrument's own timebase and a current sweep falls back to the
+point-by-point software sweep inherited from BaseInstrument, on the
+same connection.
 
 `sweep_kind()` is therefore an instance method that answers for the mode
 currently selected, and the experiment already stamps its answer into
@@ -143,6 +144,7 @@ import re
 
 from smuniversal_lab_suite.core.limits import SMULimits
 from smuniversal_lab_suite.core.ranges import AUTO
+from smuniversal_lab_suite.core.transports.base import TransportDesynchronised
 
 from .base_smu import BaseSMU
 
@@ -217,10 +219,10 @@ class UndalogicMiniSMU(BaseSMU):
     MODEL_IDS = ["MINISMU MS01", "MINISMU", "MS01"]
     DISPLAY_NAME = "Undalogic miniSMU MS01"
 
-    # Provisional, like the GSM's: downgraded to "software" when the
-    # firmware is too old for the onboard sweep, and reported per-mode by
-    # the instance method below. Kept as a class attribute so the
-    # capability ledger has something to read.
+    # Provisional: downgraded to "software" when the firmware is too old
+    # for the onboard sweep, and reported per-mode by the instance method
+    # below. Kept as a class attribute so the capability ledger has
+    # something to read.
     SWEEP_KIND = "hardware"
 
     LIMITS = SMULimits(
@@ -247,8 +249,8 @@ class UndalogicMiniSMU(BaseSMU):
     BUS_POWERED_MAX_CURRENT = 0.05
 
     # Equivalent-NPLC window, derived from the OSR ladder rather than
-    # declared: OSR 0 is 1 ms (0.05 PLC at 50 Hz) and MAX_USABLE_OSR is
-    # 512 ms (25.6 PLC).
+    # declared: at SAMPLE_RATE_HZ, OSR 0 is 10 us (0.0005 PLC at 50 Hz)
+    # and MAX_USABLE_OSR is 328 ms (16.4 PLC).
     NPLC_RANGE = (
         (2 ** 0) / SAMPLE_RATE_HZ * LINE_FREQUENCY_HZ,
         (2 ** MAX_USABLE_OSR) / SAMPLE_RATE_HZ * LINE_FREQUENCY_HZ,
@@ -355,6 +357,8 @@ class UndalogicMiniSMU(BaseSMU):
         if self._firmware is None:
             try:
                 self.identify()
+            except TransportDesynchronised:
+                raise
             except Exception:
                 return None
         return self._firmware
@@ -394,6 +398,8 @@ class UndalogicMiniSMU(BaseSMU):
             try:
                 if self.client.get_fourwire_mode():
                     self.client.disable_fourwire_mode()
+            except TransportDesynchronised:
+                raise
             except Exception:
                 pass
         self._four_wire = False
@@ -456,9 +462,9 @@ class UndalogicMiniSMU(BaseSMU):
     #: `INDEPENDENT_SOURCE_RANGE = False` is therefore describing a
     #: knob-sharing model this instrument does not have. It is left
     #: alone deliberately - the resulting behaviour is correct and the
-    #: driver is commissioned against it - and the question of whether
-    #: the flags should change is recorded in technical-debt rather
-    #: than answered in passing.
+    #: driver is commissioned against it. Changing the flags would
+    #: change `apply_ranges()` on a working driver, and on 2026-12-03 it
+    #: was decided not to.
     INDEPENDENT_SOURCE_RANGE = False
     HAS_MEASURE_RANGE = False
 
@@ -475,8 +481,9 @@ class UndalogicMiniSMU(BaseSMU):
     #: for it. Measured on 2026-09-11 - the zero offset is about
     #: -0.7 to -0.8 mV and the sign stops following below about 1 mV -
     #: but no floor is declared: the range is AUTO only, so a floor here
-    #: would have to be absolute rather than counts, and declaring one
-    #: is parked with the other voltage floors (docs/plan.md).
+    #: would have to be absolute rather than counts. The other measured
+    #: voltage floors were declared on 2026-12-03; this one stays open
+    #: in docs/plan.md.
     #:
     #: The 2026-09-01 sub-count round agrees with the current half from
     #: the other direction, which is worth recording because it is an
@@ -659,17 +666,16 @@ class UndalogicMiniSMU(BaseSMU):
     def sweep_kind(self):
         """'hardware' or 'software', for the mode currently selected.
 
-        An instance method, like the GSM's, but for a different reason:
-        there the answer depended on what the instrument understood,
-        here it depends on which quantity is being sourced. The onboard
-        sweep does voltage only.
+        An instance method overriding the base classmethod, because the
+        answer depends on the firmware in the box and on which quantity
+        is being sourced. The onboard sweep does voltage only.
         """
         if not self._firmware_at_least(FIRMWARE_ONBOARD_SWEEP):
             return "software"
         return "hardware" if self._source_mode == "voltage" else "software"
 
     def sweep_note(self):
-        """Connect-time console note. Reuses the hook the GSM uses."""
+        """Connect-time console note."""
         # First, and always: the one thing about this instrument that
         # software cannot check and that quietly changes what a sweep
         # means if it is wrong.
@@ -729,7 +735,8 @@ class UndalogicMiniSMU(BaseSMU):
 
         Voltage sweeps go to the instrument's own sweep engine; current
         sweeps, and any sweep on firmware too old for it, fall through
-        to BaseSMU's software sweep. The caller never branches.
+        to the software sweep inherited from BaseInstrument. The caller
+        never branches.
         """
         self._sweep_mode = mode
         self._source_mode = mode
@@ -779,6 +786,8 @@ class UndalogicMiniSMU(BaseSMU):
             return super().sweep_points_ready()
         try:
             status = self.client.get_sweep_status(self.channel)
+        except TransportDesynchronised:
+            raise
         except Exception:
             return 0
         if str(status.status).upper() == "COMPLETED":
@@ -826,6 +835,9 @@ class UndalogicMiniSMU(BaseSMU):
             return super().abort_sweep()
         try:
             self.client.abort_sweep(self.channel)
+        except TransportDesynchronised:
+            self._sweep_running = False
+            raise
         except Exception:
             self._sweep_running = False
             return False
@@ -843,5 +855,7 @@ class UndalogicMiniSMU(BaseSMU):
         """
         try:
             return tuple(float(t) for t in self.client.get_temperatures())
+        except TransportDesynchronised:
+            raise
         except Exception:
             return None

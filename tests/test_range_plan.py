@@ -1,9 +1,10 @@
 
 """The ranging contract: every axis goes where its name says.
 
-Wave 6d-i. Adds `RangePlan` and `apply_ranges()`; nothing has adopted
-them yet, so every existing test stays green and a failure here is
-unambiguously a fault in the new layer.
+Wave 6d-i added `RangePlan` and `apply_ranges()`, and every experiment
+now ranges through them, which a check in section E holds them to.
+Apart from that check, this file tests the layer itself: the plan
+object and each driver's hooks.
 
 The fault being designed out is described at the top of `core/ranges.py`:
 `set_current_range()` meant a *source* range on two drivers, a *measure*
@@ -162,6 +163,7 @@ def test_an_instrument_without_autorange_widens_rather_than_refusing(check):
 #: put on the wire. The whole point of the wave is that these no longer
 #: overlap.
 AXIS_MARKERS = {
+    "Keithley2400": (":SOUR:CURR:RANG", ":SENS:CURR:RANG"),
     "Keithley2401": (":SOUR:CURR:RANG", ":SENS:CURR:RANG"),
     "KeysightB2901A": (":SOUR:CURR:RANG", ":SENS:CURR:RANG"),
     "GWInstekGSM20H10": ("SOUR:CURR:RANG", "SENS:CURR:DC:RANG"),

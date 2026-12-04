@@ -4,7 +4,7 @@ fault: 44
 title: "A summary that contradicts the body it summarises"
 ---
 
-# 45. A summary that contradicts the body it summarises
+# 44. A summary that contradicts the body it summarises
 
 ## Symptom
 

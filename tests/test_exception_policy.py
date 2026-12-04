@@ -28,9 +28,8 @@ with three years later.
 
 The surface is deliberately partial. 55 of the tree's 62 blind
 suppressions had no stated reason when this was written; the drivers,
-transports, panels and tools are recorded in
-`docs/open/technical-debt.md` as a per-area pass. Adding a file to
-`GUARDED` is how that debt is paid, one area at a time.
+transports, panels and tools are a per-area pass, done as each area is
+next worked on. Adding a file to `GUARDED` is how an area is closed.
 
 No Tk, no instruments; runs in the fast shared process.
 """

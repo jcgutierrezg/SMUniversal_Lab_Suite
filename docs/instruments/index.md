@@ -44,6 +44,11 @@ written by hand; see [the documentation site](../workflow/documentation-site.md#
 - [Multicomp Pro 72-13200](multicomp-72-13200.md) - electronic load; sinks only
 - [Aim-TTi TSX3510P](aimtti-tsx3510p.md) - power supply, 35 V / 10 A; by invitation only
 - [Aim-TTi TSX1820P](aimtti-tsx1820p.md) - power supply, 18 V / 20 A; shares the 3510's driver
+- [Keithley 6485](keithley-6485.md) - picoammeter; measures only, refused by every window
+- [Keysight 34401A](keysight-34401a.md) - multimeter; measures only, refused by every window
+- [Keysight B2987A](keysight-b2987a.md) - electrometer; voltage only, to 1000 V with the interlock
+- [Multicomp Pro MP710772](multicomp-mp710772.md) - electronic load, 40 A / 500 W; sinks only
+- [TDK-Lambda Z36-24](tdk-lambda-z36-24.md) - power supply, 36 V / 24 A; USB only
 
 ## The pattern worth carrying forward
 

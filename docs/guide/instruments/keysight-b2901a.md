@@ -37,8 +37,8 @@ How it compares with the others: [Instruments](index.md).
 
 ## Choose it for
 
-- **Currents above 1.5 A**, up to 3 A at up to 6 V. Nothing else here
-  that can source goes past 1.5 A.
+- **Currents above 1.5 A**, up to 3 A at up to 6 V. No other SMU here
+  goes past 1.5 A.
 - **Fast readings.** Its shortest integration time is the shortest in the
   fleet.
 - **Compliance-critical work.** It reports a compliance hit reliably;

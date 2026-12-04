@@ -99,6 +99,6 @@ Closed.
 
 ## Evidence
 
-Found during the Wave A audit, 2026-08-21. Note that
-`code_fingerprint()` still hashes the path string; see
-[technical debt](../open/technical-debt.md).
+Found during the Wave A audit, 2026-08-21. `code_fingerprint()` still
+hashes the path string, in one canonical form since 2026-12-03:
+repo-relative, with forward slashes.

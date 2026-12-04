@@ -8,9 +8,11 @@ than merely recorded.
 Three things are still its own.
 
 **The error path is asked for a complaint before its silence is
-believed.** A supply here has no error queue, only event registers its
-driver decodes into one. A decoder reading the wrong register reports
-"no error" just as convincingly as an instrument with nothing to say -
+believed.** On some supplies there is no error queue, only event
+registers the driver decodes into one (the TSX-P); on others the queue
+reports nothing until it is switched on (the Z+). Either way a wrong
+decoder, or a queue never enabled, reports "no error" just as
+convincingly as an instrument with nothing to say -
 so tier 2 sends one command the instrument must reject, past the
 driver's own guards, and requires the rejection. Every "error queue
 after ..." row in the report rests on that one.

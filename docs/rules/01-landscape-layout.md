@@ -39,8 +39,8 @@ the reason the console became a window rather than a deletion is
 [house rule 2](02-console-stays.md).
 
 Budget: **≤1600 × 860 px, aspect ≥1.2**, enforced by
-`tests/test_layout.py` — **add a new experiment to its `EXPERIMENTS`
-list** or it is not covered.
+`tests/test_layout.py` — **add a new experiment to its `WINDOWS`
+list**; `test_every_launcher_window_is_measured` fails until you do.
 
 If a column gets too wide, look at which one is *short*. The trick that
 saved 350 px on both setup panels was converting side-by-side pairs into

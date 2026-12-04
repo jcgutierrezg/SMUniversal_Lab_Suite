@@ -16,8 +16,8 @@ bias or leaving it idle in between, for stress and ageing runs.
 
 ## What it can run on
 
-Every SMU the suite knows, and the Multicomp electronic load, which
-sinks current rather than sourcing it. What differs between them is
+Every SMU the suite knows, and the two Multicomp electronic loads, which
+sink current rather than sourcing it. What differs between them is
 range and speed: the maximum voltage and current, whether the sweep runs
 on the instrument's own clock or is stepped from the PC, and whether
 over-voltage protection and 2-wire sensing are offered. A setting the
@@ -127,7 +127,7 @@ The sweep itself: hold Start for the Start delay, then step from Start to Stop i
 | **Sample name** | The sample on the stage. It names the saved files and identifies the sample to every check in the suite, so two different coupons must never share a name - a result from one would be carried over onto the other. |
 | **Next #** | The number the next saved measurement will carry in its file name. It counts up by itself on every save; it is not typed. |
 | **Save path...** | Choose the folder to save into. A subfolder named for today's date is made inside it, so one folder holds a day's work. |
-| **Save folder** | Where this session's files are being saved - today's dated folder inside the one chosen with Save path. |
+| **Save folder** | Where this session's files are being saved. Until Save path is used, that is your Documents folder (your home folder if there is none), with no dated subfolder; after it, today's dated folder inside the one you chose. |
 
 ### Periodic measurement
 

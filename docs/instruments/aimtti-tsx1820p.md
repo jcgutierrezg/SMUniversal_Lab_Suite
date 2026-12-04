@@ -9,9 +9,9 @@ maintenance: active
 
 # --- bench facts: hand-written, and the schema requires them -------------
 bench_ever: true
-last_bench: 2026-11-09
-bench_notes: "2026-11-09 fleet round at 0472d2481f13, the 15:49 run: 55 pass, 2 warn, 0 fail, 2 skip - the same as 2026-10-08. Burst check 10 of 10 on bursts of up to 6 writes, slowest reply 335 ms. Both warnings are the over-voltage trip readback (13 V and 25 V read back as set), never checked against a value the supply was known to hold"
-bench_code: "b2a16bab2d4f"
+last_bench: 2026-12-04
+bench_notes: "2026-12-04 fleet round at 4550ac5c98d9 (18:07) on GPIB 12, nothing attached: 57 pass, 0 warn, 0 fail, 2 skip. Both trip readback rows pass, since the trip was trusted on the 2026-12-04 front-panel evidence"
+bench_code: "689a65807ee2"
 bench_result: pass
 bench_result_note: null
 bench_revalidated: null
@@ -246,8 +246,8 @@ for errors. The instrument raised its query error, once - `*ESR?` 4,
 `QER?` 3 in the trace - and the driver set it aside and reported a
 clean queue. The 3510 did the same five days later.
 
-This is the run `bench_code` above describes, and the driver has not
-changed since.
+`bench_code` above now describes the 2026-11-09 fleet round, which gave
+the same counts.
 
 ## Open questions
 
@@ -260,6 +260,10 @@ Small ones. None changes what the driver sends.
 2. **The top of the trip range is not refused.** `OVP 25.01` lands as
    25.00 with no error, where every other range end gives one. The
    driver refuses it before the wire regardless.
-3. **The trip's readback has never been checked by hand**, so its two
-   checkup rows stay warnings. Set a trip at the front panel and read
-   `OVP?`.
+
+**Answered 2026-12-04:** a trip of 13.37 V set at the front panel read
+back as `OVP 13.20` (`checkups/20261204/TSX scpi.txt`), as on the 3510.
+The driver leaves the trip at its widest, so the query reads the
+instrument; `OVP_READBACK_TRUSTED` is set. The trip does not sit on the
+output's 10 mV grid - see the
+[3510's note](aimtti-tsx3510p.md#open-questions).

@@ -19,8 +19,9 @@ them. `smuX.measure.delay` is the proof - same attribute, same spelling,
 and it resets to DELAY_OFF on a 2611B but to DELAY_AUTO on a 2635B. A
 subclass would have inherited the 2611A's assumptions silently.
 
-The shared-TSP-base extraction is a real refactor worth doing, but not
-in the same patch as an instrument that has never been on a bench.
+The shared-TSP-base extraction is a real refactor worth doing, but it
+was kept out of the patch that added an instrument nobody had yet put
+on a bench.
 
 What this instrument is for
 ---------------------------
@@ -80,10 +81,9 @@ because it is re-sent afterwards. This is where fault 6 gets paid for.
    V_H before any physics. Set to 16 - the documented maximum, and a
    match for the double the instrument holds internally (D14).
 
-   Nothing in this codebase sets this attribute anywhere else, which
-   means the 2611A has been reading at 6 figures all along. That is a
-   separate wave and a separate manual; it is flagged in the instrument note
-   rather than fixed here.
+   Nothing else in the codebase set this attribute when this was
+   written, so the 2611A had been reading at 6 figures all along. It
+   was fixed there in a follow-up wave (see `keithley_2611a.py`).
 
 3. **`measure.delay` resets to DELAY_AUTO on this model** (-1), where
    the 2611B/2612B/2614B reset to DELAY_OFF (0). DELAY_AUTO inserts a
@@ -361,12 +361,22 @@ class Keithley2635B(BaseSMU):
     #: which is measurement-only. A floor computed from a source level's
     #: range must use the source ladder.
     #:
-    #: Current only. The bench procedure sources current and only
-    #: current, so the voltage axis stays `unmeasured`.
-    SOURCE_COUNTS_PER_RANGE = {"current": 32768, "voltage": None}
+    #: **Voltage, measured 2026-09-11** by `tools/bench_envelope.py`
+    #: on the 2 V source range: the output last changed at 3.05e-05 V, and
+    #:
+    #:     2 V / 65536 = 3.05e-05 V
+    #:
+    #: so 65536 is declared, by the same rule as the current axis.
+    #: Ten counts is 0.31 mV on the 2 V range and 3.1 mV on the
+    #: 20 V range: far below any step a real sweep takes, and zero
+    #: itself is never refused. Declared 2026-12-03, when the
+    #: fleet-wide question was settled in favour of refusing.
+    #: Its zero offset there was about -42 uV, above the
+    #: crossing; ten counts is seven times it.
+    SOURCE_COUNTS_PER_RANGE = {"current": 32768, "voltage": 65536}
 
     SUB_COUNT_LEVELS = {"current": BaseSMU.SUB_COUNT_REFUSED,
-                        "voltage": BaseSMU.SUB_COUNT_UNMEASURED}
+                        "voltage": BaseSMU.SUB_COUNT_REFUSED}
 
     def set_current_level(self, amps):
         self.guard_source_level("current", amps, "A")
@@ -374,6 +384,7 @@ class Keithley2635B(BaseSMU):
             f"{self.channel}.source.leveli = {amps:.6e}")
 
     def set_voltage_level(self, volts):
+        self.guard_source_level("voltage", volts, "V")
         self.transport.write(
             f"{self.channel}.source.levelv = {volts:.6e}")
 
@@ -595,10 +606,9 @@ class Keithley2635B(BaseSMU):
 
         `errorqueue.next()` returns four values - code, message,
         severity, node - and print() separates multiple arguments with a
-        **tab**. So the reply is split on tabs, not on whitespace: the
-        2611A splits on whitespace and its message field therefore
-        swallows the severity and node onto the end of the text.
-        Cosmetic there, and not worth carrying forward.
+        **tab**. So the reply is split on tabs, not on whitespace:
+        splitting on whitespace, as the 2611A once did, swallows the
+        severity and node onto the end of the message.
 
         Falls back to whitespace only when there is no tab at all, so an
         instrument that answers unexpectedly still gets shown to a
@@ -715,8 +725,8 @@ class Keithley2635B(BaseSMU):
         which changes how a result should be read.
         """
         parts = [
-            "2635B: 200 V / 1.5 A DC, and the only SMU here that "
-            "measures below 100 nA.",
+            "2635B: 200 V / 1.5 A DC, measuring down to the 100 pA "
+            "range.",
             "Sources down to 1 nA; the 100 pA range is measure-only and "
             "is not reachable from this app.",
             "Software sweep, stepped from the PC.",

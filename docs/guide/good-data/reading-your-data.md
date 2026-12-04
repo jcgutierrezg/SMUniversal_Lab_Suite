@@ -162,7 +162,7 @@ Two lines in the `#` header, and you want the second one:
 # build_id: 0.1.0+g5e7308eff34a
 ```
 
-`app_version` is the release number, set by hand and rarely moved.
+`app_version` is the release number, set by hand and moved on every push.
 `build_id` adds the commit, which is what actually answers "is this the
 same code as the file next to it?". Paste the twelve characters after
 the `g` into `git show` to see exactly what ran.
@@ -193,8 +193,8 @@ ossila_4pp-0007-20260808T143012-3f9a1c22b7e04d61
 The readable part is unchanged and still at the front. The extra
 characters are there because two ids could previously collide — most
 easily when two bench machines, or one machine restarted, began within
-the same second. Old shorter ids in files you already have remain valid
-and are still read.
+the same second. The shorter ids were retired on 2026-09-02, before the
+oldest file the suite still reads (2026-09-16), and are no longer read.
 
 ## Stale results, and a header with nothing in it
 

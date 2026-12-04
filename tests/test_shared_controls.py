@@ -72,9 +72,9 @@ from smuniversal_lab_suite.experiments.vanderpauw.experiment import (
 class NoOptionalsDriver(DummySMU):
     """An instrument declaring neither optional control.
 
-    Nothing in the suite is like this today, which is the reason to
-    have it: the greying-out paths would otherwise never be exercised
-    until the day somebody adds such a driver.
+    No SMU here is like this, but the loads and supplies are, and they
+    reach the same panels. A stand-in on the DummySMU exercises the
+    greying-out paths without depending on any one of those drivers.
     """
     NPLC_RANGE = None
     HIGH_Z_OFF = False
@@ -84,9 +84,9 @@ class NoOptionalsDriver(DummySMU):
 class NoNPLCDriver(DummySMU):
     """An instrument that declares no integration-time control.
 
-    Nothing in the suite is like this today, which is the reason to
-    have it: the greying-out path would otherwise never be exercised
-    until the day somebody adds such a driver.
+    No SMU here is like this, but the loads and supplies are. A
+    stand-in on the DummySMU exercises the greying-out path without
+    depending on any one of those drivers.
     """
     NPLC_RANGE = None
     DISPLAY_NAME = "Simulated SMU (no NPLC)"

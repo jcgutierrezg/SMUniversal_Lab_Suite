@@ -73,6 +73,8 @@ class VoltageOnly:
     supports_sourcing = classmethod(BaseInstrument.supports_sourcing.__func__)
     supports_current_sourcing = classmethod(
         BaseInstrument.supports_current_sourcing.__func__)
+    supports_setting_a_level = classmethod(
+        BaseInstrument.supports_setting_a_level.__func__)
     supports_compliance = classmethod(
         BaseInstrument.supports_compliance.__func__)
     compliance_choices = classmethod(

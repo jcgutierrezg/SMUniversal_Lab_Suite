@@ -9,9 +9,9 @@ maintenance: active
 
 # --- bench facts: hand-written, and the schema requires them -------------
 bench_ever: true
-last_bench: 2026-11-09
-bench_notes: "2026-11-09 fleet round at 0472d2481f13, the 15:17 run: 75 pass, 2 warn, 0 fail, 5 skip - the same as 2026-09-16. Burst check 10 of 10 on bursts of up to 11 writes, slowest reply 237 ms. Both warnings are the unmeasured source-voltage floor. The idn above was corrected the same day: every checkup since 2026-08-18 has answered as serial MY51142365, firmware 3.1.1645.5820, and the note had named another serial"
-bench_code: "7747bbd7cd89"
+last_bench: 2026-12-04
+bench_notes: "2026-12-04 fleet round at 4550ac5c98d9 (18:24) at GPIB 9, nothing attached: 78 pass, 0 warn, 0 fail, 4 skip. No warnings: the voltage floor was declared on 2026-12-03"
+bench_code: "058b65e95a4c"
 bench_result: pass
 bench_result_note: null
 bench_revalidated: null
@@ -42,7 +42,7 @@ fleet: smu
 
 # Keysight B2901A
 
-The highest-current instrument on the bench, and **the first driver here
+The highest-current SMU on the bench, and **the first driver here
 written with no original lab script behind it.** Nothing below is a
 departure from working code — each is a decision made from the command
 reference, written down so the reasoning outlives whoever made it.
@@ -166,7 +166,7 @@ asserts against.
 
 ### 2026-09-14 - commissioning round: clean
 
-The record this instrument's `last_bench` now points at. Run at commit
+The record this instrument's `last_bench` pointed at until 2026-09-16. Run at commit
 `702023916de6`, fingerprint `49fc6ec40496`: **72 pass, 2 warn, 0 fail,
 5 skip**, first attempt.
 
@@ -205,6 +205,10 @@ into 9958 Ω, 1 PLC.
 | current, 100 µA range | 0.76 nA | none visible |
 | voltage, 2 V range | 7.6 µV | none visible |
 
+**Declared 2026-12-03:** the voltage axis refuses below ten counts of
+the active source range, at 262144 counts per range - 76 µV on the 2 V
+range.
+
 **Both floors are where the reported reading rounds to zero.** On the
 100 µA range every reading is the command rounded to the nearest 1 nA —
 1.526 nA reads 2, 0.763 reads 1, 0.381 reads 0 — and near the bottom of
@@ -228,7 +232,7 @@ Descriptive measurements from the round of 2026-09-04, run at commit
 into `last_bench` / `bench_code` / `bench_result`: the readback fix that
 followed changed `smuniversal_lab_suite/drivers/base_smu.py`, which every driver's
 fingerprint covers, so this round no longer describes the code that is
-running. A fresh round is owed once the driver work lands.
+running. A fresh round was owed once the driver work landed.
 
 | Measured | Value |
 |---|---|
@@ -325,11 +329,10 @@ SMUs use a source limit. Send the Keithley spelling and the B2901A logs it,
 ignores it, and leaves the compliance at its reset value; a sweep that
 then clamps still draws a convincing straight line.
 
-**It resets to 2-wire.** The other switchable instruments do too, but
-this one is worth naming because it is the newest driver and the least
-exercised.
+**It resets to 2-wire.** The Keithley 2400 and 2401, by contrast, reset
+to 4-wire.
 
-**It is the only instrument here above 1 A**, and the second-best choice
+**It is the only SMU here above 1.5 A**, and the second-best choice
 after the GSM for compliance-critical work.
 
 ## Open questions

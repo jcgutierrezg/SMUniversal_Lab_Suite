@@ -4,9 +4,10 @@ that run one inside the instrument.
 
 The miniSMU runs its voltage sweeps inside the instrument - one
 command, results in its buffer, timing off its own clock. Most SMUs
-can't. Before this
-fallback existed the IV experiment simply refused to run on a 2400,
-which defeated the point of having a driver abstraction at all.
+can't. Before this fallback existed the IV experiment simply refused to
+run on an SMU without a sweep of its own - found on a driver since
+removed - which defeated the point of having a driver abstraction at
+all.
 
 BaseSMU now implements the same three-part contract
 (start_linear_sweep / sweep_points_ready / read_sweep) by stepping the
@@ -87,7 +88,7 @@ class OhmicTransport(Transport):
 
 
 def test_capability_reporting(check):
-    check("2400 can sweep now", Keithley2400.supports_sweep())
+    check("2400 can sweep", Keithley2400.supports_sweep())
     check("2400 reports software", Keithley2400.sweep_kind() == "software",
           Keithley2400.sweep_kind())
     # The 2611A ran its sweep in the instrument until 2026-10-15, when

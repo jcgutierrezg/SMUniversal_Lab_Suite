@@ -519,7 +519,8 @@ def test_the_checkup_ranges_before_it_limits(check):
 
 
 def _u2722a_case():
-    """The one registered driver with a measured source-level floor."""
+    """The registered driver whose measured source-level floor sits above
+    the checkup's nominal 1 uA probe on the range its plan lands on."""
     for name, driver_cls, transport_factory in CASES:
         if name == "KeysightU2722A":
             return driver_cls, transport_factory

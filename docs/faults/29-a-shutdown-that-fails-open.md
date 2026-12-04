@@ -107,8 +107,8 @@ states the policy.
 ## Status
 
 Closed on the named surface. The policy covers fourteen modules, not the
-whole tree; the rest is in
-[technical debt](../open/technical-debt.md).
+whole tree; the rest is a per-area pass, done as each area is next
+worked on (see [house rule 13](../rules/13-exceptions-are-not-suppressed-silently.md)).
 
 ## Evidence
 

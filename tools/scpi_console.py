@@ -69,14 +69,57 @@ TRANSPORTS = {
 # instrument it is talking to until it has asked, and on a hung
 # instrument it may never find out - so this is chosen from the driver
 # when auto-detection works and left off when it does not.
+#
+# Keyed by driver class and looked up along the class's ancestry (see
+# `error_query_for`), so a family base covers every model on it: the
+# 2400 and 2401 through `Keithley2400Series`, both Z+ supplies through
+# `TDKLambdaZPlus`.
 ERROR_QUERIES = {
-    "Keithley2401": ":SYST:ERR?",
+    "Keithley2400Series": ":SYST:ERR?",
     "Keithley2611A": "print(errorqueue.next())",
+    "Keithley2635B": "print(errorqueue.next())",
     "GWInstekGSM20H10": "SYST:ERR:ALL?",
     "KeysightU2722A": "SYST:ERR?",
+    "KeysightB2901A": ":SYST:ERR?",
+    "KeysightB2987A": "SYST:ERR?",
     "Keysight34401A": "SYST:ERR?",
     "Keithley6485": "SYST:ERR?",
+    "TDKLambdaZPlus": "SYST:ERR?",
 }
+
+# Instruments that report errors, but not as a queue one query after
+# each line can drain. The console says so rather than asking for an
+# entry above that could not be written.
+NOT_A_QUEUE = {
+    "Keithley236": "its errors are flags in a status word (U1), read "
+                   "and cleared together",
+    "Keithley487": "its errors are flags in a status word (U1), read "
+                   "and cleared together",
+    "AimTTiTSXP": "it has event registers (*ESR?, LSR?), not a queue",
+    "UndalogicMiniSMU": "it is driven through its own library, not by "
+                        "command strings",
+    "DummySMU": "it is a simulation with nothing on a wire",
+}
+
+
+def _ancestry(driver):
+    return [cls.__name__ for cls in type(driver).__mro__]
+
+
+def error_query_for(driver):
+    """The error-queue query for this driver's dialect, or None."""
+    for name in _ancestry(driver):
+        if name in ERROR_QUERIES:
+            return ERROR_QUERIES[name]
+    return None
+
+
+def no_queue_reason(driver):
+    """Why this driver's errors cannot be polled line by line, or None."""
+    for name in _ancestry(driver):
+        if name in NOT_A_QUEUE:
+            return NOT_A_QUEUE[name]
+    return None
 
 
 #: TSP has no query punctuation. `print(...)` and its relatives are the
@@ -192,7 +235,6 @@ def main():
     args = parser.parse_args()
 
     if args.transport is None:
-        import re
         args.transport = "visa" if re.match(
             r"^(USB|GPIB|TCPIP|ASRL|PXI|VXI)\d*::", args.address, re.I) \
             else None
@@ -210,16 +252,22 @@ def main():
         driver, idn = identify(transport)
         print(f"Detected: {type(driver).DISPLAY_NAME}")
         print(f"Identity: {idn}")
-        error_query = ERROR_QUERIES.get(type(driver).__name__)
+        error_query = error_query_for(driver)
         if error_query is None:
-            # Three states, and they used to be one silence. A tool
+            # Four states, and they used to be one silence. A tool
             # whose job is to report what the instrument said must not
             # be quiet about not having asked (fault 45).
+            reason = no_queue_reason(driver)
             if not driver.supports_error_queue():
                 print("Error queue: THIS INSTRUMENT HAS NONE. A rejected "
                       "command is ignored in silence, so nothing below is "
                       "evidence that anything was understood - read the "
                       "setting back instead.")
+            elif reason:
+                print(f"Error queue: not checked after each line - "
+                      f"{reason}. Nothing below is evidence that a "
+                      f"command was understood; tools/smu_checkup.py "
+                      f"reads its errors the driver's way.")
             else:
                 print(f"Error queue: no query spelling is wired up for "
                       f"{type(driver).__name__} in this tool, so nothing "

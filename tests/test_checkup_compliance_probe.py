@@ -117,9 +117,9 @@ def test_a_driver_that_says_fine_while_clamping_fails(check):
 
 
 def test_a_driver_that_cannot_say_is_skipped_not_failed(check):
-    """Most instruments here genuinely cannot report compliance.
+    """Some instruments here genuinely cannot report compliance.
 
-    Recording that as a failure would put a permanent red mark on five
+    Recording that as a failure would put a permanent red mark on those
     drivers for a capability they do not have, and a report with
     permanent expected failures is one nobody reads.
     """

@@ -94,9 +94,10 @@ should try at the bench - is the honest answer until then.
 ## Status
 
 The contract is closed; the per-driver spellings are not. Range readback
-is implemented on the 2611A, 2635B and GSM-20H10 and `unsupported` on
-the 2401, B2901A and miniSMU; no range readback anywhere is yet
-`TRUSTED`. See [technical debt](../open/technical-debt.md).
+was first implemented on the 2611A, 2635B and GSM-20H10, with none
+`TRUSTED`. It now exists on every hardware SMU driver except the U2722A and
+miniSMU (`unsupported`), and is `TRUSTED` on the 236, 487, 2401, 2611A,
+2635B and B2901A. See [technical debt](../open/technical-debt.md).
 
 ## Evidence
 

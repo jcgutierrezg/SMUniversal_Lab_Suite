@@ -59,21 +59,31 @@ class Keithley2400(Keithley2400Series):
     #: other SMU here that can.
     HAZARDOUS_ABOVE_V = 50.0
 
-    # ---- bench claims: none yet ----
+    # ---- bench claims, from a 2400's own session (2026-12-04) ----
     #
-    # Stated rather than left to the BaseSMU defaults, so that nobody
-    # reading the 2401's file next door takes their absence here for an
-    # oversight. Each is promoted by a bench session on a 2400, never by
-    # analogy with the 2401.
+    # Each was established on this unit, never by analogy with the 2401
+    # next door - stated here rather than inherited for that reason.
 
-    #: `tools/bench_envelope.py` has not been run on a 2400.
-    SOURCE_COUNTS_PER_RANGE = {"current": None, "voltage": None}
+    #: `tools/bench_envelope.py`, 100 uA / 1 V into 9958 ohm, 1 PLC.
+    #: Current, on the 100 uA range: the output last changed at
+    #: 6.104e-09 A (3.052e-09 A gave the same output), and
+    #:
+    #:     1e-4 A / 16384 = 6.104e-09 A
+    #:
+    #: Voltage, on the 2 V range: last changed at 6.104e-05 V, and
+    #:
+    #:     2 V / 32768 = 6.104e-05 V
+    #:
+    #: Ten counts is 61 nA on the 100 uA range and 0.61 mV on the 2 V
+    #: range. The voltage figure is the 2401's, measured separately.
+    SOURCE_COUNTS_PER_RANGE = {"current": 16384, "voltage": 32768}
 
-    SUB_COUNT_LEVELS = {"current": BaseSMU.SUB_COUNT_UNMEASURED,
-                        "voltage": BaseSMU.SUB_COUNT_UNMEASURED}
+    SUB_COUNT_LEVELS = {"current": BaseSMU.SUB_COUNT_REFUSED,
+                        "voltage": BaseSMU.SUB_COUNT_REFUSED}
 
-    #: The queries are the 2401's, so they answer; whether they report
-    #: the state rather than the last write is a bench question
-    #: (`tools/bench_readback.py`), not yet asked of a 2400.
-    COMPLIANCE_READBACK_TRUSTED = False
-    RANGE_READBACK_TRUSTED = False
+    #: `tools/bench_readback.py`, 2026-12-04: all four ranges named a
+    #: range set at the front panel and followed two bus changes, and
+    #: both compliances refused a write ten times the maximum (-222)
+    #: and kept reporting the value that survived.
+    COMPLIANCE_READBACK_TRUSTED = True
+    RANGE_READBACK_TRUSTED = True
