@@ -41,6 +41,16 @@ The work up to Wave 7 was organised as numbered waves adopting one code
 review. That adoption ended with Wave 7; the numbering continues from
 Wave 8 as a plain sequence number for a unit of work.
 
+## 1.2.11 - Guide screenshots show the Quick Connect row
+
+*2026-12-07*
+
+- Every window's pictures, in both looks, recaptured: the Instruments
+  panel now shows the Quick Connect row with Demo chosen and the Manual
+  box in its title.
+- `tools/capture_screens.py` chooses Demo in the instrument box rather
+  than in the Manual row's hidden connection box.
+
 ## 1.2.10 - Fault 49 in the site navigation; the crash fix retested
 
 *2026-12-07*
