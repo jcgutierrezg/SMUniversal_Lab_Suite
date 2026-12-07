@@ -32,8 +32,22 @@ A save writes *everything* in the store and leaves it there, so pressing
 Save twice writes the earlier runs again. That overlap is the design,
 not a defect — but it is only usable if the files admit it, which is why
 every one carries `save_kind: snapshot`, a `save_id` shared by the files
-one press produced, and a `record_id` on every row. Combining two
-snapshots is `drop_duplicates(subset="record_id")`.
+one press produced, and a `record_id` on every row.
+
+`record_id` names a run, not a reading: every reading row of a run
+repeats it, so `drop_duplicates(subset="record_id")` would keep one
+reading per run. To combine snapshots, keep each run's rows from one
+file only:
+
+```python
+frames = [pd.read_csv(p, comment="#").assign(source=i)
+          for i, p in enumerate(paths)]
+combined = pd.concat(frames, ignore_index=True)
+first = combined.groupby("record_id")["source"].transform("min")
+merged = combined[combined["source"] == first].drop(columns="source")
+```
+
+Every reading of every run survives once, whichever file it came from.
 
 Option B — export only runs not yet saved — was rejected, and the reason
 generalises. The `#` header holds the calculated results, derived from

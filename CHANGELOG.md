@@ -41,6 +41,98 @@ The work up to Wave 7 was organised as numbered waves adopting one code
 review. That adoption ended with Wave 7; the numbering continues from
 Wave 8 as a plain sequence number for a unit of work.
 
+## 1.2.11 - Guide screenshots show the Quick Connect row
+
+*2026-12-07*
+
+- Every window's pictures, in both looks, recaptured: the Instruments
+  panel now shows the Quick Connect row with Demo chosen and the Manual
+  box in its title.
+- `tools/capture_screens.py` chooses Demo in the instrument box rather
+  than in the Manual row's hidden connection box.
+
+## 1.2.10 - Fault 49 in the site navigation; the crash fix retested
+
+*2026-12-07*
+
+- `mkdocs.yml` lists fault 49. It was rebuilt before the note was added
+  to git, and the builder lists only tracked files, so 1.2.9 went out
+  without it and failed `tests/test_docs.py`.
+- Fault 49 records the bench retest on 1.2.9: the same press on the
+  same PC, no adapter plugged in, gave the "not plugged in" dialog and
+  no crash.
+
+## 1.2.9 - The chooser no longer crashes a later Connect; plainer GPIB failures
+
+*2026-12-07*
+
+- **Fixed: the app could close with no message on a Connect.** The window
+  chooser's `Tk` outlived it until the garbage collector ran, and when
+  that happened on a worker thread Tcl aborted the process. Seen at the
+  bench on the first Quick Connect press. `pick_window()` now frees it on
+  the main thread. Any worker could have triggered it, a run included,
+  and a crash mid-run leaves the outputs on. See
+  [fault 49](docs/faults/49-a-window-freed-on-the-wrong-thread.md).
+- **Quick Connect says when a GPIB instrument did not answer**: "did not
+  answer at GPIB address 25 - check it is switched on and its cable is
+  connected", for VISA's bus error, no-listener and timeout codes. The
+  full error goes to the console. Other failures keep their full text.
+- **A GPIB-USB-HS that is not plugged in says so** before any advice
+  about the WinUSB binding, in Quick Connect and Manual alike.
+- Checked at the bench: Quick Connect reached GPIB instruments on a PC
+  with NI-VISA and on one without, and on the NI-VISA PC chose VISA with
+  nothing on the bus switched on.
+
+## 1.2.8 - Quick Connect: choose the instrument, not the address
+
+*2026-12-07*
+
+- **The connection panel opens on Quick Connect.** Pick the instrument
+  by name and press Connect; the suite finds the transport and the
+  address. Only instruments the window can use are listed, with Demo at
+  the end. The old row - transport, address, Refresh, All addresses - is
+  behind a **Manual** tick box in the panel title, for borrowed
+  instruments and debugging, and is no longer scanned when a window
+  opens.
+- **GPIB goes through VISA when a VISA backend reports a GPIB board,
+  and through the GPIB-USB-HS directly otherwise**, so a PC without
+  NI-VISA no longer needs its addresses remembered. Manual keeps the old
+  rule: it starts on VISA and never chooses the direct transport.
+  Whether NI-VISA lists the adapter as a board with nothing on the bus
+  switched on is not yet checked at the bench.
+- **One bench table**, `addresses.BENCH`, now says where every
+  instrument is; the Manual dropdown's labels are read off it. Added from
+  the 2026-12-04 checkup reports: 236 at 16, 6485 at 14, 34401A at 22,
+  the second 2611A at 26, TSX3510P at 11, TSX1820P at 12.
+- **An instrument answering as something else is refused** before its
+  reset runs, naming what answered. The two Multicomp loads, which share
+  USB ids, are told apart this way. The 487 and 236 are opened with
+  their own driver, so they no longer meet the "unrecognised" dialog.
+- The guide describes connecting by name; the GPIB section is now
+  "Connecting a GPIB instrument without NI's software". The screenshots
+  still show the old row.
+
+## 1.2.7 - Snapshot merge recipe, leaner test notes, graphify-out untracked
+
+*2026-12-07*
+
+- **Combining snapshots keeps every reading.** `record_id` repeats on
+  every reading of a run, so the documented
+  `drop_duplicates(subset="record_id")` kept one reading per run. House
+  rule 3 now keeps each run's rows from one file, and the snapshot test
+  checks that every reading survives once.
+- **The instrument chooser** says current reversal is optional and off
+  by default in the four-point probe; Van der Pauw and Hall reverse.
+- **One pass per instrument** links the generated checkup-owed register
+  instead of saying the whole fleet is owed a checkup.
+- **`tests/README.md` and `pyproject.toml` trimmed.** Repeated
+  explanations are merged; the Windows TclError record and the lint and
+  mypy reasoning are in `docs/workflow/delivering-work.md`, and the
+  pytest conversion's findings in the test suite audit.
+- **`graphify-out/` is no longer tracked** and is ignored: 14.7 MB of
+  generated graph. Build it locally when exploring the code. The docs
+  builder's special case for it is gone.
+
 ## 1.2.6 - Readbacks and floors from the 2026-12-04 bench round
 
 *2026-12-04*

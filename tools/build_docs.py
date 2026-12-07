@@ -103,7 +103,8 @@ KEEP_END = "<!-- keep:end -->"
 
 #: Directory names that can sit inside a checkout without being part of
 #: the project: tool caches, virtual environments, build output, editor
-#: state, and the agent worktrees `.claude/` holds.
+#: state, the agent worktrees `.claude/` holds, and a graphify graph
+#: built locally.
 #:
 #: Consulted only by the fallback walk. The index is the real answer;
 #: this list exists so that a checkout with no git available degrades to
@@ -115,13 +116,8 @@ NOT_PROJECT_DIRS = frozenset({
     ".pytest_cache", ".mypy_cache", ".ruff_cache", ".hypothesis",
     ".tox", ".nox", ".eggs", "htmlcov", "site-packages",
     ".uv-cache", ".cache", ".idea", ".vscode", "site",
-    "checkups", "tmp", "temp",
+    "checkups", "tmp", "temp", "graphify-out",
 })
-
-#: Committed, tracked, and still not documentation: directories holding
-#: a tool's own output. Excluded from `owned_files` rather than from the
-#: walk, because unlike the names above these *are* in the index.
-GENERATED_DIRS = frozenset({"graphify-out"})
 
 
 def owned_files(pattern: str = "*", root: Path = ROOT) -> list[Path]:
@@ -157,21 +153,7 @@ def owned_files(pattern: str = "*", root: Path = ROOT) -> list[Path]:
     listed = _tracked_files(pattern, root)
     if listed is None:
         listed = _walk_files(pattern, root)
-    return sorted(path for path in listed if not _is_generated(path, root))
-
-
-def _is_generated(path: Path, root: Path) -> bool:
-    """Is this a tool's output that happens to be committed?
-
-    Tracked and still not the project's prose. `graphify-out/` holds a
-    knowledge graph built from this repository: a report, a manifest and
-    saved queries, committed so the graph travels with the branch. Its
-    text is written by that tool, so the documentation lints - frontmatter,
-    stated counts, link shapes - would be checking the tool's output
-    against rules the tool has never read, and a rebuild of the graph
-    would turn the suite red without a line of prose having changed.
-    """
-    return path.relative_to(root).parts[0] in GENERATED_DIRS
+    return sorted(listed)
 
 
 def _tracked_files(pattern: str, root: Path) -> list[Path] | None:
@@ -832,15 +814,16 @@ def render_chooser() -> str:
         "others.\n\n"
         "**A no in a Runs row is refused at Connect**, before anything "
         "is switched on, and the window says why.\n\n"
-        "## Connecting a GPIB instrument from a laptop\n\n"
+        "## Connecting a GPIB instrument without NI's software\n\n"
         "The GPIB instruments reach the PC through a GPIB-USB adapter. "
-        "On the lab PCs they appear under the **VISA** connection, "
-        "because National Instruments' GPIB software is installed there. "
-        "On a computer without it - typically a laptop, when an "
-        "instrument is carried somewhere outside the labs - choose **NI "
-        "GPIB-HS** as the connection instead, which drives the adapter "
-        "directly. The adapter needs a one-time driver change on that "
-        "computer first; see "
+        "On a PC with National Instruments' GPIB software they are "
+        "reached through **VISA**; on one without it, through the adapter "
+        "directly. Choosing the instrument by name in *Instruments* "
+        "picks the right one for the PC, so there is nothing to choose. "
+        "With **Manual** ticked, choose **NI GPIB-HS** as the connection "
+        "on a PC without the software, and type the instrument's address: "
+        "the adapter cannot list what is on the bus. Either way the "
+        "adapter needs a one-time driver change on that PC first; see "
         "[the direct GPIB transport](../../architecture/direct-gpib-usb-hs.md)."
         "\n\n"
         "---\n\n"

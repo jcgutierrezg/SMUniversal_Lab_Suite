@@ -1,222 +1,136 @@
-# Packaging decisions and their reasoning: docs/workflow/packaging.md.
-# The layout is flat - one namespace, `smuniversal_lab_suite/`, at the
-# top level - rather than under `src/`, and that note says why.
+# Packaging decisions and their reasoning, including the flat layout and
+# why every dependency is mandatory: docs/workflow/packaging.md.
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
 name = "smuniversal-lab-suite"
-version = "1.2.6"
+version = "1.2.11"
 description = "SMUniversal Lab Suite - modular SMU measurement applications"
-# The floor states what is supported *and tested*, not what might work.
-# It must agree with `.python-version` and the CI matrix, and
-# `tests/test_python_floor.py` fails if the three drift apart. Raising
-# it means adding the version to the matrix first - see
-# docs/faults/18-accidental-accuracy.md.
+# Must agree with `.python-version` and the CI matrix;
+# tests/test_python_floor.py fails if they drift. Raise it only after the
+# new version is green in CI - docs/faults/18-accidental-accuracy.md.
 requires-python = ">=3.14"
 dependencies = [
     "pyvisa>=1.13",
     "pyvisa-py>=0.7",   # pure-python VISA backend, used alongside any vendor one
-    # The temperature stage is a plain serial device rather than a VISA
-    # instrument, so pyserial is reachable from every window.
-    "pyserial>=3.5",
-    # Mandatory, deliberately: every experiment window builds a
-    # Matplotlib canvas, the 4PP corrections are SciPy, and the geometry
-    # panel is Pillow. Splitting them would turn the common case into a
-    # two-step install for no deployment anyone has asked for.
+    "pyserial>=3.5",    # the temperature stage is a plain serial device
     "numpy>=1.24",
     "matplotlib>=3.7",
     "scipy>=1.10",      # 4PP correction tables: CubicSpline + griddata
     "pillow>=10.0",     # scales the W/L diagram in the 4PP geometry panel
-    # Every instrument's library, installed everywhere. They were
-    # optional extras for a while (review A-11), and a machine that
-    # forgot one lost an instrument - the USB layer's absence in
-    # particular looks exactly like an unplugged cable. Having them all
-    # interferes with nothing: each is imported only when its own
-    # transport is chosen, so one install fits every bench.
+    # Every instrument's library, installed everywhere; each is imported
+    # only when its own transport is chosen.
     "minismu-py>=0.4.0",   # the Undalogic miniSMU; 0.4.0 fixed CSV sweep
                            # retrieval and polling
-    # pyvisa-py sees USB instruments only with a USB layer under it.
-    # libusb-package ships the libusb binary, which saves a manual DLL
-    # install on Windows.
-    "pyusb>=1.2",
-    "libusb-package>=1.0",
-    # The direct NI GPIB-USB-HS transport. Installed is not selected:
-    # it is used only when that transport is picked by hand - see
-    # tests/test_direct_gpib_optional.py. Pinned exactly because the
-    # transport uses the driver's private timeout fields to preserve
-    # `Transport._read(timeout_s)`; a new upstream release must be
-    # re-checked before this pin moves.
+    "pyusb>=1.2",          # pyvisa-py sees USB instruments only with this
+    "libusb-package>=1.0", # ships the libusb binary for Windows
+    # The direct NI GPIB-USB-HS transport, used only when picked by hand.
+    # Pinned exactly: the transport uses the driver's private timeout
+    # fields, so a new upstream release must be re-checked first.
     "ni-gpib-usb-hs==0.1.0",
 ]
 
 [project.scripts]
-# One of the two names the suite puts on the path besides its own
-# namespace (the other is the GUI script below). A
-# console script entry point must be importable, and installing a
-# top-level module - `main`, or `core`, `drivers` and the rest as it once
-# did - puts it in a namespace every other package also wants.
+# The only names on the path besides the suite's own namespace.
 smu-lab-suite = "smuniversal_lab_suite.core.launcher:main"
 
 [project.gui-scripts]
-# The same application with no console window: what the desktop
-# shortcut runs (see tools/make_shortcut.ps1). On Windows a GUI script
-# is built as a windowless .exe, and that is the point - a console
-# beside the window is one more thing to close, and closing it kills
-# Python before the window can put the instruments away.
+# The same application with no console window, which the desktop shortcut
+# runs: closing a console would kill Python before the window can put the
+# instruments away.
 smu-lab-suite-gui = "smuniversal_lab_suite.core.launcher:gui_main"
 
 [dependency-groups]
 # Installed automatically by `uv sync`.
 dev = [
     "pytest>=8.0",
-    # Property-based tests over the shared validators: they generate the
-    # cases nobody thought of and shrink a failure to its smallest
-    # reproducing input.
-    "hypothesis>=6.100",
-    # The floor is the version the rule set below was made green
-    # against; `uv.lock` fixes the actual version and CI installs with
-    # `--locked`. That distinction matters for a linter: a new release
-    # can add rules to a prefix-selected group, so an unlocked upgrade
-    # would turn the gate red for a reason nobody changed.
+    "hypothesis>=6.100",   # property-based tests over the validators
+    # The floor the rule set below was made green against; uv.lock fixes
+    # the version CI uses.
     "ruff>=0.16.5",
-    # Boundary type checking only - see [tool.mypy].
-    "mypy>=1.11",
+    "mypy>=1.11",          # boundary type checking only - see [tool.mypy]
 ]
 # The documentation site's builder - docs/workflow/documentation-site.md.
-# Not installed by a plain `uv sync`: a bench machine never builds the
-# site. `uv run --group docs zensical serve` fetches it on first use.
+# Not installed by a plain `uv sync`; `uv run --group docs zensical serve`
+# fetches it on first use.
 docs = [
     "zensical>=0.0.64",
 ]
 
 [tool.ruff]
-# The criterion for a rule being in `select` is not "is it a good idea"
-# but **"is it green on this tree today"**, because only a green gate
-# can be required to stay green. Rules that are valuable and currently
-# noisy are listed with their counts in docs/open/technical-debt.md.
+# A rule is selected only if it is green on this tree today, so the gate
+# can be required to stay green - docs/workflow/delivering-work.md.
 line-length = 79
 target-version = "py314"
 extend-exclude = [".venv", "tests/golden"]
 
 [tool.ruff.lint]
 select = [
-    # E9 is "ruff could not parse or read this file"; F is pyflakes.
-    # These are the findings that are wrong rather than untidy.
-    "E9",
-    "F",
-    # Import order: the one purely mechanical rule whose fix is total,
-    # so it keeps `F401` diffs small.
-    "I",
+    "E9",   # ruff could not parse or read the file
+    "F",    # pyflakes
+    "I",    # import order
     # Comparison mistakes that read as correct: `== None`, `== True`,
     # `not x in y`, `type(a) == type(b)`.
     "E711", "E712", "E713", "E714", "E721",
-    # `except:` with no class, which also swallows KeyboardInterrupt and
-    # SystemExit. Zero of these today, and house rule 13 keeps it so.
-    "E722",
-    # bugbear: mutable default arguments, a loop variable captured by a
-    # closure defined in the loop, `assert` on a tuple, exceptions
-    # raised inside `except` without a cause.
-    "B",
-    # bandit. This project handles no credentials and serves no network,
-    # so most of it never fires - which is the point. It is here for
-    # `eval`, a pickle load, `verify=False`, or `shell=True`.
-    "S",
-    # Pylint's *error* category only: things that raise at runtime.
-    "PLE",
-    # A `breakpoint()` or `pdb.set_trace()` left in the tree.
-    "T10",
+    "E722", # bare `except:` - house rule 13
+    "B",    # bugbear
+    "S",    # bandit: here for `eval`, pickle loads, `shell=True`
+    "PLE",  # pylint errors: things that raise at runtime
+    "T10",  # a breakpoint left in the tree
 ]
 
 ignore = [
-    # Deferred with a reason and a count in docs/open/technical-debt.md.
     "B905",             # zip() without strict=
-    "S110", "S112",     # try/except/pass and try/except/continue
-    # B007 (6 on 2026-12-03): an unused loop variable. Cosmetic.
-    "B007",
-    # S101 (830 on 2026-12-03, and it grows with every test): `assert`,
-    # every one in a test. Ignored globally rather
-    # than per-file because conftest.py, the harnesses under tests/ and
-    # the golden builders all legitimately assert too.
-    "S101",
-    # S603/S607: every call site runs `git` or this interpreter, from
-    # the test suite and the doc builder, with arguments this repository
-    # wrote. There is no untrusted input anywhere near them.
-    "S603", "S607",
-    # S105: all three "hardcoded passwords" are SCPI range *tokens*.
-    # The vocabulary clash is permanent and this project has no
-    # credentials of any kind.
-    "S105",
+    "S110", "S112",     # try/except/pass and /continue - house rule 13
+    "B007",             # unused loop variable; cosmetic
+    "S101",             # `assert`: tests, conftest and golden builders
+    "S603", "S607",     # subprocess calls run git or this interpreter,
+                        # with arguments this repository wrote
+    "S105",             # "hardcoded passwords" that are SCPI range tokens
 ]
 
 [tool.ruff.lint.per-file-ignores]
 # S108: a `/tmp/example` storage-path fixture. S311: `random` in a
-# physics test. Neither is security-relevant.
+# physics test.
 "tests/*" = ["S108", "S311"]
-# The suite deliberately provokes exceptions to prove a guard fires.
-# Where the point is "anything at all is refused", narrowing the class
-# would weaken the assertion.
+# Proves a guard refuses anything at all; a narrower class would weaken it.
 "tests/test_calculation.py" = ["B017"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["smuniversal_lab_suite", "probes", "tools"]
 
 [tool.mypy]
-# Type checking **at the boundaries**, not the repository. The contracts
-# between a driver, a transport and a run are small, stable, and the
-# place a wrong shape costs a measurement; a whole-repo adoption of a
-# Tkinter application produces thousands of findings about widget
-# attributes and lands nowhere.
-#
-# `uv run mypy` with no arguments checks exactly this list, so CI and a
-# developer run the same surface without either having to remember it.
+# Type checking at the boundaries, not the repository - see
+# docs/workflow/delivering-work.md. `uv run mypy` with no arguments
+# checks exactly this list, in CI and locally.
 files = [
-    # the transport protocol
-    "smuniversal_lab_suite/core/transports/base.py",
-    # the driver contract
-    "smuniversal_lab_suite/drivers/base_smu.py",
-    # run context and shutdown reports
-    "smuniversal_lab_suite/core/run_control.py",
-    # the frozen parameter snapshots
-    "smuniversal_lab_suite/core/parameters.py",
-    # the ranging plan handed to a driver
-    "smuniversal_lab_suite/core/ranges.py",
-    # the per-model envelope
-    "smuniversal_lab_suite/core/limits.py",
-    # the five-state readback answer
-    "smuniversal_lab_suite/core/readback.py",
+    "smuniversal_lab_suite/core/transports/base.py",  # transport protocol
+    "smuniversal_lab_suite/drivers/base_smu.py",      # driver contract
+    "smuniversal_lab_suite/core/run_control.py",      # run context, shutdown
+    "smuniversal_lab_suite/core/parameters.py",       # parameter snapshots
+    "smuniversal_lab_suite/core/ranges.py",           # ranging plan
+    "smuniversal_lab_suite/core/limits.py",           # per-model envelope
+    "smuniversal_lab_suite/core/readback.py",         # readback answer
     # the stored-file format, read back by the plotter
     "smuniversal_lab_suite/plotter/reader.py",
     "smuniversal_lab_suite/plotter/detect.py",
 ]
 python_version = "3.14"
-# Instrument libraries ship no stubs, and writing stubs for pyvisa to
-# type-check this project's own contracts would be the tail wagging the
-# dog.
-ignore_missing_imports = true
-# Checked for internal consistency, not annotation coverage: demanding a
-# signature on everything is how incremental adoptions stop.
-disallow_untyped_defs = false
+ignore_missing_imports = true   # instrument libraries ship no stubs
+disallow_untyped_defs = false   # consistency, not annotation coverage
 check_untyped_defs = true
 warn_unused_ignores = true
 warn_redundant_casts = true
-# "silent" still follows imports for type information and reports only
-# on the files named above. Without it, checking `core/run_control.py`
-# would drag in every driver and Tk panel behind it.
+# Follows imports for type information, reports only on the files above.
 follow_imports = "silent"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-# --strict-markers turns an unregistered marker into a collection error.
-# Without it a marker typo fails *open*: get_closest_marker() returns
-# None for a name pytest has never heard of, so `instrument_discovery`
-# misspelled in conftest.py would silently stub the one file that must
-# not be stubbed, and the suite would go on passing while testing
-# something else.
-#
-# -ra prints a reason for every non-passing test, which matters because
-# the suite is mostly integration-shaped.
+# --strict-markers: a misspelled marker is a collection error rather than
+# a test that silently selects nothing. -ra: a reason for every
+# non-passing test.
 addopts = "-ra --strict-markers"
 markers = [
     "slow: takes more than ~5 s; excluded from the default suite",
@@ -228,40 +142,24 @@ markers = [
 ]
 
 [tool.uv]
-# Prefer an interpreter already on the machine over a uv-managed one.
-# Every Windows TclError this project has seen came from a uv-managed
-# interpreter under AppData\\Roaming; the reasoning is in
-# docs/workflow/delivering-work.md. "system" rather than "only-system"
-# so a machine with no suitable interpreter still gets one instead of
-# failing to set up at all.
+# Prefer an interpreter already on the machine over a uv-managed one -
+# docs/workflow/delivering-work.md. "system" rather than "only-system", so
+# a machine with no suitable interpreter still gets one.
 python-preference = "system"
 
 
 [tool.hatch.build.targets.wheel]
-# One namespace, named rather than auto-discovered: a guess that
-# silently drops it produces an application that imports and then fails
-# at the first driver lookup. It is the wheel's only top-level package;
-# `tests/test_build_artifact.py` inspects a built wheel for exactly that.
-#
-# `main.py` is not in the wheel. It is how the suite is run from a
-# checkout; installed, `smu-lab-suite` does the same job, and packaging
-# `main.py` as it once was put a top-level module named `main` into the
-# environment.
+# The wheel's only top-level package, named rather than auto-discovered;
+# tests/test_build_artifact.py inspects a built wheel for it. `main.py`
+# runs the suite from a checkout and is not in the wheel.
 packages = ["smuniversal_lab_suite"]
 
 [tool.hatch.build]
-# No include rule for the assets, deliberately. Hatchling includes every
-# tracked file inside a declared package whatever its extension, so a
-# future `.svg` or `.ico` is covered without editing this file. An
-# earlier `artifacts` key here did nothing at all; see
-# docs/workflow/packaging.md. `tests/test_build_artifact.py` inspects a
-# built wheel rather than reading this file, for that reason.
-#
-# The realistic ways to break asset inclusion are adding an `exclude` or
-# `only-include` rule here, or dropping a package from the list above.
+# No include rule for the assets: hatchling includes every tracked file in
+# a declared package. Adding `exclude` or `only-include` here can break
+# that - docs/workflow/packaging.md.
 
 [tool.hatch.build.targets.wheel.sources]
-# Flat layout: the namespace is already at the root, so no path
-# rewriting is wanted. Stated explicitly because hatchling's default
+# Flat layout: no path rewriting. Stated because hatchling's default
 # guess changes with layout.
 "" = ""

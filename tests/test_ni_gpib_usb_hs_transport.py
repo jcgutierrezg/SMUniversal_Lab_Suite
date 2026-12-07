@@ -238,3 +238,46 @@ def test_non_gpib_visa_identity_keeps_transport_qualification():
     visa.address = "TCPIP0::192.0.2.10::INSTR"
     assert visa.connection_key() == \
         "VisaTransport:TCPIP0::192.0.2.10::INSTR"
+
+
+def test_no_adapter_plugged_in_says_so_before_anything_about_winusb(
+        monkeypatch):
+    """With nothing plugged in, upstream reports that no 3923:709b was
+    found. The WinUSB advice is for an adapter that is there and cannot
+    be opened; leading with it sends the operator to the wrong fix."""
+    def factory(**kwargs):
+        raise RuntimeError("no NI GPIB-USB-HS (3923:709b) found on this host")
+
+    monkeypatch.setattr(
+        NIUSBGPIBTransport,
+        "_load_driver",
+        staticmethod(lambda: (factory, lambda usec: f"timeout:{usec}")),
+    )
+    transport = NIUSBGPIBTransport()
+    try:
+        transport.connect("GPIB0::9::INSTR")
+    except ConnectionError as exc:
+        text = str(exc)
+        assert text.startswith("No NI GPIB-USB-HS adapter is plugged in")
+        assert "3923:709b" in text          # upstream's own words kept
+        assert "WinUSB" not in text
+    else:
+        raise AssertionError("a missing adapter must fail the connection")
+    assert transport.connected is False
+
+
+def test_an_adapter_that_cannot_be_opened_still_names_winusb(monkeypatch):
+    def factory(**kwargs):
+        raise RuntimeError("[Errno 13] Access denied")
+
+    monkeypatch.setattr(
+        NIUSBGPIBTransport,
+        "_load_driver",
+        staticmethod(lambda: (factory, lambda usec: f"timeout:{usec}")),
+    )
+    try:
+        NIUSBGPIBTransport().connect("GPIB0::9::INSTR")
+    except ConnectionError as exc:
+        assert "WinUSB" in str(exc)
+    else:
+        raise AssertionError("an adapter that cannot open must fail")

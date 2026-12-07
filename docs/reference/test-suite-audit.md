@@ -188,3 +188,20 @@ removed from there on 2026-12-03 as accepted. The
 short version: the audit set out to find redundancy to remove, found
 none worth defending the removal of, and the honest recommendation was to
 change nothing.
+
+## Before this audit: what the pytest conversion found
+
+The suite began as 25 standalone scripts. Converting them to pytest
+found three kinds of test that could not fail. None was failing - every
+script passed - but the coverage was narrower than the file count
+implied.
+
+- **32 functions across 8 files** were named `def test_*` and contained
+  no `assert`, including `test_hall_math`'s bit-identical-to-the-notebook
+  guard.
+- **`test_dialects`** printed whether the two dialects agreed and exited
+  0 regardless. Its `FakeTransport` also returned SCPI field order to
+  both drivers, so the 2611A parsed current as voltage. The fake is now
+  dialect-aware and both drivers recover 1234 Ω.
+- **`test_demo_mode`** printed `PASS` or `FAIL` and exited 0 either way.
+  The same tolerance is now asserted.

@@ -280,25 +280,42 @@ def test_saving_twice_writes_the_earlier_runs_again(check):
           f"{len(first_ids)} then {len(second_ids)}")
 
 
-def test_two_overlapping_snapshots_deduplicate_on_record_id(check):
+def test_two_overlapping_snapshots_combine_on_record_id(check):
     """The reason `record_id` is on the row at all.
 
-    This is the operation the whole wave exists to make correct:
-    concatenate two saves, drop duplicates, get each measurement once.
-    Done here with plain stdlib so the test does not depend on pandas,
-    but it is exactly `drop_duplicates(subset="record_id")`.
+    Concatenate two saves and keep each run's rows from one file: every
+    reading of every run survives once. This is the recipe in house
+    rule 3, in plain stdlib so the test does not depend on pandas.
+
+    `record_id` repeats on every reading of a run, so the tempting
+    `drop_duplicates(subset="record_id")` keeps one reading per run.
+    The last check makes sure the runs here have more than one reading,
+    or that recipe would pass too.
     """
-    runs = _runs(2)
+    points = 3
+    runs = _runs(2, points=points)
     first = _table(build_sample_csv("wafer_A", runs, "Van der Pauw"))
-    runs.append(_runs(1)[0])
+    runs.append(_runs(1, points=points)[0])
     second = _table(build_sample_csv("wafer_A", runs, "Van der Pauw"))
 
-    combined = first + second
-    unique = {r["record_id"] for r in combined}
-    check("rows overlap before de-duplication",
-          len(combined) > len(unique), f"{len(combined)} rows")
-    check("three measurements survive de-duplication",
-          len(unique) == 3, f"{len(unique)}")
+    combined = [dict(r, source=i)
+                for i, table in enumerate((first, second)) for r in table]
+    source_of = {}
+    for r in combined:
+        source_of.setdefault(r["record_id"], r["source"])
+    merged = [r for r in combined if r["source"] == source_of[r["record_id"]]]
+
+    check("rows overlap before combining",
+          len(combined) > len(merged), f"{len(combined)} rows")
+    check("three runs survive", len(source_of) == 3, f"{len(source_of)}")
+    check("with every reading of each, once",
+          sorted((r["record_id"], r["point"]) for r in merged)
+          == sorted({(r["record_id"], r["point"]) for r in combined}),
+          f"{len(merged)} rows")
+    one_per_id = {r["record_id"]: r for r in combined}
+    check("dropping duplicate record_ids would lose readings",
+          len(one_per_id) < len(merged),
+          f"{len(one_per_id)} vs {len(merged)}")
 
 
 def test_one_press_of_save_stamps_every_file_with_the_same_id(check):

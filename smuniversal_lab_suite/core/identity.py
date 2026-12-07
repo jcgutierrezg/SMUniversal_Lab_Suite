@@ -174,8 +174,10 @@ def new_save_id(when=None):
     more runs.
 
     With it: `save_id` says which files came from one press, `record_id`
-    says which rows are the same measurement, and de-duplicating a
-    concatenation of both on `record_id` is correct rather than hopeful.
+    says which rows are the same measurement, and keeping each
+    `record_id`'s rows from one file of a concatenation is correct
+    rather than hopeful. `record_id` repeats on every reading of a run,
+    so dropping duplicate `record_id`s would keep one reading per run.
     """
     return f"sav-{_stamp(when)}-{_tail()}"
 

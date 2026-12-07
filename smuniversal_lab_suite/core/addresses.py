@@ -31,39 +31,98 @@ mislabels a dropdown row; the instrument is still identified from
 """
 import re
 
-#: GPIB address -> what is plugged into it on this bench. Addresses are
-#: matched in `gpib_key()`'s spelling - no trailing `::INSTR`, no leading
-#: zero - so `GPIB0::3` covers `GPIB0::3::INSTR` and `GPIB0::03::INSTR`.
-#:
-#: **This is bench wiring, not a fact about the instruments.** Re-address
-#: an instrument on its front panel and this is wrong until it is
-#: edited; that is the trade the fixed map makes for naming a GPIB
-#: address without opening it. The name is a label only - what actually
-#: identifies an instrument is its `*IDN?` reply at connect.
-GPIB_MAP = {
-    # Read off this bench's own commissioning reports in `checkups/`,
-    # which record the address every checkup was run at. The 487 answers
-    # no `*IDN?`, so its name here is also what tells it apart in the
-    # dropdown before its driver is chosen at Connect.
-    "GPIB0::3": "Keithley 487",
-    "GPIB0::9": "Keysight B2901A",
-    "GPIB0::23": "Keithley 2400",
-    "GPIB0::24": "Keithley 2401",
-    "GPIB0::25": "Keithley 2611A",
-    "GPIB0::27": "Keithley 2635B",
-}
 
-#: USB (vendor id, product id) -> instrument, for the USB-TMC members of
-#: the fleet. Ids are as VISA spells them in the resource string, which
-#: is decimal on some backends and `0x`-prefixed hex on others, so both
-#: are normalised to integers before lookup.
-USB_IDS = {
-    (0x2184, 0x007D): "GW Instek GSM-20H10",      # 8580::125 in decimal
-    (0x0957, 0x4118): "Keysight U2722A",
+class BenchInstrument:
+    """One instrument this bench owns, and how to reach it.
+
+    Quick Connect offers these by name and connects without asking for
+    a transport or an address; the Manual panel's dropdown labels its
+    addresses from the same entries. Exactly one of `gpib`, `usb_ids`
+    and `serial_ids` is set:
+
+    * `gpib` - the primary address set on the instrument's front panel,
+      in `gpib_key()`'s spelling (`GPIB0::23`). It travels with the
+      instrument, so it is the same on every PC.
+    * `usb_ids` - a USB-TMC instrument, found through VISA by its
+      (vendor, product) pair.
+    * `serial_ids` - a USB-serial instrument, found by the ids of the
+      port it brings up. `transport` names the panel transport to open
+      it with.
+
+    `driver` is the registered driver's `DISPLAY_NAME`. `by_name` marks
+    an instrument that answers no `*IDN?`: Quick Connect opens it with
+    that driver directly, and the driver's own `identify()` and
+    `reset()` confirm the model, as they do when it is picked by hand.
+    """
+
+    __slots__ = ("name", "driver", "gpib", "usb_ids", "serial_ids",
+                 "transport", "by_name")
+
+    def __init__(self, name, driver=None, *, gpib=None, usb_ids=None,
+                 serial_ids=None, transport="Serial", by_name=False):
+        self.name = name
+        self.driver = driver or name
+        self.gpib = gpib
+        self.usb_ids = usb_ids
+        self.serial_ids = serial_ids
+        self.transport = transport
+        self.by_name = by_name
+
+    def __repr__(self):
+        return f"BenchInstrument({self.name!r})"
+
+
+#: Every instrument on this bench. **Bench wiring, not a fact about the
+#: instruments**: re-address one on its front panel and its entry is
+#: wrong until it is edited here. What actually identifies an instrument
+#: is its `*IDN?` reply at connect, and Quick Connect refuses an
+#: instrument that answers as something other than the one chosen.
+#:
+#: The GPIB addresses are read off the 2026-12-04 checkup reports in
+#: `checkups/`, which record where every checkup was run. Some of those
+#: were run on a PC whose adapter is `GPIB1`; the primary address is
+#: what the instrument holds, so they are entered as `GPIB0`.
+BENCH = (
+    BenchInstrument("Keithley 487", gpib="GPIB0::3", by_name=True),
+    BenchInstrument("Keysight B2901A", gpib="GPIB0::9"),
+    BenchInstrument("Aim-TTi TSX3510P", gpib="GPIB0::11"),
+    BenchInstrument("Aim-TTi TSX1820P", gpib="GPIB0::12"),
+    BenchInstrument("Keithley 6485", gpib="GPIB0::14"),
+    BenchInstrument("Keithley 236", gpib="GPIB0::16", by_name=True),
+    BenchInstrument("Keysight 34401A", gpib="GPIB0::22"),
+    BenchInstrument("Keithley 2400", gpib="GPIB0::23"),
+    BenchInstrument("Keithley 2401", gpib="GPIB0::24"),
+    # Two of one model, told apart by the address each is set to.
+    BenchInstrument("Keithley 2611A (unit 1)", "Keithley 2611A",
+                    gpib="GPIB0::25"),
+    BenchInstrument("Keithley 2611A (unit 2)", "Keithley 2611A",
+                    gpib="GPIB0::26"),
+    BenchInstrument("Keithley 2635B", gpib="GPIB0::27"),
+    BenchInstrument("GW Instek GSM-20H10", usb_ids=(0x2184, 0x007D)),
+    BenchInstrument("Keysight U2722A", usb_ids=(0x0957, 0x4118)),
     # Read off the B2987A's resource string at its probe sitting,
     # 2026-11-18: USB0::0x0957::0xD618::MY54320335::INSTR.
-    (0x0957, 0xD618): "Keysight B2987A",
-}
+    BenchInstrument("Keysight B2987A", usb_ids=(0x0957, 0xD618)),
+    # The two Korad loads bring up identical USB bridges, so their ids
+    # cannot tell them apart. Quick Connect asks each matching port's
+    # `*IDN?` before choosing - see `core/quick_connect.py`.
+    BenchInstrument("Multicomp Pro 72-13200", serial_ids=(0x0416, 0x5011)),
+    BenchInstrument("Multicomp Pro MP710772", serial_ids=(0x0416, 0x5011)),
+    BenchInstrument("TDK-Lambda Z36-24", serial_ids=(0x2504, 0x0001)),
+    BenchInstrument("Undalogic miniSMU MS01", serial_ids=(0x303A, 0x82A6),
+                    transport="miniSMU"),
+)
+
+#: GPIB address -> what is plugged into it, from `BENCH`. Matched in
+#: `gpib_key()`'s spelling - no trailing `::INSTR`, no leading zero - so
+#: `GPIB0::3` covers `GPIB0::3::INSTR` and `GPIB0::03::INSTR`.
+GPIB_MAP = {entry.gpib: entry.name for entry in BENCH if entry.gpib}
+
+#: USB (vendor id, product id) -> instrument, for the USB-TMC members of
+#: the fleet, from `BENCH`. Ids are as VISA spells them in the resource
+#: string, which is decimal on some backends and `0x`-prefixed hex on
+#: others, so both are normalised to integers before lookup.
+USB_IDS = {entry.usb_ids: entry.name for entry in BENCH if entry.usb_ids}
 
 #: Serial (vendor id, product id) -> instrument, matched against what
 #: pyserial reports for a COM port.

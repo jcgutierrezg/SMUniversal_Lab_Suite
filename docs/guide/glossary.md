@@ -106,8 +106,9 @@ adapter.
 **USB serial.** A USB instrument that appears to Windows as a COM port.
 
 **NI GPIB-HS.** Drives a National Instruments GPIB-USB-HS adapter
-directly, for a laptop without NI's software. See
-[Connecting a GPIB instrument from a laptop](instruments/index.md#connecting-a-gpib-instrument-from-a-laptop).
+directly, on a PC without NI's software. Choosing an instrument by
+name picks it when it is needed. See
+[Connecting a GPIB instrument without NI's software](instruments/index.md#connecting-a-gpib-instrument-without-nis-software).
 
 **Demo.** A simulated instrument with a 1 kΩ resistor behind it, for
 learning the windows without hardware. Its status reads **DEMO -

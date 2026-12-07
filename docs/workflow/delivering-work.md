@@ -42,13 +42,38 @@ reproduce. A red Windows job is information, not noise.
 
 **Do not delete `_retry_tk_construction` in `tests/conftest.py`** on the
 grounds that it never fires. It is instrumentation for an unresolved
-intermittent fault; `tests/README.md` records what has been ruled out.
+intermittent fault; [The Windows TclError](#the-windows-tclerror)
+records what has been ruled out.
 
 **Gather evidence before proposing fixes.** Wave 0 lost several days to
 theorising about an intermittent Tcl failure and shipping fixes that
 made it worse. Progress came only from diagnostics that could return
 facts. If a fix is being proposed for a fault that cannot be reproduced
 on demand, that is the signal to build a diagnostic instead.
+
+## The Windows TclError
+
+Wave 0 spent several days on an intermittent Windows failure: `tk.Tk()`
+reporting that a Tcl file which exists on disk could not be read, with
+errno 0. It appeared on the bench machine and on CI, in a different test
+each time, and it stopped reproducing without being fixed.
+
+Ruled out by experiment:
+
+| Suspected | Verdict |
+|---|---|
+| The Python distribution | No - Store, uv-managed and python.org all showed it |
+| A synced or cloud filesystem | No - a clean CI runner under `C:\hostedtoolcache` showed it |
+| pytest's output capture | No - `fd`, `sys` and `-s` all pass |
+| How the child process is launched | No - console, pipes, DEVNULL and file all pass |
+| matplotlib, PIL, ttk, threads | No - every scenario passes on Windows in isolation |
+| Repeated create/destroy of roots | No - ten cycles pass |
+
+Two things remain in the tree because of it. `_retry_tk_construction`
+retries a failed `tk.Tk()` and logs whether the retry helped, which is
+the one question the surviving theories disagree about. `run_tests.py`
+gives each GUI file its own process, which limits how far one bad state
+can spread.
 
 ---
 
@@ -91,6 +116,20 @@ fix?" answerable without git.
 **`gates`** runs `ruff check` and `mypy` on one cell, not across the
 matrix: neither reads the operating system, and a finding repeated four
 times is still one finding.
+
+- **A ruff rule is selected because it is green on this tree today**,
+  not because it is a good idea: only a green gate can be required to
+  stay green. Each ignored rule says why beside it in `pyproject.toml`.
+  `uv.lock` fixes ruff's version, because a new release can add rules
+  to a prefix-selected group and turn the gate red with nothing changed.
+- **mypy checks the boundaries, not the repository**: the transport
+  protocol, the driver contract, run control, the parameter and ranging
+  types, the envelope, the readback answer and the stored-file reader.
+  Those contracts are small and stable, and a wrong shape there costs a
+  measurement; a whole-repo check of a Tkinter application produces
+  thousands of findings about widget attributes. The list is
+  `[tool.mypy] files`, so `uv run mypy` checks the same surface in CI and
+  locally.
 
 **`test`** runs the suite on `windows-latest` and `ubuntu-latest`, on
 one Python version.

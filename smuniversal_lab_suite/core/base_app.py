@@ -159,6 +159,17 @@ class InstrumentUnsuitable(RuntimeError):
     """
 
 
+class InstrumentMismatch(RuntimeError):
+    """Something answered, but not the instrument that was asked for.
+
+    Quick Connect names an instrument and opens the address the bench
+    table gives for it. An instrument re-addressed on its front panel,
+    or a different one plugged in, answers there instead. Refused before
+    the driver's `reset()` runs, so the instrument that did answer is
+    left exactly as it was.
+    """
+
+
 class LabApp:
     """Hosts one or more experiments in one window.
 
@@ -222,6 +233,7 @@ class LabApp:
         #: `registry.UnknownInstrumentError` is, so `core/gui/` does not
         #: have to import this module and create a cycle.
         self.InstrumentUnsuitable = InstrumentUnsuitable
+        self.InstrumentMismatch = InstrumentMismatch
         self.ownership = ownership or default_ownership()
         # Who the samples are. Application-scoped rather than per
         # experiment, and injected for the same reason the registry and
@@ -806,17 +818,27 @@ class LabApp:
                     f"and a fixed-source trace both work on anything that "
                     f"carries the measurement.")
 
-    def connect_role(self, role, transport, address, **connect_kwargs):
+    def connect_role(self, role, transport, address, expect=None,
+                     **connect_kwargs):
         """Open `transport` at `address`, identify what's there, and
         store the resulting driver under `role`.
 
         Auto-detection via *IDN? means the user picks an address, not a
         model. Returns the driver.
+
+        `expect` is the driver class Quick Connect asked for. Anything
+        else answering raises `InstrumentMismatch` before the role is
+        taken or the instrument reset.
         """
         self.disconnect_role(role)
         transport.connect(address, **connect_kwargs)
         try:
             driver, idn = self.registry.identify(transport)
+            if expect is not None and type(driver) is not expect:
+                raise InstrumentMismatch(
+                    f"{address} answered as {type(driver).DISPLAY_NAME}, "
+                    f"not {expect.DISPLAY_NAME}.\n\n"
+                    f"*IDN? returned:\n  {idn}")
             self.check_role_capabilities(role, driver)
         except Exception:
             transport.close()

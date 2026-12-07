@@ -50,6 +50,21 @@ def test_scan_summaries_are_empty(check):
               f"{lines!r} - discovery stub is not in force")
 
 
+def test_gpib_board_probes_are_empty(check):
+    """Quick Connect asks VISA for GPIB boards, which opens every backend.
+
+    The same stub covers it, or a test pressing Quick Connect would walk
+    the real backends.
+    """
+    for name, cls in sorted(TRANSPORTS.items()):
+        probe = getattr(cls, "gpib_boards", None)
+        if probe is None:
+            continue
+        boards = probe()
+        check(f"{name} reports no GPIB board under test", boards == [],
+              f"{boards!r} - discovery stub is not in force")
+
+
 def test_the_opt_out_marker_is_registered(pytestconfig, check):
     """A marker typo would fail open.
 

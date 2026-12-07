@@ -5,14 +5,18 @@ A single-SMU experiment gets one row; the dual-SMU IV setup will get two
 from the same code, because the rows are generated from
 experiment.ROLES rather than hardcoded.
 
-Each row is: transport type, address (with a Refresh that asks the
-transport what's available), Connect/Disconnect, and a status label that
-shows the detected model once identified.
+Each row starts in **Quick Connect**: pick the instrument by name, and
+Connect finds the transport and address from the bench table - see
+`core/quick_connect.py`. Ticking **Manual** in the panel's title shows
+the full row instead: transport type and address (with a Refresh that
+asks the transport what's available), for a borrowed instrument or a
+debugging session. Both share the Connect/Disconnect button and the
+status label that shows the detected model once identified.
 """
 import tkinter as tk
 from tkinter import messagebox, ttk
 
-from smuniversal_lab_suite.core import addresses
+from smuniversal_lab_suite.core import addresses, quick_connect
 from smuniversal_lab_suite.core.gui.tooltips import tip
 from smuniversal_lab_suite.core.transports.minismu_transport import (
     MiniSMUTransport,
@@ -65,12 +69,32 @@ TRANSPORTS = {
 def build_connection_panel(app, parent):
     """Build a connection row for every role in app.experiment.ROLES.
     Stores per-role widgets in app.conn_widgets."""
+    # `text` stays although the title below replaces it on screen: it is
+    # what `tools/build_guide.py` names the panel by.
     frame = ttk.LabelFrame(parent, text="Instruments", padding=8)
     tip(app.experiment, frame,
-        "The instrument this window measures with. Pick how it is "
-        "attached, pick its address, and Connect - the model is "
-        "recognised from its own reply, and a model this tab cannot use "
-        "is refused rather than connected.")
+        "The instrument this window measures with. Pick it by name and "
+        "Connect - the model is recognised from its own reply, and a "
+        "model this tab cannot use is refused rather than connected.")
+
+    # The mode switch sits in the frame's title rather than on a row:
+    # the window has no spare row and the first row no spare width -
+    # see `tests/test_layout.py`.
+    title = ttk.Frame(frame)
+    ttk.Label(title, text="Instruments",
+              style="TLabelframe.Label").pack(side="left")
+    app.manual_connection_var = tk.BooleanVar(master=app.root, value=False)
+    manual = ttk.Checkbutton(
+        title, text="Manual", variable=app.manual_connection_var,
+        command=lambda: _mode_changed(app))
+    manual.pack(side="left", padx=(8, 0))
+    tip(app.experiment, manual,
+        "Off: choose the instrument by name, and Connect finds its "
+        "transport and address. On: choose the transport and address "
+        "yourself - for a borrowed instrument, an instrument moved to "
+        "another address, or debugging.",
+        name="Manual")
+    frame.configure(labelwidget=title)
     # Column 1: the header strip has column 0 of this row. The panel
     # never filled the width, and the window has no spare row - see
     # `core/gui/header.py`.
@@ -95,11 +119,15 @@ def build_connection_panel(app, parent):
     # that row cost the whole top of the window a line of height, and
     # the height budget is the one that binds - see tests/test_layout.py.
     show_all.grid(row=0, column=6, sticky="w", padx=(10, 0))
+    app.show_all_addresses_box = show_all
     tip(app.experiment, show_all,
         "Off: only this bench's instruments - every GPIB address, and "
         "the USB and serial devices that are instruments. On: every "
         "address the scan returned, including ports that are not "
         "instruments at all.")
+
+    # Quick Connect first: the manual controls are built, and hidden.
+    _show_mode(app)
 
 
 def _build_row(app, frame, row, role, description):
@@ -139,28 +167,47 @@ def _build_row(app, frame, row, role, description):
                        width=-13)
     status.grid(row=row, column=5, sticky="w", padx=(8, 0))
 
+    # Quick Connect's one control, over the same three columns as the
+    # transport, address and Refresh it stands in for.
+    offered = quick_connect.choices(app.experiment, role, app.registry)
+    instrument_var = tk.StringVar(value="")
+    instrument_combo = ttk.Combobox(
+        frame, textvariable=instrument_var, state="readonly", width=16,
+        values=[*offered, quick_connect.DEMO])
+    instrument_combo.grid(row=row, column=1, columnspan=3, sticky="ew",
+                          padx=(6, 6))
+    tip(app.experiment, instrument_combo,
+        "The instrument to connect. Only instruments this window can use "
+        "are listed. Connect finds how it is attached and at which "
+        "address; Demo runs a simulated sample.",
+        name="Instrument")
+
     widgets = {
         "transport_var": transport_var,
         "transport_combo": transport_combo,
         "address_var": address_var,
         "address_combo": address_combo,
         "status": status,
+        "instrument_var": instrument_var,
+        "instrument_combo": instrument_combo,
+        "offered": offered,
     }
     app.conn_widgets[role] = widgets
 
     refresh_btn = ttk.Button(frame, text="Refresh", width=8,
                              command=lambda: _refresh(app, role))
     refresh_btn.grid(row=row, column=3, padx=(0, 4))
+    widgets["refresh_btn"] = refresh_btn
     tip(app.experiment, refresh_btn,
         "Scan again for instruments on the chosen connection - after "
         "plugging one in or switching one on. The console lists what "
         "was found, per backend.")
 
     connect_btn = ttk.Button(frame, text="Connect", width=10,
-                             command=lambda: _connect(app, role))
+                             command=lambda: _connect_pressed(app, role))
     connect_btn.grid(row=row, column=4)
     tip(app.experiment, connect_btn,
-        "Open the address, identify the model and take charge of it. "
+        "Find the instrument, identify the model and take charge of it. "
         "Once connected this becomes Disconnect, which switches the "
         "output off before releasing the instrument.")
     widgets["connect_btn"] = connect_btn
@@ -174,9 +221,90 @@ def _build_row(app, frame, row, role, description):
         lambda _event: _transport_changed(app, role),
     )
 
-    # populate the address dropdown immediately so the user sees what's
-    # plugged in without having to ask
-    _refresh(app, role)
+    # The address dropdown is filled the first time Manual is ticked,
+    # not here: Quick Connect does not need it, and a VISA scan every
+    # time a window opens costs seconds.
+    widgets["scanned"] = False
+
+
+def _show_mode(app):
+    """Grid the chosen mode's controls and hide the other's."""
+    manual = app.manual_connection_var.get()
+    for w in app.conn_widgets.values():
+        for key in ("transport_combo", "address_combo", "refresh_btn"):
+            (w[key].grid if manual else w[key].grid_remove)()
+        if manual:
+            w["instrument_combo"].grid_remove()
+        else:
+            w["instrument_combo"].grid()
+    box = getattr(app, "show_all_addresses_box", None)
+    if box is not None:
+        (box.grid if manual else box.grid_remove)()
+
+
+def _mode_changed(app):
+    """Switch modes, scanning for addresses the first time Manual shows."""
+    _show_mode(app)
+    if app.manual_connection_var.get():
+        for role, w in app.conn_widgets.items():
+            if not w.get("scanned"):
+                w["scanned"] = True
+                _refresh(app, role)
+
+
+def _connect_pressed(app, role):
+    """Connect in whichever mode is showing, or disconnect."""
+    if app.is_connected(role):
+        _disconnect(app, role)
+    elif app.manual_connection_var.get():
+        _connect(app, role)
+    else:
+        _quick_connect(app, role)
+
+
+def _disconnect(app, role):
+    w = app.conn_widgets[role]
+    app.disconnect_role(role)
+    w["status"].config(text="Not connected", style="Bad.TLabel")
+    w["connect_btn"].config(text="Connect")
+    app.log(f"[{role}] disconnected")
+
+
+def _quick_connect(app, role):
+    """Connect the instrument chosen by name. Runs on a background
+    thread, like a manual connect: finding the way can block for
+    seconds."""
+    w = app.conn_widgets[role]
+    name = w["instrument_var"].get()
+    if name == quick_connect.DEMO:
+        _connect_with(app, role, NullTransport, "<simulated sample>",
+                      demo=True)
+        return
+    if name not in w["offered"]:
+        messagebox.showwarning("No instrument", "Choose an instrument first.")
+        return
+    entry, driver_cls = w["offered"][name]
+    w["connect_btn"].config(state="disabled")
+    app.log(f"[{role}] connecting to {name} ...")
+
+    def task():
+        try:
+            driver, route = quick_connect.connect(
+                app, role, entry, driver_cls, TRANSPORTS)
+            addresses.remember(route.address, driver.DISPLAY_NAME)
+            app.ui(w["status"].config, text=entry.name, style="Good.TLabel")
+            app.ui(w["connect_btn"].config, text="Disconnect")
+        except app.InstrumentUnsuitable as e:
+            app.log(f"[{role}] refused:", e)
+            app.ui(messagebox.showerror, "Wrong instrument for this tab",
+                   str(e))
+        except Exception as e:
+            app.log(f"[{role}] connection failed:", e)
+            app.ui(messagebox.showerror, "Connection failed", str(e))
+        finally:
+            app.ui(w["connect_btn"].config, state="normal")
+
+    app.run_in_background(task)
 
 
 def _transport_changed(app, role):
@@ -249,10 +377,7 @@ def _connect(app, role):
         return
 
     if app.is_connected(role):
-        app.disconnect_role(role)
-        w["status"].config(text="Not connected", style="Bad.TLabel")
-        w["connect_btn"].config(text="Connect")
-        app.log(f"[{role}] disconnected")
+        _disconnect(app, role)
         return
 
     transport_cls = TRANSPORTS[w["transport_var"].get()]

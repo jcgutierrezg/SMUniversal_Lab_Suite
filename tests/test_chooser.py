@@ -6,6 +6,7 @@ would be worse than the plain list of buttons it replaced. So this
 drives the cards the way an operator does: a click, the keyboard, and
 the locked state.
 """
+import gc
 import tkinter as tk
 
 import pytest
@@ -101,3 +102,34 @@ def test_a_greyed_card_does_nothing(root, check):
     check("no greyed card opens anything", chosen == [], chosen)
     check("and none takes the keyboard focus",
           all(str(card.cget("takefocus")) == "0" for card in cards))
+
+
+def _live_roots():
+    return sum(isinstance(o, tk.Tk) for o in gc.get_objects())
+
+
+def test_the_chooser_is_freed_before_any_worker_can_free_it(monkeypatch):
+    """Closing the chooser must free its interpreter, on this thread.
+
+    Its cards' callbacks hold it in a reference cycle, so it outlived
+    `pick_window()` until the garbage collector next ran - and on the
+    bench that was a Quick Connect worker. Tcl deleted the interpreter
+    from the wrong thread and aborted the app (`Tcl_AsyncDelete`, a
+    `0x80000003` in `tcl86t.dll`). Automatic collection is off here, so
+    only the collection `pick_window()` makes can pass this.
+    """
+    real_mainloop = tk.Tk.mainloop
+
+    def close_at_once(self, n=0):
+        self.after(50, self.destroy)
+        real_mainloop(self, n)
+
+    gc.collect()
+    before = _live_roots()
+    monkeypatch.setattr(tk.Tk, "mainloop", close_at_once)
+    gc.disable()
+    try:
+        assert launcher.pick_window() is None
+        assert _live_roots() == before, "the chooser's Tk is still alive"
+    finally:
+        gc.enable()

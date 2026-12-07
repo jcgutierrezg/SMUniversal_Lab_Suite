@@ -64,9 +64,10 @@ How it compares with the others: [Instruments](index.md).
   **DANGER: HIGH VOLTAGE** warning. Tick the box and press the button
   naming the voltage to start; stay clear of the sample and the probes
   until the run has ended.
-- **Connection:** GPIB, through a GPIB-USB adapter. On a laptop without
-  National Instruments' GPIB software, see
-  [Connecting a GPIB instrument from a laptop](index.md#connecting-a-gpib-instrument-from-a-laptop).
+- **Connection:** GPIB, through a GPIB-USB adapter. Choosing it by name
+  in *Instruments* works with or without National Instruments' GPIB
+  software; see
+  [Connecting a GPIB instrument without NI's software](index.md#connecting-a-gpib-instrument-without-nis-software).
 - **Output off does not disconnect the sample.** It holds 0 V on it, with
   1 mA available: six to nine orders of magnitude above what you are
   measuring on a high-resistance sample. **Tick High-Z output off** if

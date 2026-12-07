@@ -72,9 +72,6 @@ manuals/*
 # docs/; a local `zensical build` is only a preview.
 /site/
 
-# graphify's outputs (graph, report, labels, saved queries) are tracked;
-# its AST cache rebuilds itself, and the two dotfiles hold absolute
-# paths to one machine's interpreter and checkout.
-graphify-out/cache/
-graphify-out/.graphify_python
-graphify-out/.graphify_root
+# graphify's knowledge graph. Generate it locally when exploring the
+# code; it is not tracked.
+graphify-out/

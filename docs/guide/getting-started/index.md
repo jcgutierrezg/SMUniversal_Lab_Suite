@@ -51,8 +51,8 @@ Windows 10 or 11. About ten minutes, most of it downloads.
    later by clicking an icon that does nothing.
 
 6. **Check it.** Double-click the icon: the window chooser opens. Open a
-   measurement window and press **Refresh** in *Instruments* - the connected
-   instruments are listed by name. If one is missing, run
+   measurement window, choose an instrument that is switched on in
+   *Instruments* and press **Connect**. If it cannot be found, run
    `uv run tools/visa_doctor.py` in the suite's folder; it says why.
 
 **Always start the suite from the icon**, not from a console. It opens with no
@@ -126,11 +126,10 @@ And expect **R** close to 1 kΩ, not 10 kΩ.
 
 ## Trying it without an instrument
 
-Every window runs without hardware. In **Instruments**, set the
-connection to **Demo** and press **Connect**, or choose **Run demo
-instead** when a connection fails. If nothing is plugged in, the address
-list is empty and **Connect** only asks for an address, so choose
-**Demo** in the connection list first. The readings come from a simulated
+Every window runs without hardware. In **Instruments**, choose **Demo
+(simulated)** at the bottom of the list and press **Connect**. With
+**Manual** ticked, set the connection to **Demo** instead, or choose
+**Run demo instead** when a connection fails. The readings come from a simulated
 1 kΩ resistor, and the status reads **DEMO - simulated** so a demo run is
 never mistaken for a measurement.
 

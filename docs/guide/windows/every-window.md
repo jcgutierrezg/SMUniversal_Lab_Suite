@@ -20,10 +20,12 @@ its natural size, as in the pictures.
 
 ## The usual order
 
-1. **Connect.** In **Instruments**, pick how the instrument is attached
-   (usually **VISA**), pick it from the address list, and press
-   **Connect**. The status turns to the instrument's name. If the list is
-   empty, press **Refresh** after switching the instrument on.
+1. **Connect.** In **Instruments**, choose the instrument by name and
+   press **Connect**. The suite finds how it is attached and its
+   address, and the status turns to the instrument's name. For an
+   instrument that is not on the list, or one moved to another address,
+   tick **Manual**: then you pick how it is attached and its address
+   yourself, and **Refresh** scans again after switching one on.
 2. **Name the sample.** The sample name goes into every saved file's name
    and into the file itself.
 3. **Set up** the measurement in the window's own panels, then press
@@ -55,14 +57,16 @@ its natural size, as in the pictures.
 ![The Instruments panel](../../assets/screens/shared/instruments-light.png#only-light)
 ![The Instruments panel](../../assets/screens/shared/instruments-dark.png#only-dark)
 
-The instrument this window measures with. Pick how it is attached, pick its address, and Connect - the model is recognised from its own reply, and a model this tab cannot use is refused rather than connected.
+The instrument this window measures with. Pick it by name and Connect - the model is recognised from its own reply, and a model this tab cannot use is refused rather than connected.
 
 | Control | What it does |
 |---|---|
+| **Manual** | Off: choose the instrument by name, and Connect finds its transport and address. On: choose the transport and address yourself - for a borrowed instrument, an instrument moved to another address, or debugging. |
 | **Connection** | How the instrument is attached: VISA for GPIB, USB and LAN instruments; NI GPIB-HS to drive an NI GPIB-USB-HS adapter directly; Serial for RS-232; miniSMU for the Undalogic board; Demo for a simulated sample. Changing it rescans for addresses. |
 | **Address** | Where the instrument answers. The list shows this bench's instruments by name; you can also type an address, which is opened exactly as written. Tick All addresses to see everything the scan found. |
+| **Instrument** | The instrument to connect. Only instruments this window can use are listed. Connect finds how it is attached and at which address; Demo runs a simulated sample. |
 | **Refresh** | Scan again for instruments on the chosen connection - after plugging one in or switching one on. The console lists what was found, per backend. |
-| **Connect** | Open the address, identify the model and take charge of it. Once connected this becomes Disconnect, which switches the output off before releasing the instrument. |
+| **Connect** | Find the instrument, identify the model and take charge of it. Once connected this becomes Disconnect, which switches the output off before releasing the instrument. |
 | **All addresses** | Off: only this bench's instruments - every GPIB address, and the USB and serial devices that are instruments. On: every address the scan returned, including ports that are not instruments at all. |
 
 ## Run controls

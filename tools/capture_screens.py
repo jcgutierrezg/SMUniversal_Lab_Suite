@@ -374,16 +374,16 @@ SESSIONS = {
 def _measurement_session(app, root, key, saved: list[Path]):
     """Connect the demo instrument, take the window's session, and save
     its runs into the temporary folder for the plotter to open."""
+    from smuniversal_lab_suite.core import quick_connect
     from smuniversal_lab_suite.core.gui.connection_panel import _connect_with
     from smuniversal_lab_suite.core.transports.null_transport import (
         NullTransport,
     )
 
-    # Through the panel's own Demo path, so the row reads as it does for
-    # an operator - but not through Connect, which would add "demo" to
-    # this PC's remembered addresses.
+    # The Quick Connect row with Demo chosen, connected through the
+    # panel's own Demo path, so the row reads as it does for an operator.
     for role, widgets in app.conn_widgets.items():
-        widgets["transport_var"].set("Demo")
+        widgets["instrument_var"].set(quick_connect.DEMO)
         _connect_with(app, role, NullTransport, "demo", demo=True)
     yield lambda: all(app.is_connected(r) for r in app.conn_widgets)
 

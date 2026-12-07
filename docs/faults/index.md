@@ -80,6 +80,7 @@ disagreeing with itself. `tools/smu_checkup.py` exists to find them.
 | 41 | [A measurement recorded without the configuration it was taken in](41-a-measurement-recorded-without-its-configuration.md) |
 | 43 | [A flag read instead of the value it flags](43-a-flag-standing-in-for-the-value.md) |
 | 48 | [A drain that was doing a second job](48-a-drain-that-was-doing-a-second-job.md) |
+| 49 | [A closed window freed on the wrong thread](49-a-window-freed-on-the-wrong-thread.md) |
 
 ## Found while writing a driver from a manual, or writing the tests
 

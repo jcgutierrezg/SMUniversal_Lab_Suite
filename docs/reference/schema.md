@@ -305,7 +305,7 @@ every file written on Linux. See
 | `build_id` | the release **and the commit** — `0.1.0+g5e7308eff34a` |
 | `save_kind` | `snapshot` — the file holds everything in the store at that moment |
 | `save_id` | shared by every file one press of Save produced |
-| `record_id` | *(a column, not a header)* identifies one stored run; de-duplicate on this |
+| `record_id` | *(a column, not a header)* identifies one stored run and repeats on each of its readings; to combine snapshots, keep each `record_id`'s rows from one file ([rule 3](../rules/03-no-auto-save.md)) |
 
 `record_id` is per stored run, and `run_id` is per lifecycle run. They
 are not the same: a periodic IV run commits several records that share

@@ -355,6 +355,46 @@ class VisaTransport(Transport):
         return report
 
     @classmethod
+    def gpib_boards(cls):
+        """The GPIB boards a VISA backend here owns: `["GPIB0::INTFC"]`.
+
+        Quick Connect's question for a GPIB instrument: can VISA reach
+        the bus at all on this PC? A vendor VISA with NI-488.2 lists the
+        adapter as a board whether or not anything on the bus is
+        switched on. pyvisa-py lists one only when a GPIB library is
+        installed under it. Where nothing lists one, the GPIB-USB-HS is
+        not VISA's to use, and the direct transport is the way to it.
+
+        An instrument already listed counts as well, in case a backend
+        lists instruments without listing its board.
+        """
+        if pyvisa is None:
+            return []
+        silence_network_discovery()
+        found = []
+        for spec in cls.BACKENDS:
+            rm = None
+            try:
+                rm = pyvisa.ResourceManager(spec) if spec \
+                    else pyvisa.ResourceManager()
+                for pattern in ("GPIB?*::INTFC", "GPIB?*::INSTR"):
+                    try:
+                        for name in rm.list_resources(pattern):
+                            if name not in found:
+                                found.append(name)
+                    except Exception:
+                        continue
+            except Exception:
+                continue
+            finally:
+                if rm is not None:
+                    try:
+                        rm.close()
+                    except Exception:
+                        pass
+        return found
+
+    @classmethod
     def list_available(cls):
         """Every address any backend can see, for the dropdown.
 
