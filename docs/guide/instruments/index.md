@@ -65,9 +65,11 @@ sample. Whatever you choose,
 on it first. The words in the tables are explained in
 [Words used in this guide](../glossary.md).
 
-**How the tiers were decided.** Van der Pauw, Hall and the four-point
-probe all reverse the current and average the two readings, so a
-constant voltage offset cancels. What separates the instruments is the
+**How the tiers were decided.** Van der Pauw and Hall reverse the
+current and average the two readings, so a constant voltage offset
+cancels. In the four-point probe reversal is optional and off by
+default; a steady offset there lands in the fitted line's intercept, not
+in the resistance. What separates the instruments is the
 smallest voltage step they resolve, the bottom current range, whether
 voltage and current are read in one conversion, and the largest
 current. The steps quoted are the smallest voltage step each source
@@ -103,8 +105,10 @@ cannot run either.
 
 ### Ossila four-point probe
 
-The result rests on one small voltage reading, taken with the current
-reversed.
+The result rests on small voltage readings. Current reversal is
+optional and off by default (**Reversals per point** is 1); turn it on
+when the contact offset drifts or the signal is only microvolts - see
+[Reversals per point](../windows/ossila-4pp.md#reversals-per-point).
 
 | Tier | Instrument | Why |
 |---|---|---|

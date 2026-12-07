@@ -29,8 +29,9 @@ uv run tools/bench_envelope.py --address <addr> --load 9958
 ```
 
 The checkup first, because it is the one that must pass before anything
-else means anything, and because it leaves the commissioning stamp the
-whole fleet is currently owed. Copy `last_bench`, `bench_code` and
+else means anything, and because it leaves the commissioning stamp.
+Which drivers owe one is in the generated
+[Checkup owed](../open/checkup-owed.md) register. Copy `last_bench`, `bench_code` and
 `bench_result` from its report header into the instrument's note and
 rebuild the generated pages.
 
