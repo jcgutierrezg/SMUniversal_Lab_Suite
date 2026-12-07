@@ -41,6 +41,17 @@ The work up to Wave 7 was organised as numbered waves adopting one code
 review. That adoption ended with Wave 7; the numbering continues from
 Wave 8 as a plain sequence number for a unit of work.
 
+## 1.2.10 - Fault 49 in the site navigation; the crash fix retested
+
+*2026-12-07*
+
+- `mkdocs.yml` lists fault 49. It was rebuilt before the note was added
+  to git, and the builder lists only tracked files, so 1.2.9 went out
+  without it and failed `tests/test_docs.py`.
+- Fault 49 records the bench retest on 1.2.9: the same press on the
+  same PC, no adapter plugged in, gave the "not plugged in" dialog and
+  no crash.
+
 ## 1.2.9 - The chooser no longer crashes a later Connect; plainer GPIB failures
 
 *2026-12-07*

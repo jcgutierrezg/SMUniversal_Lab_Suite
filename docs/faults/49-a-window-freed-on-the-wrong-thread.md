@@ -70,4 +70,6 @@ process aborted with the `Tcl_AsyncDelete` message; with one collection
 on the main thread first, the worker survived.
 `tests/test_chooser.py`
 (`test_the_chooser_is_freed_before_any_worker_can_free_it`) fails if the
-collection is removed.
+collection is removed. Retested at the bench on 1.2.9, 2026-12-07: the
+same press on the same PC, from the chooser with no adapter plugged in,
+gave the "not plugged in" dialog and no crash.
