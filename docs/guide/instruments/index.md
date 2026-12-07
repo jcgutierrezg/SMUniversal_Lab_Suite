@@ -52,61 +52,104 @@ The GPIB instruments reach the PC through a GPIB-USB adapter. On the lab PCs the
 
 *(Written by hand. Everything above is generated; this section is preserved across rebuilds.)*
 
-Start from the measurement and the size of what you expect to measure,
-then pick from the instruments that are free. Any instrument a window
-cannot use is refused at **Connect**, before anything is switched on, so
-a wrong choice costs a message, not a sample. Whatever you choose,
-[measure a known resistor](../getting-started/index.md#your-first-measurement-a-known-resistor)
-on it first.
+The lab has eight measurement stations: three Van der Pauw + Hall
+stages, one Ossila four-point probe, three general IV stages and one IV
+stage used for high-resistivity work. Below, each measurement ranks the
+instruments that can run it, and the last table suggests which
+instrument lives at which station.
 
-The words in the tables are explained in
+Any instrument a window cannot use is refused at **Connect**, before
+anything is switched on, so a wrong choice costs a message, not a
+sample. Whatever you choose,
+[measure a known resistor](../getting-started/index.md#your-first-measurement-a-known-resistor)
+on it first. The words in the tables are explained in
 [Words used in this guide](../glossary.md).
 
-### IV sweep
+**How the tiers were decided.** Van der Pauw, Hall and the four-point
+probe all reverse the current and average the two readings, so a
+constant voltage offset cancels. What separates the instruments is the
+smallest voltage step they resolve, the bottom current range, whether
+voltage and current are read in one conversion, and the largest
+current. The steps quoted are the smallest voltage step each source
+still followed on its 2 V range at the bench - a guide to resolution,
+not a measurement of the voltmeter itself. Each instrument's page has
+the figures.
 
-| Your sample | First choice | Also good | Avoid |
-|---|---|---|---|
-| Resistors, contacts, diodes and other devices up to 21 V, drawing more than a microamp | [Keithley 2401](keithley-2401.md) or [Keithley 2400](keithley-2400.md) | [GSM-20H10](gwinstek-gsm20h10.md), [B2901A](keysight-b2901a.md); the [miniSMU](undalogic-minismu.md) up to 12 V and 180 mA, for quick work or away from the lab | - |
-| The same, above 21 V and up to about 200 V | [Keithley 2400](keithley-2400.md), [GSM-20H10](gwinstek-gsm20h10.md) | [B2901A](keysight-b2901a.md), [Keithley 2611A](keithley-2611a.md), [Keithley 2635B](keithley-2635b.md) | All of them give only about 100 mA above 21 V. The 2611A and 2635B need their interlock above about 20 V. |
-| Currents in the nanoamps | [Keithley 2611A](keithley-2611a.md), [B2901A](keysight-b2901a.md) (both measure from 100 nA ranges) | [Keithley 236](keithley-236.md) (1 nA range, up to 110 V) | The 2400, 2401, GSM-20H10 and miniSMU: their smallest range is 1 µA |
-| Below a nanoamp: high-resistance films, insulators, leakage | [Keithley 2635B](keithley-2635b.md) (measures to 100 pA, sources to 200 V) | [Keithley 487](keithley-487.md) (2 nA range, sources voltage only, up to 505 V); [B2987A](keysight-b2987a.md) (2 pA range, voltage only, up to 1000 V in its interlocked fixture) | Anything with a 1 µA smallest range |
-| Currents above 1.5 A | [B2901A](keysight-b2901a.md), to 3 A at up to 6 V | - | Every other SMU stops at 1.5 A or less |
-| A solar cell or other device that makes its own power, up to a few amps | Any SMU above that covers the current: it sweeps through the short-circuit current and the open-circuit voltage | - | The electronic loads: below a few amps their accuracy is far worse than an SMU's |
-| The same, above about 3 A | [Multicomp Pro MP710772](multicomp-mp710772.md) (to 40 A, 500 W) | [Multicomp Pro 72-13200](multicomp-72-13200.md) (to 30 A, 150 W) | Neither reaches 0 V, so the short-circuit current is extrapolated, not measured |
-| Anything, when the other instruments are in use | [Keysight U2722A](keysight-u2722a.md), up to 20 V and 120 mA | - | See *Compliances the U2722A cannot give you*, below |
+- **S** - first choice.
+- **A** - good; use it when the S instruments are busy.
+- **B** - works, with the limitation given.
+
+**Not on any station.** The [miniSMU](undalogic-minismu.md) is in use
+outside this suite, and the [U2722A](keysight-u2722a.md) is stored.
+Both drivers still work; read their pages before using either.
 
 ### Van der Pauw + Hall
 
 Both drive a current through two corners of the sample and measure the
 voltage across the other two, so they need an SMU that sources current
-and measures voltage. The Hall voltage is a small difference between two
-larger readings, which is what decides the choice.
+and measures voltage. The Hall voltage is a small difference between
+two larger readings, which is what decides the choice.
 
-| Your sample | First choice | Also good | Avoid |
-|---|---|---|---|
-| Most films | [Keithley 2611A](keithley-2611a.md): voltage and current are read in one matched conversion | [Keithley 2400](keithley-2400.md), [Keithley 2401](keithley-2401.md), [GSM-20H10](gwinstek-gsm20h10.md), [B2901A](keysight-b2901a.md) | - |
-| High sheet resistance, where the drive current has to stay in the nanoamps | [Keithley 2635B](keithley-2635b.md) (sources down to 1 nA) | [Keithley 2611A](keithley-2611a.md) down to about 100 nA | Instruments with a 1 µA smallest range |
-| Low sheet resistance, needing more than 1.5 A | [B2901A](keysight-b2901a.md) | - | - |
+| Tier | Instrument | Why |
+|---|---|---|
+| **S** | [Keysight B2901A](keysight-b2901a.md) | The finest step in the fleet (7.6 µV) with no visible offset, and the only one that drives more than 1.5 A - to 3 A at up to 6 V |
+| **S** | [Keithley 2611A](keithley-2611a.md) (two units) | Voltage and current read in one matched conversion. Its step is the coarsest here (122 µV), and its offset cancels on reversal |
+| **S** for high sheet resistance | [Keithley 2635B](keithley-2635b.md) | Sources down to 1 nA and measures to 100 pA: the instrument for films where the drive current has to stay in the nanoamps |
+| **A** | [Keithley 2400](keithley-2400.md) | 61 µV step and an offset of only a few microvolts |
+| **B** | [GSM-20H10](gwinstek-gsm20h10.md), [Keithley 2401](keithley-2401.md) | Both run it well; neither has anything that makes it first choice. The 2401 has the largest offset of these (+0.1 mV). Their smallest current range is 1 µA |
 
-The [miniSMU](undalogic-minismu.md) runs both, but its offset of about
-1 mV is often larger than a Hall voltage. The
-[U2722A](keysight-u2722a.md) runs them only as two points at ±75 µA or
-more. The Keithley 236 and 487, the B2987A, the loads and the supplies
+The Keithley 236 and 487, the B2987A, the loads and the supplies
 cannot run either.
 
 ### Ossila four-point probe
 
-The result rests on one small voltage reading, so the instrument's
-voltage offset matters more than its speed.
+The result rests on one small voltage reading, taken with the current
+reversed.
 
-| Your sample | First choice | Also good | Avoid |
-|---|---|---|---|
-| Most films | [Keithley 2401](keithley-2401.md), [Keithley 2400](keithley-2400.md) | [GSM-20H10](gwinstek-gsm20h10.md), [B2901A](keysight-b2901a.md), [Keithley 2611A](keithley-2611a.md) | The [miniSMU](undalogic-minismu.md): its offset of about 1 mV is often the size of the voltage being measured |
-| High sheet resistance | [Keithley 2635B](keithley-2635b.md) | [Keithley 2611A](keithley-2611a.md) | Instruments with a 1 µA smallest range |
+| Tier | Instrument | Why |
+|---|---|---|
+| **S** | [Keithley 2401](keithley-2401.md) | 21 V is ample for a four-point-probe head, which leaves the 210 V instruments free for IV |
+| **S** | [Keithley 2400](keithley-2400.md), [B2901A](keysight-b2901a.md) | As good or better, but more useful at other stations |
+| **A** | [Keithley 2611A](keithley-2611a.md), [GSM-20H10](gwinstek-gsm20h10.md) | Good |
+| **S** for high sheet resistance | [Keithley 2635B](keithley-2635b.md) | Nanoamp drive currents |
 
-The [U2722A](keysight-u2722a.md) runs it, with the compliance limits
-below. The Keithley 236 and 487, the B2987A, the loads and the supplies
-cannot.
+The Keithley 236 and 487, the B2987A, the loads and the supplies
+cannot run it.
+
+### IV sweep
+
+| Tier | Instrument | Why |
+|---|---|---|
+| **S** | [Keithley 2400](keithley-2400.md) | 210 V, 1 A, small offsets |
+| **S** | [B2901A](keysight-b2901a.md), [Keithley 2611A](keithley-2611a.md) | Both measure from 100 nA ranges; to 3 A and 1.5 A respectively |
+| **A** | [GSM-20H10](gwinstek-gsm20h10.md) | 210 V, and the only SMU with over-voltage protection; smallest current range 1 µA |
+| **A** | [Keithley 2401](keithley-2401.md) | 21 V only; smallest current range 1 µA |
+| **A** | [Keithley 2635B](keithley-2635b.md) | Excellent, but a high-resistance specialist is wasted on routine sweeps |
+| **B** | [Keithley 236](keithley-236.md) | 1 nA range up to 110 V, but sourcing current it reports the programmed current, not a measured one; 100 mA |
+| **B** | [Keithley 487](keithley-487.md) | Sources voltage only, to 2.5 mA |
+
+Above 21 V every SMU gives only about 100 mA, and the 2611A and 2635B
+need their interlock above about 20 V.
+
+**Solar cells and other devices that make their own power.** Up to a
+few amps, any SMU above that covers the current: it sweeps through the
+short-circuit current and the open-circuit voltage. Above about 3 A use
+the [Multicomp Pro MP710772](multicomp-mp710772.md) (to 40 A, 500 W),
+or the [72-13200](multicomp-72-13200.md) (to 30 A, 150 W). Neither load
+reaches 0 V, so the short-circuit current is extrapolated, not
+measured, and below a few amps their accuracy is far worse than an
+SMU's.
+
+### High-resistivity IV
+
+| Tier | Instrument | Why |
+|---|---|---|
+| **S** | [Keysight B2987A](keysight-b2987a.md) | 2 pA range and femtoamp resolution; sources voltage only, up to 1000 V in its interlocked fixture |
+| **A** | [Keithley 2635B](keithley-2635b.md) | Measures to 100 pA, sources voltage or current up to 200 V |
+| **B** | [Keithley 487](keithley-487.md) | 2 nA range, sources voltage only, up to 505 V |
+| **B** | [Keithley 236](keithley-236.md) | 1 nA range, up to 110 V |
+
+Avoid anything whose smallest current range is 100 nA or 1 µA.
 
 ### Fixed sourcing vs time
 
@@ -114,8 +157,8 @@ Every SMU, both electronic loads and the three power supplies run it.
 
 | What you are holding | First choice | Also good |
 |---|---|---|
-| A sample, at a voltage or current you want to measure precisely | The SMU you would choose for an IV sweep of the same sample, above | - |
-| Leakage or a high-resistance sample over time, at a fixed voltage | [Keithley 2635B](keithley-2635b.md) | [Keithley 487](keithley-487.md), [B2987A](keysight-b2987a.md) (both hold a voltage only) |
+| A sample, at a voltage or current you want to measure precisely | The instrument you would choose for an IV sweep of the same sample, above | - |
+| Leakage or a high-resistance sample over time, at a fixed voltage | [B2987A](keysight-b2987a.md), [Keithley 2635B](keithley-2635b.md) | [Keithley 487](keithley-487.md) (holds a voltage only) |
 | A solar cell or source above about 3 A, at a fixed load | [Multicomp Pro MP710772](multicomp-mp710772.md) | [Multicomp Pro 72-13200](multicomp-72-13200.md) |
 | A heater, lamp or bias rail, where amps matter and precision does not | [TDK-Lambda Z36-24](tdk-lambda-z36-24.md) (36 V, 24 A) | [Aim-TTi TSX1820P](aimtti-tsx1820p.md) (18 V, 20 A), [Aim-TTi TSX3510P](aimtti-tsx3510p.md) (35 V, 10 A) |
 
@@ -123,30 +166,31 @@ The power supplies set their level in coarse steps, source in one
 direction only, and read back too roughly to measure a sample with. They
 are auxiliaries, not measuring instruments.
 
+### Which instrument at which station
+
+A suggestion that follows from the tiers above. Two 2611A units exist,
+and every other model is a single unit.
+
+| Station | Instrument | Spare |
+|---|---|---|
+| Van der Pauw + Hall 1 (the existing Hall stage) | [B2901A](keysight-b2901a.md) | - |
+| Van der Pauw + Hall 2 | [Keithley 2611A](keithley-2611a.md), first unit | - |
+| Van der Pauw + Hall 3 | [Keithley 2635B](keithley-2635b.md), for high-sheet-resistance films | - |
+| Ossila four-point probe | [Keithley 2401](keithley-2401.md) | - |
+| High-resistivity IV | [B2987A](keysight-b2987a.md) | [Keithley 487](keithley-487.md) |
+| IV 1 | [Keithley 2400](keithley-2400.md) | [Keithley 236](keithley-236.md), for nanoamp work |
+| IV 2 | [GSM-20H10](gwinstek-gsm20h10.md) | - |
+| IV 3 | [Keithley 2611A](keithley-2611a.md), second unit | - |
+
+The electronic loads are taken to an IV station for solar cells above
+3 A. If high-sheet-resistance Hall films are rare, swap the 2635B and
+the second 2611A: Hall 3 gets a general-purpose instrument, and IV 3
+becomes the high-resistivity station's backup.
+
 ### Not in any window yet
 
 The [Keithley 6485](keithley-6485.md) picoammeter and the
 [Keysight 34401A](keysight-34401a.md) multimeter measure without
 sourcing, and every window needs an instrument that sources. Use them
 from their own front panels.
-
-### Compliances the U2722A cannot give you
-
-The Keysight U2722A will only hold a compliance between a tenth of a
-range and that range's full scale. Two consequences when you are
-choosing an instrument rather than debugging one:
-
-- **Nothing below 100 nA of current, or 200 mV of voltage.** A sample
-  that needs to be protected more tightly than that needs a different
-  instrument. The run is refused before the output comes on rather than
-  quietly protected at the wrong level, so you will find out — but you
-  will find out at the bench.
-- **Nothing between 10 mA and 12 mA.** The current ranges are decades up
-  to 10 mA and then jump to 120 mA, so the ceiling of one and the floor
-  of the next do not meet.
-
-On this instrument the compliance also selects the measurement range,
-and so the resolution: a looser compliance costs a decade of resolution
-per range step. If you need both a generous compliance and fine
-resolution on the same run, choose something else.
 <!-- keep:end -->
