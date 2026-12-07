@@ -256,6 +256,14 @@ class NIUSBGPIBTransport(Transport):
             self._controller_factory = None
             self._timeout_code = None
             detail = f"{type(exc).__name__}: {exc}"
+            if "found" in str(exc) and "GPIB-USB-HS" in str(exc):
+                # Upstream's "no NI GPIB-USB-HS (3923:709b) found on
+                # this host": nothing with the adapter's USB ids is
+                # plugged in. Leading with the WinUSB binding would send
+                # the operator to the wrong fix.
+                raise ConnectionError(
+                    "No NI GPIB-USB-HS adapter is plugged into this PC. "
+                    "Plug it in and try again. " + detail) from exc
             raise ConnectionError(
                 "Could not open the NI GPIB-USB-HS directly. On Windows the "
                 "adapter must be bound to WinUSB (for example with Zadig), "

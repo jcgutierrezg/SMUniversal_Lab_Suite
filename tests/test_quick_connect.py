@@ -277,6 +277,45 @@ def test_an_unsuitable_instrument_stops_the_search():
     assert app.calls == [("auto", "COM4")]
 
 
+#: What the dialog showed at the bench, 2026-12-07: an NI-VISA PC with
+#: nothing on the bus switched on.
+BENCH_BERR = (
+    "No VISA backend could open 'GPIB0::25::INSTR'. Tried 2 backend(s) - "
+    "default: VI_ERROR_BERR (-1073807304): Bus error occurred during "
+    "transfer.; @py: Please install linux-gpib (Linux) or gpib-ctypes "
+    "(Windows, Linux) to use this resource type.")
+
+UNIT1 = BenchInstrument("Keithley 2611A (unit 1)", "Keithley 2611A",
+                        gpib="GPIB0::25")
+
+
+def test_nothing_answering_on_gpib_says_so_plainly(monkeypatch):
+    monkeypatch.setattr(_Visa, "BOARDS", ["GPIB0::INTFC"])
+    app = _App({"GPIB0::25::INSTR": ConnectionError(BENCH_BERR)})
+    with pytest.raises(quick_connect.QuickConnectError) as raised:
+        quick_connect.connect(app, "source", UNIT1, object, TRANSPORTS)
+    text = str(raised.value)
+    assert "did not answer at GPIB address 25" in text
+    assert "switched on" in text
+    assert "gpib-ctypes" not in text and "VI_ERROR" not in text
+    # Nothing is lost: the whole error is in the console.
+    assert any("VI_ERROR_BERR" in line for line in app.lines)
+
+
+def test_any_other_gpib_failure_keeps_the_full_error(monkeypatch):
+    """A broken way to the bus is not an instrument switched off, and
+    saying it was would send the operator to the wrong place."""
+    monkeypatch.setattr(_Visa, "BOARDS", [])
+    app = _App({"GPIB0::25::INSTR": ConnectionError(
+        "Could not open the NI GPIB-USB-HS directly. On Windows the "
+        "adapter must be bound to WinUSB")})
+    with pytest.raises(quick_connect.QuickConnectError) as raised:
+        quick_connect.connect(app, "source", UNIT1, object, TRANSPORTS)
+    text = str(raised.value)
+    assert "WinUSB" in text
+    assert "did not answer" not in text
+
+
 def test_an_instrument_without_an_idn_is_opened_with_its_driver(monkeypatch):
     monkeypatch.setattr(_Visa, "BOARDS", ["GPIB0::INTFC"])
     entry = BenchInstrument("Keithley 487", gpib="GPIB0::3", by_name=True)

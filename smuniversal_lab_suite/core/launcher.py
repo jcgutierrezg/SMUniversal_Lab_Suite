@@ -21,6 +21,7 @@ a checkout.
 Two entry points, one body: `python main.py` and `smu-lab-suite` reach
 the same `main()`.
 """
+import gc
 import sys
 import tkinter as tk
 from tkinter import messagebox, ttk
@@ -185,7 +186,23 @@ def pick_window(measurements_available=True):
     the measurement windows are shown greyed with the reason, and only
     the plotter can be chosen. Refusing outright would also refuse the
     one window that is safe to open beside a running measurement.
+
+    The chooser is a `Tk` of its own, and its cards' callbacks hold it
+    in a reference cycle, so closing it does not free it: the garbage
+    collector does, whenever it next runs, on whatever thread it runs
+    on. On a worker - a Connect, a run - Tcl deletes the interpreter
+    from the wrong thread and aborts the whole process
+    (`Tcl_AsyncDelete: async handler deleted by the wrong thread`;
+    under `pythonw` only a `0x80000003` in `tcl86t.dll` is left to see).
+    So it is collected here, on the main thread, once its own frame is
+    gone. See `tests/test_chooser.py`.
     """
+    spec = _run_chooser(measurements_available)
+    gc.collect()
+    return spec
+
+
+def _run_chooser(measurements_available):
     chooser = tk.Tk()
     apply_window_icon(chooser)
     chooser.title("SMUniversal Lab Suite")

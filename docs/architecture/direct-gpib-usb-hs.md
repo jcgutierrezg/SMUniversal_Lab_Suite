@@ -39,11 +39,12 @@ transport.
   selected, and never scans GPIB addresses
 - drivers and experiments are unchanged
 
-Whether a vendor VISA lists the GPIB-USB-HS as `GPIB0::INTFC` with
-nothing on the bus switched on has not been checked at the bench. If it
-does not, Quick Connect on a PC with NI-VISA chooses VISA only once an
-instrument is listed, and otherwise tries the direct transport, which
-fails with the WinUSB message.
+**Checked at the bench on 2026-12-07:** Quick Connect connected GPIB
+instruments on a PC with NI-VISA and on a PC without it. On the NI-VISA
+PC with nothing on the bus switched on, it still chose VISA, so NI-VISA
+reports the adapter as a board with no listener present. The open then
+failed with `VI_ERROR_BERR`, which is how NI-VISA reports that no
+instrument answered at that address.
 
 The upstream package is GPL-2.0-only. Local bench use copies none of its
 implementation into this repository, but redistributing or bundling the

@@ -41,6 +41,27 @@ The work up to Wave 7 was organised as numbered waves adopting one code
 review. That adoption ended with Wave 7; the numbering continues from
 Wave 8 as a plain sequence number for a unit of work.
 
+## 1.2.9 - The chooser no longer crashes a later Connect; plainer GPIB failures
+
+*2026-12-07*
+
+- **Fixed: the app could close with no message on a Connect.** The window
+  chooser's `Tk` outlived it until the garbage collector ran, and when
+  that happened on a worker thread Tcl aborted the process. Seen at the
+  bench on the first Quick Connect press. `pick_window()` now frees it on
+  the main thread. Any worker could have triggered it, a run included,
+  and a crash mid-run leaves the outputs on. See
+  [fault 49](docs/faults/49-a-window-freed-on-the-wrong-thread.md).
+- **Quick Connect says when a GPIB instrument did not answer**: "did not
+  answer at GPIB address 25 - check it is switched on and its cable is
+  connected", for VISA's bus error, no-listener and timeout codes. The
+  full error goes to the console. Other failures keep their full text.
+- **A GPIB-USB-HS that is not plugged in says so** before any advice
+  about the WinUSB binding, in Quick Connect and Manual alike.
+- Checked at the bench: Quick Connect reached GPIB instruments on a PC
+  with NI-VISA and on one without, and on the NI-VISA PC chose VISA with
+  nothing on the bus switched on.
+
 ## 1.2.8 - Quick Connect: choose the instrument, not the address
 
 *2026-12-07*

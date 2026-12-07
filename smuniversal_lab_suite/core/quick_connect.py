@@ -147,6 +147,20 @@ def routes(entry, transports, ports=None):
                             f"{entry.name} is attached.")
 
 
+#: What VISA says when the bus was reached and nobody was there.
+#: `VI_ERROR_BERR` is NI-VISA opening a GPIB address with no instrument
+#: switched on behind it (seen at the bench, 2026-12-07);
+#: `VI_ERROR_NLISTENERS` is the same fact reported at a write, and
+#: `VI_ERROR_TMO` a query that nothing answered.
+NO_ANSWER = ("VI_ERROR_BERR", "VI_ERROR_NLISTENERS", "VI_ERROR_TMO")
+
+
+def nothing_answered(exc):
+    """Did this failure mean the instrument is not there, rather than
+    that the way to it is broken?"""
+    return any(code in str(exc) for code in NO_ANSWER)
+
+
 def connect(app, role, entry, driver_cls, transports, ports=None):
     """Connect `entry` in `role`, trying each route in turn.
 
@@ -157,6 +171,7 @@ def connect(app, role, entry, driver_cls, transports, ports=None):
     another port will not change that.
     """
     tried = []
+    silent = True
     for route in routes(entry, transports, ports):
         app.log(f"[{role}] {entry.name}: trying {route.address} through "
                 f"{route.how}")
@@ -172,8 +187,23 @@ def connect(app, role, entry, driver_cls, transports, ports=None):
             raise
         except Exception as exc:
             tried.append(f"{route.address} through {route.how}:\n  {exc}")
+            silent = silent and nothing_answered(exc)
             continue
         return driver, route
+
+    if entry.gpib and tried and silent:
+        # The whole error stays in the console; the dialog says what it
+        # means. Under the VISA code, pyvisa-py's advice to install
+        # gpib-ctypes is beside the point on a PC whose NI-VISA has
+        # just reached the bus.
+        app.log(f"[{role}] {entry.name}: " + " ".join(tried))
+        primary = entry.gpib.split("::")[-1]
+        raise QuickConnectError(
+            f"{entry.name} did not answer at GPIB address {primary}.\n\n"
+            f"Check that it is switched on and its GPIB cable is "
+            f"connected. If it has been set to another address, tick "
+            f"Manual and choose the address yourself.\n\n"
+            f"The full error is in the console.")
 
     raise QuickConnectError(
         f"Could not connect to {entry.name}.\n\n"

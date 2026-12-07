@@ -12,7 +12,7 @@ import pytest
 
 pytestmark = [pytest.mark.gui]
 
-from smuniversal_lab_suite.core import quick_connect
+from smuniversal_lab_suite.core import addresses, quick_connect
 from smuniversal_lab_suite.core.addresses import BenchInstrument
 from smuniversal_lab_suite.core.base_app import LabApp
 from smuniversal_lab_suite.core.gui import connection_panel
@@ -56,6 +56,9 @@ class _FakeVisa(NullTransport):
 def window(monkeypatch):
     dialogs = _Dialogs()
     monkeypatch.setattr(connection_panel, "messagebox", dialogs)
+    # A connect teaches the session what answered at an address; keep
+    # that lesson inside this test.
+    monkeypatch.setattr(addresses, "LEARNED", {})
     scans = []
     monkeypatch.setattr(
         connection_panel.VisaTransport, "list_available",
