@@ -41,6 +41,27 @@ The work up to Wave 7 was organised as numbered waves adopting one code
 review. That adoption ended with Wave 7; the numbering continues from
 Wave 8 as a plain sequence number for a unit of work.
 
+## 1.2.7 - Snapshot merge recipe, leaner test notes, graphify-out untracked
+
+*2026-12-07*
+
+- **Combining snapshots keeps every reading.** `record_id` repeats on
+  every reading of a run, so the documented
+  `drop_duplicates(subset="record_id")` kept one reading per run. House
+  rule 3 now keeps each run's rows from one file, and the snapshot test
+  checks that every reading survives once.
+- **The instrument chooser** says current reversal is optional and off
+  by default in the four-point probe; Van der Pauw and Hall reverse.
+- **One pass per instrument** links the generated checkup-owed register
+  instead of saying the whole fleet is owed a checkup.
+- **`tests/README.md` and `pyproject.toml` trimmed.** Repeated
+  explanations are merged; the Windows TclError record and the lint and
+  mypy reasoning are in `docs/workflow/delivering-work.md`, and the
+  pytest conversion's findings in the test suite audit.
+- **`graphify-out/` is no longer tracked** and is ignored: 14.7 MB of
+  generated graph. Build it locally when exploring the code. The docs
+  builder's special case for it is gone.
+
 ## 1.2.6 - Readbacks and floors from the 2026-12-04 bench round
 
 *2026-12-04*
