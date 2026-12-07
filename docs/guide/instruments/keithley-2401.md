@@ -54,9 +54,10 @@ How it compares with the others: [Instruments](index.md).
 
 ## At the bench
 
-- **Connection:** GPIB, through a GPIB-USB adapter. On a laptop without
-  National Instruments' GPIB software, see
-  [Connecting a GPIB instrument from a laptop](index.md#connecting-a-gpib-instrument-from-a-laptop).
+- **Connection:** GPIB, through a GPIB-USB adapter. Choosing it by name
+  in *Instruments* works with or without National Instruments' GPIB
+  software; see
+  [Connecting a GPIB instrument without NI's software](index.md#connecting-a-gpib-instrument-without-nis-software).
 - **The first reading after a change of settings is slower** than the
   rest, by about a tenth of a second. It is not a fault.
 - **Output off holds the sample at 0 V** unless **High-Z output off** is

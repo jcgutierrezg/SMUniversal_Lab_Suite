@@ -114,7 +114,7 @@ def test_connection_panel_defaults_to_visa_and_does_not_probe_direct(monkeypatch
     monkeypatch.setattr(
         connection_panel.VisaTransport,
         "list_available",
-        classmethod(lambda cls: visa_calls.append(cls) or ["GPIB0::26::INSTR"]),
+        classmethod(lambda cls: visa_calls.append(cls) or ["GPIB0::5::INSTR"]),
     )
     monkeypatch.setattr(
         connection_panel.VisaTransport,
@@ -139,7 +139,7 @@ def test_connection_panel_defaults_to_visa_and_does_not_probe_direct(monkeypatch
 
     assert len(visa_calls) == 1
     assert app.conn_widgets["source"]["address_var"].get() == \
-        "GPIB0::26::INSTR"
+        "GPIB0::5::INSTR"
 
 
 def test_selecting_direct_backend_is_the_explicit_probe_point():

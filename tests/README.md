@@ -243,6 +243,8 @@ exactly one of them.
 | `test_reconnect.py` | What the application does when the connection breaks |
 | `test_4pp.py` | 4PP correction-table edges, geometry rules, plot filtering, copy-to-calculation precision |
 | `test_4pp_lifecycle.py` | 4PP cancellation, ownership and threading |
+| `test_quick_connect.py` | Is the bench table consistent, which transport and address does Quick Connect choose, and is a different instrument refused before its reset? |
+| `test_quick_connect_panel.py` | The Quick Connect row and the Manual switch in a real window: nothing scanned until needed, the table's address opened |
 
 ## Known limitations
 

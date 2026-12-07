@@ -64,9 +64,10 @@ How it compares with the others: [Instruments](index.md).
   **DANGER: HIGH VOLTAGE** warning. Tick the box and press the button
   naming the voltage to start; stay clear of the sample and the probes
   until the run has ended.
-- **Connection:** GPIB, through a GPIB-USB adapter. On a laptop without
-  National Instruments' GPIB software, see
-  [Connecting a GPIB instrument from a laptop](index.md#connecting-a-gpib-instrument-from-a-laptop).
+- **Connection:** GPIB, through a GPIB-USB adapter. Choosing it by name
+  in *Instruments* works with or without National Instruments' GPIB
+  software; see
+  [Connecting a GPIB instrument without NI's software](index.md#connecting-a-gpib-instrument-without-nis-software).
 - **High current is only available at low voltage.** It is 3 A up to
   6 V, 1.5 A up to 21 V, and 105 mA up to 210 V. A request outside those
   limits is refused before the output comes on.

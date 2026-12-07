@@ -54,13 +54,14 @@ How it compares with the others: [Instruments](index.md).
 
 ## At the bench
 
-- **Connecting:** GPIB, through a GPIB-USB adapter. **It is not detected
-  automatically** - like the 487, it predates the `*IDN?` question the
-  software uses to recognise instruments. Pick its address - GPIB address 16 on
-  this bench, listed as **Keithley 236 - GPIB0::16::INSTR** - press
-  Connect, and when the software says it does not recognise what
-  answered, choose **Keithley 236** from the list. The software checks it
-  really is a 236 before it sets anything.
+- **Connecting:** GPIB address 16, through a GPIB-USB adapter. Choose
+  **Keithley 236** in *Instruments* and press Connect. Like the 487, it
+  predates the `*IDN?` question the software uses to recognise
+  instruments, so with **Manual** ticked it is not recognised: pick
+  **Keithley 236 - GPIB0::16::INSTR**, press Connect, and when the
+  software says it does not recognise what answered, choose **Keithley
+  236** from the list. Either way the software checks it really is a 236
+  before it sets anything.
 - **Output off holds 0 V.** The output stays connected at 0 V in
   standby; it does not disconnect the sample.
 - **Remote sense needs its leads.** Tick remote sense only with the sense

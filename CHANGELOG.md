@@ -41,6 +41,35 @@ The work up to Wave 7 was organised as numbered waves adopting one code
 review. That adoption ended with Wave 7; the numbering continues from
 Wave 8 as a plain sequence number for a unit of work.
 
+## 1.2.8 - Quick Connect: choose the instrument, not the address
+
+*2026-12-07*
+
+- **The connection panel opens on Quick Connect.** Pick the instrument
+  by name and press Connect; the suite finds the transport and the
+  address. Only instruments the window can use are listed, with Demo at
+  the end. The old row - transport, address, Refresh, All addresses - is
+  behind a **Manual** tick box in the panel title, for borrowed
+  instruments and debugging, and is no longer scanned when a window
+  opens.
+- **GPIB goes through VISA when a VISA backend reports a GPIB board,
+  and through the GPIB-USB-HS directly otherwise**, so a PC without
+  NI-VISA no longer needs its addresses remembered. Manual keeps the old
+  rule: it starts on VISA and never chooses the direct transport.
+  Whether NI-VISA lists the adapter as a board with nothing on the bus
+  switched on is not yet checked at the bench.
+- **One bench table**, `addresses.BENCH`, now says where every
+  instrument is; the Manual dropdown's labels are read off it. Added from
+  the 2026-12-04 checkup reports: 236 at 16, 6485 at 14, 34401A at 22,
+  the second 2611A at 26, TSX3510P at 11, TSX1820P at 12.
+- **An instrument answering as something else is refused** before its
+  reset runs, naming what answered. The two Multicomp loads, which share
+  USB ids, are told apart this way. The 487 and 236 are opened with
+  their own driver, so they no longer meet the "unrecognised" dialog.
+- The guide describes connecting by name; the GPIB section is now
+  "Connecting a GPIB instrument without NI's software". The screenshots
+  still show the old row.
+
 ## 1.2.7 - Snapshot merge recipe, leaner test notes, graphify-out untracked
 
 *2026-12-07*

@@ -41,9 +41,9 @@ Everything in the table is read from the software's own declarations about each 
 
 **A no in a Runs row is refused at Connect**, before anything is switched on, and the window says why.
 
-## Connecting a GPIB instrument from a laptop
+## Connecting a GPIB instrument without NI's software
 
-The GPIB instruments reach the PC through a GPIB-USB adapter. On the lab PCs they appear under the **VISA** connection, because National Instruments' GPIB software is installed there. On a computer without it - typically a laptop, when an instrument is carried somewhere outside the labs - choose **NI GPIB-HS** as the connection instead, which drives the adapter directly. The adapter needs a one-time driver change on that computer first; see [the direct GPIB transport](../../architecture/direct-gpib-usb-hs.md).
+The GPIB instruments reach the PC through a GPIB-USB adapter. On a PC with National Instruments' GPIB software they are reached through **VISA**; on one without it, through the adapter directly. Choosing the instrument by name in *Instruments* picks the right one for the PC, so there is nothing to choose. With **Manual** ticked, choose **NI GPIB-HS** as the connection on a PC without the software, and type the instrument's address: the adapter cannot list what is on the bus. Either way the adapter needs a one-time driver change on that PC first; see [the direct GPIB transport](../../architecture/direct-gpib-usb-hs.md).
 
 ---
 

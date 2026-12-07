@@ -236,6 +236,11 @@ def _no_instrument_discovery(request, monkeypatch):
         if hasattr(cls, "scan_summary"):
             monkeypatch.setattr(cls, "scan_summary",
                                 classmethod(lambda cls: []), raising=False)
+        # Quick Connect's question for a GPIB instrument - does a VISA
+        # backend own a GPIB board? - opens every backend as well.
+        if hasattr(cls, "gpib_boards"):
+            monkeypatch.setattr(cls, "gpib_boards",
+                                classmethod(lambda cls: []), raising=False)
 
 
 #: The Start delay default as the code ships it, captured before the

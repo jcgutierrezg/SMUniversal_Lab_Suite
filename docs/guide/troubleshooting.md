@@ -20,7 +20,22 @@ details in `%LOCALAPPDATA%\SMUniversal_Lab_Suite\launcher.log`. Running
 already holds the instruments. Close it with its own close button. Only
 **Plot saved data** stays available meanwhile.
 
-**The instrument is not in the address list.**
+**Connect says it cannot find the instrument.**
+
+- Check that it is switched on and its cable is plugged into this PC.
+- **"answered as" another instrument** means something else is at the
+  address this instrument should have: it has been re-addressed on its
+  front panel, or a different instrument is there. Tick **Manual** and
+  pick the address, and tell whoever keeps the suite so the bench table
+  can be corrected.
+- **"More than one"** of a model is plugged in by USB. Tick **Manual**
+  and pick the address.
+- A GPIB instrument on a PC without National Instruments' GPIB software
+  is reached through the adapter directly, which needs a one-time driver
+  change: see
+  [Connecting a GPIB instrument without NI's software](instruments/index.md#connecting-a-gpib-instrument-without-nis-software).
+
+**The instrument is not in the address list** (with **Manual** ticked).
 
 - Check that it is switched on, then press **Refresh**.
 - Check the **Connection** matches how it is attached. The GPIB
@@ -28,7 +43,7 @@ already holds the instruments. Close it with its own close button. Only
   **VISA (pyvisa-py)**. The miniSMU must use **miniSMU**, not Serial.
 - On a laptop without National Instruments' GPIB software, a GPIB
   instrument needs **NI GPIB-HS**: see
-  [Connecting a GPIB instrument from a laptop](instruments/index.md#connecting-a-gpib-instrument-from-a-laptop).
+  [Connecting a GPIB instrument without NI's software](instruments/index.md#connecting-a-gpib-instrument-without-nis-software).
 - Tick **All addresses** to see everything the scan found, including
   ports that are not instruments.
 - Run `uv run tools/visa_doctor.py` in the suite's folder. It says why an

@@ -20,17 +20,30 @@ connection; and whether `GPIB0::<addr>::INSTR` locks out a simultaneous
 VISA claimant. None is planned unless the bench comes to rely on this
 transport.
 
-## It is installed, and never implicit
+## When it is chosen
 
 - the third-party driver is part of every install, pinned to the tested
   `0.1.0` - installed is not selected
-- the connection panel starts on **VISA** and never falls back to direct
-  USB control
+- **Quick Connect chooses it for a GPIB instrument only when no VISA
+  backend on the PC reports a GPIB board.** On Windows the adapter is
+  bound either to NI's driver or to WinUSB, so a PC with NI-VISA
+  reaches the bus through VISA and a PC without it can only reach it
+  directly. Binding the adapter to WinUSB is the opt-in, made once per
+  PC. Nothing is chosen until Connect is pressed. See
+  `core/quick_connect.py`.
+- the **Manual** panel starts on **VISA** and never falls back to
+  direct USB control; there it is selected by hand
 - `tools/smu_checkup.py` infers `visa` from a GPIB resource unless
   `--transport gpib-hs` is written explicitly
-- USB probing happens only after that transport is selected, and never
-  scans GPIB addresses
+- a Manual refresh probes the USB adapter only after that transport is
+  selected, and never scans GPIB addresses
 - drivers and experiments are unchanged
+
+Whether a vendor VISA lists the GPIB-USB-HS as `GPIB0::INTFC` with
+nothing on the bus switched on has not been checked at the bench. If it
+does not, Quick Connect on a PC with NI-VISA chooses VISA only once an
+instrument is listed, and otherwise tries the direct transport, which
+fails with the WinUSB message.
 
 The upstream package is GPL-2.0-only. Local bench use copies none of its
 implementation into this repository, but redistributing or bundling the
