@@ -124,6 +124,13 @@ readings when the offset *drifts* during a run, or when the signal is small
 enough that the offset is a large part of each reading. Above 1 the count must
 be even, so both polarities are read equally often.
 
+**The Delay is waited on the PC**, after each level is set and before it is
+read, as in Van der Pauw and Hall; the instrument is given no delay of its
+own. Stop during the wait is felt at once. Until 1.2.12 it was handed to the
+instrument, where it ran inside the reading, and a Delay of about 3 s or more
+outlasted the 3 s every driver allows for a reply - see
+[fault 50](../faults/50-a-wait-inside-a-timed-read.md).
+
 **Calculate is separate from the run, on purpose.** Change W, L or t and
 press it to see the new sheet resistance without re-measuring — or type in a
 resistance measured elsewhere. The measurement and the correction are

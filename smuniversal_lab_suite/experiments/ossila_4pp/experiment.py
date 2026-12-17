@@ -517,7 +517,12 @@ class Ossila4PPExperiment(Experiment):
         run.set_metadata(ranges=smu.apply_ranges(ranges, log=self.log))
         run.set_metadata(compliance_applied=apply_compliance(
             smu, "current", params.compliance_v, self.log))
-        smu.set_source_delay(params.delay_s)
+        # The Delay is waited on the host, in `_measure_current()`: a
+        # run.sleep that Stop cuts short, as in Van der Pauw and Hall.
+        # Handed to the instrument it ran inside the reading, and every
+        # driver's `measure()` waits 3 s for the reply - so any Delay of
+        # about 3 s timed out on the first point. See the experiment note.
+        smu.set_source_delay(0.0)
         smu.set_remote_sense(True)     # a 4PP head is 4-wire by definition
 
         smu.set_current_level(0.0)
@@ -536,11 +541,10 @@ class Ossila4PPExperiment(Experiment):
         currents, voltages, offsets = [], [], []
         total = params.points_n
 
-        # Held on the host, not handed to the instrument: an instrument
-        # source delay applies to every reading, and `run.sleep` is one
-        # Stop can cut short. The first level is the first of the first
-        # current's reversals, which is what the loop below sources
-        # first - and then waits the instrument's delay on top.
+        # Held on the host, as the Delay is: `run.sleep` is one Stop can
+        # cut short. The first level is the first of the first current's
+        # reversals, which is what the loop below sources first - and
+        # then waits the Delay on top.
         first = maths.reversal_pattern(params.currents_a[0],
                                        params.reversals_n)[0]
         self.settle_at_start(run, smu.set_current_level, first,
@@ -552,7 +556,7 @@ class Ossila4PPExperiment(Experiment):
                         f"Point {index}/{total}: {current:.3g} A")
 
             voltage, offset = self._measure_current(
-                run, smu, current, params.reversals_n, raw)
+                run, smu, current, params.reversals_n, params.delay_s, raw)
             run.in_flight = index
             if voltage is None:
                 # Not a skip. A level that produced no reading leaves
@@ -640,7 +644,8 @@ class Ossila4PPExperiment(Experiment):
                          fit_currents, fit_voltages,
                          slope, intercept, r_squared)
 
-    def _measure_current(self, run, smu, current, reversals, raw=None):
+    def _measure_current(self, run, smu, current, reversals, delay_s,
+                         raw=None):
         """One current, with polarity reversal averaging.
 
         Returns (voltage, offset). The offset is the common-mode part
@@ -648,12 +653,10 @@ class Ossila4PPExperiment(Experiment):
         a warm or poorly seated probe, which is worth knowing before
         trusting the sheet resistance.
 
-        The checkpoint sits before each level change, which is the
-        finest granularity available: the settle wait itself happens
-        inside the driver's `measure()`, because the delay was handed to
-        the instrument with `set_source_delay()`. Cancellation therefore
-        cannot preempt a reading in progress - it lands at the next
-        polarity flip. That bound is measured in
+        Each level is set, then settled for `delay_s` on the host, then
+        read. The settle is a `run.sleep`, so Stop during it is felt at
+        once; a reading already in progress still finishes, and Stop
+        lands at the next level. That bound is measured in
         `test_4pp_lifecycle.py` rather than assumed.
 
         A cancelled reversal set raises rather than returning a partial
@@ -665,6 +668,7 @@ class Ossila4PPExperiment(Experiment):
         for level in maths.reversal_pattern(current, reversals):
             run.checkpoint(f"level {level:.3g} A")
             smu.set_current_level(level)
+            run.sleep(delay_s, stage=f"settle {level:.3g} A")
             volts, _amps = smu.measure()
             if volts is not None:
                 readings.append(volts)

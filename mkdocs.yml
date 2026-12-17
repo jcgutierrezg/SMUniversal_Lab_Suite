@@ -173,6 +173,7 @@ nav:
       - faults/43-a-flag-standing-in-for-the-value.md
       - faults/48-a-drain-that-was-doing-a-second-job.md
       - faults/49-a-window-freed-on-the-wrong-thread.md
+      - faults/50-a-wait-inside-a-timed-read.md
       - faults/16-one-range-list-for-two.md
       - faults/17-unsent-defaults.md
       - faults/18-accidental-accuracy.md

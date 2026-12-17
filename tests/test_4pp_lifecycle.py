@@ -402,11 +402,14 @@ def test_cancellation_latency_is_bounded(check, stage, where):
     where it reported milliseconds, something now blocks on the wrong
     side of a checkpoint.
 
-    Note what is being measured. The settle delay is handed to the
-    instrument with `set_source_delay()`, so it happens inside the
-    driver's blocking `measure()` and no token can preempt it. The
-    honest bound is therefore "one reading", and this test measures the
-    rest of the path - not the reading.
+    Note what is being measured. The settle delay is a `run.sleep` on
+    the host, which Stop cuts short; a reading already in progress
+    still finishes, because the driver's `measure()` blocks and no token
+    can preempt it. The honest bound is therefore "one reading", and
+    this test measures the rest of the path - not the reading. (The
+    delay used to be handed to the instrument and so sat inside the
+    reading; see `test_4pp.py`,
+    `test_a_delay_longer_than_the_read_timeout_still_runs`.)
     """
     bench = Bench(points=4, reversals=2)
     try:
