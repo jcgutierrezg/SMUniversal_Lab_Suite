@@ -81,6 +81,7 @@ disagreeing with itself. `tools/smu_checkup.py` exists to find them.
 | 43 | [A flag read instead of the value it flags](43-a-flag-standing-in-for-the-value.md) |
 | 48 | [A drain that was doing a second job](48-a-drain-that-was-doing-a-second-job.md) |
 | 49 | [A closed window freed on the wrong thread](49-a-window-freed-on-the-wrong-thread.md) |
+| 50 | [A wait handed to the instrument, inside a read with a timeout](50-a-wait-inside-a-timed-read.md) |
 
 ## Found while writing a driver from a manual, or writing the tests
 

@@ -24,8 +24,9 @@ import smuniversal_lab_suite.core.base_app as base_app
 import smuniversal_lab_suite.experiments.base_experiment as base_experiment
 import smuniversal_lab_suite.experiments.ossila_4pp.experiment as fourpp_experiment
 from smuniversal_lab_suite.core.base_app import LabApp
+from smuniversal_lab_suite.core.run_control import RunContext
 from smuniversal_lab_suite.core.transports.null_transport import NullTransport
-from smuniversal_lab_suite.drivers.dummy_smu import SAMPLE_RESISTANCE
+from smuniversal_lab_suite.drivers.dummy_smu import SAMPLE_RESISTANCE, DummySMU
 from smuniversal_lab_suite.experiments.ossila_4pp import fourpp_math as maths
 from smuniversal_lab_suite.experiments.ossila_4pp.experiment import (
     Ossila4PPExperiment,
@@ -860,5 +861,84 @@ def test_deleting_the_run_a_calculation_came_from_clears_its_lineage(check):
         check("and it names no readings either",
               local_exp._calc_result.source_row_ids == (),
               str(local_exp._calc_result.source_row_ids))
+    finally:
+        close_app(local_root, local_app)
+
+
+# ---------------------------------------------------------------
+# the Delay is waited on the host, not inside the reading
+# ---------------------------------------------------------------
+
+class _InstrumentTimedDummy(DummySMU):
+    """A dummy that keeps the instrument's side of a settle delay.
+
+    A real SMU given `set_source_delay(5)` waits 5 s inside the reading,
+    and every driver's `measure()` waits 3 s for the reply - so the
+    reading times out. This raises the same way instead of waiting, and
+    records the order of level, wait and reading.
+    """
+
+    events = []
+
+    def set_source_delay(self, seconds):
+        super().set_source_delay(seconds)
+        self.instrument_delay = seconds
+
+    def set_current_level(self, amps):
+        type(self).events.append(("level", amps))
+        super().set_current_level(amps)
+
+    def measure(self, timeout_s=3.0):
+        if getattr(self, "instrument_delay", 0) >= timeout_s:
+            raise TimeoutError(
+                "VI_ERROR_TMO: the instrument was still waiting its own "
+                f"{self.instrument_delay} s delay")
+        type(self).events.append(("measure",))
+        return super().measure(timeout_s)
+
+
+def test_a_delay_longer_than_the_read_timeout_still_runs(check, monkeypatch):
+    """Seen at the bench, 2026-12-17: Delay 5 s on a 2611A timed out on
+    the first point, every time. The Delay was handed to the instrument,
+    and the read waited 3 s. Now it is waited on the host - recorded
+    here rather than slept, so the test takes no 5 s per level."""
+    waits = []
+    real_sleep = RunContext.sleep
+
+    def recorded_sleep(self, seconds, stage=None):
+        _InstrumentTimedDummy.events.append(("wait", seconds))
+        waits.append(seconds)
+        return real_sleep(self, 0, stage)
+
+    monkeypatch.setattr(RunContext, "sleep", recorded_sleep)
+    _InstrumentTimedDummy.events = []
+    local_root = tk.Tk()
+    local_app = LabApp(local_root, Ossila4PPExperiment)
+    try:
+        local_exp = local_app.experiment
+        local_app.connect_role_manual("source", NullTransport(), "demo",
+                                      _InstrumentTimedDummy)
+        local_exp.sample_name_var.set("film_delay")
+        local_exp.delay_var.set("5")
+        local_exp.width_var.set("10")
+        local_exp.length_var.set("27")
+        local_exp.thickness_var.set("180")
+        local_exp.sweep_mode_var.set("list")
+        local_exp.on_sweep_mode_changed()
+
+        check("the run completes", run_sync(local_exp, local_root))
+        smu = local_app.instruments["source"]
+        check("the instrument is given no delay of its own",
+              smu.instrument_delay == 0.0, f"{smu.instrument_delay}")
+
+        events = _InstrumentTimedDummy.events
+        readings = [i for i, e in enumerate(events) if e == ("measure",)]
+        check("readings were taken", readings, str(events)[:200])
+        for i in readings:
+            before = [e for e in events[:i] if e[0] in ("level", "wait")]
+            check(f"reading {i} follows a level and then the 5 s wait",
+                  len(before) >= 2 and before[-2][0] == "level"
+                  and before[-1] == ("wait", 5.0),
+                  str(before[-2:]))
     finally:
         close_app(local_root, local_app)

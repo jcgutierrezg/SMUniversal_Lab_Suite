@@ -41,6 +41,21 @@ The work up to Wave 7 was organised as numbered waves adopting one code
 review. That adoption ended with Wave 7; the numbering continues from
 Wave 8 as a plain sequence number for a unit of work.
 
+## 1.2.12 - The 4PP Delay is waited on the PC
+
+*2026-12-17*
+
+- **Fixed: a 4PP run with a Delay of about 3 s or more stopped at the
+  first point** with "The instrument stopped answering". The Delay was
+  handed to the instrument, where it ran inside the reading, and every
+  driver waits 3 s for a reply. Seen on the Keithley 2611A at 5 s, on
+  every attempt; it applied to every SMU. The Delay is now waited on the
+  PC between setting a level and reading it, as Van der Pauw and Hall
+  already did, and the instrument is given no delay. Stop during the
+  wait is immediate. See
+  [fault 50](docs/faults/50-a-wait-inside-a-timed-read.md).
+- No driver changed; nothing is owed a checkup.
+
 ## 1.2.11 - Guide screenshots show the Quick Connect row
 
 *2026-12-07*
