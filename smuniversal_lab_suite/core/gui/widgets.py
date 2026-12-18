@@ -192,6 +192,21 @@ def high_z_row(frame, row, text="High-Z output off", column=0, columnspan=2,
     return var, check
 
 
+def settling_button(exp, frame, row=None, column=2):
+    """The settling check's button, beside the Delay box: gridded on
+    `row` of `frame`, or packed to the left in `frame` when `row` is
+    None. Sets `exp.settle_btn`. See `experiments/settling_check.py`."""
+    exp.settle_btn = ttk.Button(frame, text="Settling...",
+                                command=exp.settling_pressed)
+    if row is None:
+        exp.settle_btn.pack(side="left", padx=(4, 0))
+    else:
+        exp.settle_btn.grid(row=row, column=column, sticky="w",
+                            padx=(4, 0), pady=2)
+    tip(exp, exp.settle_btn, HELP["settling"], name="Settling")
+    return exp.settle_btn
+
+
 def contact_check_row(exp, frame):
     """The 'Check contacts first' checkbox of a four-contact tab, packed
     as its own row. Sets `exp.contact_check_var`, ticked by default."""

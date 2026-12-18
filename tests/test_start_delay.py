@@ -369,7 +369,9 @@ def test_the_estimate_counts_the_start_delay(experiment_cls):
 
 
 def _entry_row(frame_root, var):
-    """(grid master, row) of the Entry bound to `var`."""
+    """(grid master, row) of the Entry bound to `var`. An Entry packed
+    into a cell of its own - the IV sweep's Delay box shares one with
+    the Settling... button - is placed by that cell's grid row."""
     pending = [frame_root]
     while pending:
         widget = pending.pop()
@@ -377,7 +379,8 @@ def _entry_row(frame_root, var):
         if widget.winfo_class() not in ("TEntry", "Entry"):
             continue
         if str(widget.cget("textvariable")) == str(var):
-            return widget.master, int(widget.grid_info()["row"])
+            cell = widget if widget.grid_info() else widget.master
+            return cell.master, int(cell.grid_info()["row"])
     return None, None
 
 

@@ -21,7 +21,11 @@ import tkinter as tk
 from tkinter import ttk
 
 from smuniversal_lab_suite.core.gui.tooltips import HELP, tip
-from smuniversal_lab_suite.core.gui.widgets import high_z_row, nplc_row
+from smuniversal_lab_suite.core.gui.widgets import (
+    high_z_row,
+    nplc_row,
+    settling_button,
+)
 
 START_HELP = (
     "Where the current sweep begins, typed with a unit: -1u, -1 uA or "
@@ -112,6 +116,7 @@ def build_setup_panel(exp, parent):
         "seconds - time for the sample, the leads and any "
         "thermoelectric offset to settle.").grid(
         row=5, column=1, sticky="w", pady=2)
+    settling_button(exp, frame, 5)
 
     _label(frame, 6, "Start delay (s):")
     exp.start_delay_var = tk.StringVar(

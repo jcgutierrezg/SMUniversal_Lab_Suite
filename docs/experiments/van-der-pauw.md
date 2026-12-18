@@ -114,6 +114,19 @@ to compare with, so only an open contact is caught. The checkbox under
 the position turns it off; each run records whether it was on and what
 it read (`contact_check`, `contact_check_ohm`).
 
+**Settling...** beside the Delay box measures how long the sample takes
+to follow a step through the selected position, and suggests the Delay
+that reads each point within 0.1 % - for high-resistance films, whose
+curves bend at a short Delay. It asks for the switch box as Run does,
+configures the instrument as the run would, steps from zero to the
+sweep's far end and reads until the reading settles, drawing it in a
+window of its own. Nothing goes in the table. Each position is a
+different contact pair, so a check is recorded on later runs of the same
+sample and position only (`settling_tau_s`, `settling_delay_s`,
+`settling_target`, `settling_note`). What the check does and what its
+flags mean are on the [IV sweep](iv-sweep.md#choosing-the-delay-the-settling-check)
+page; the check is the same on both.
+
 **Equations...** beside Calculate shows the two formulas this tab uses,
 with their symbols and units named, and - once a calculation is fresh -
 the same formulas with your own numbers in them. The numbers disappear

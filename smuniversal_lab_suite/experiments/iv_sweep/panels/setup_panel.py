@@ -28,7 +28,11 @@ import tkinter as tk
 from tkinter import ttk
 
 from smuniversal_lab_suite.core.gui.tooltips import HELP, tip
-from smuniversal_lab_suite.core.gui.widgets import entry_row, field_label
+from smuniversal_lab_suite.core.gui.widgets import (
+    entry_row,
+    field_label,
+    settling_button,
+)
 
 
 def build_setup_panel(exp, parent):
@@ -71,11 +75,19 @@ def build_setup_panel(exp, parent):
         frame, 2, "Points:", 10, owner=exp,
         help="How many levels the sweep steps through, from Start to "
              "Stop. More points draw a finer curve and take longer.")
-    exp.delay_var = entry_row(
-        frame, 3, "Delay (s):", 0.1, owner=exp,
-        help="How long to wait at each level before reading it - time "
-             "for the sample and the leads to settle. Too short and a "
-             "slow sample's curve lags the source.")
+    # The Delay box and the settling check that suggests a value for
+    # it, on one row and in one cell: a third grid column would be as
+    # wide as the save path below and push the button off to the right.
+    delay_help = ("How long to wait at each level before reading it - "
+                  "time for the sample and the leads to settle. Too "
+                  "short and a slow sample's curve lags the source.")
+    field_label(frame, 3, "Delay (s):", help=delay_help, owner=exp)
+    delay_cell = ttk.Frame(frame)
+    delay_cell.grid(row=3, column=1, sticky="w", pady=2)
+    exp.delay_var = tk.StringVar(value="0.1")
+    tip(exp, ttk.Entry(delay_cell, textvariable=exp.delay_var, width=7),
+        delay_help).pack(side="left")
+    settling_button(exp, delay_cell)
     exp.start_delay_var = entry_row(
         frame, 4, "Start delay (s):", f"{exp.DEFAULT_START_DELAY_S:g}",
         owner=exp, help=HELP["start_delay"])

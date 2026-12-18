@@ -80,6 +80,14 @@ saves only Van der Pauw.
 [Van der Pauw](van-der-pauw.md). For Hall's first run of a sample, the
 Van der Pauw runs are the reference.
 
+**Settling...** beside the Delay box measures how long the sample takes
+to follow a step through the selected position and suggests a Delay, as
+on Van der Pauw; it asks for the switch box but not the magnet, because
+the field does not change the current path's time constant. Later runs
+of the same sample and position record it. See
+[IV sweep](iv-sweep.md#choosing-the-delay-the-settling-check) for what
+it does.
+
 **B starts at 0.487597 T**, the lab magnet's field.
 
 **The tab has a plot**, like Van der Pauw's: the newest run and each ticked

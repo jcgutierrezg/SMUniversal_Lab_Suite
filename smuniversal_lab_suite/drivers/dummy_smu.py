@@ -23,7 +23,9 @@ Not auto-detected on real hardware: MODEL_IDS matches only the ID string
 that NullTransport returns, so plugging in a genuine instrument can never
 land you in simulation by accident.
 """
+import math
 import random
+import time
 
 from smuniversal_lab_suite.core.limits import SMULimits
 
@@ -54,6 +56,19 @@ class DummySMU(BaseSMU):
         power_envelope=[(20.0, 1.0), (200.0, 0.1)],
     )
 
+    #: How slowly the simulated sample follows a step, in seconds: the
+    #: R x C of a high-resistance film on its cables. Zero - the
+    #: default, which every demo run relies on - follows at once. Set
+    #: on an instance to give the settling check something to measure;
+    #: a sweep then bends the way a real slow sample's does.
+    settling_tau_s = 0.0
+
+    #: Seconds per reading while `settling_tau_s` is set: one mains
+    #: cycle, an instrument's pace at 1 NPLC. Without it a slow-sample
+    #: demo would read a million times a second, which no instrument
+    #: does and no settling window should have to draw.
+    SETTLING_READ_S = 0.02
+
     def __init__(self, transport, resistance=SAMPLE_RESISTANCE,
                  noise_fraction=NOISE_FRACTION, anisotropy=ANISOTROPY):
         super().__init__(transport)
@@ -72,6 +87,9 @@ class DummySMU(BaseSMU):
         self._nplc = 1.0
         self._ovp = "20"
         self._high_z_off = False
+        # Per source function: (level stepped from, when, level stepped
+        # to). See `_followed`.
+        self._steps = {}
 
     # ---- identity ----
     def reset(self):
@@ -88,10 +106,31 @@ class DummySMU(BaseSMU):
         self._source_mode = mode
 
     def set_current_level(self, amps):
+        self._step("current", self._current_level, amps)
         self._current_level = amps
 
     def set_voltage_level(self, volts):
+        self._step("voltage", self._voltage_level, volts)
         self._voltage_level = volts
+
+    def _step(self, mode, old, new):
+        """Note a step for `_followed`, starting from wherever the
+        sample had got to - a step taken before the last one settled
+        starts part-way."""
+        here = self._followed(mode, old)
+        self._steps[mode] = (here, time.monotonic(), new)
+
+    def _followed(self, mode, level):
+        """The level the simulated sample has reached: `level` at once
+        with no time constant, or on its way there along
+        exp(-t / settling_tau_s) since the last step."""
+        tau = self.settling_tau_s
+        step = self._steps.get(mode)
+        if not tau or step is None or step[2] != level:
+            return level
+        start, at, target = step
+        elapsed = time.monotonic() - at
+        return target + (start - target) * math.exp(-elapsed / tau)
 
     def set_current_limit(self, amps):
         self._current_limit = abs(amps)
@@ -191,17 +230,20 @@ class DummySMU(BaseSMU):
 
         r = self.resistance * self.anisotropy
         self._reading_count += 1
+        if self.settling_tau_s:
+            time.sleep(self.SETTLING_READ_S)
 
         if self._source_mode == "current":
             current = self._current_level
-            voltage = current * r
+            voltage = self._followed("current", current) * r
             if abs(voltage) > self._voltage_limit:
                 # in compliance: voltage pins, current falls back
                 voltage = self._voltage_limit * (1 if voltage >= 0 else -1)
                 current = voltage / r if r else 0.0
         else:
             voltage = self._voltage_level
-            current = voltage / r if r else 0.0
+            followed = self._followed("voltage", voltage)
+            current = followed / r if r else 0.0
             if abs(current) > self._current_limit:
                 current = self._current_limit * (1 if current >= 0 else -1)
                 voltage = current * r

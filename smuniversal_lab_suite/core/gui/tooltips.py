@@ -95,6 +95,13 @@ HELP = {
         "What the instrument does to the sample between runs: open the "
         "relay (high-Z) or hold it at zero volts. High-Z leaves nothing "
         "driving the film. Greyed on instruments without the choice.",
+    "settling":
+        "Measure how long this sample takes to settle: step the source "
+        "from zero to the sweep's far end, read until the reading stops "
+        "moving, and suggest the Delay that reads each point within "
+        "0.1 %. For high-resistance samples, whose curves bend at a "
+        "short Delay. Configured as the run would be; nothing goes in "
+        "the table. Later runs of this sample record the result.",
     "start_delay":
         "How long to hold the first level before the sweep begins, in "
         "seconds - time for the source to get from where it was to the "

@@ -143,12 +143,85 @@ to `n/a` on the rest — the declaration is what the panel reads, which is why
 a capability implemented but not declared stays invisible forever. All of
 them land in the CSV.
 
+## Choosing the Delay: the settling check
+
+**A sample and its leads take time to follow each step.** To first order
+they are a resistance with a capacitance across it - the cables, the
+switch box and the instrument's input, plus what the contacts and the
+film add - so after a step the reading approaches its new value as
+exp(-t / tau), with tau = R x C. Picofarads of cable on a gigaohm of
+sample make tau tenths of a second. A Delay shorter than several tau
+reads each point on its way rather than where it ends, and a current
+ramp into a capacitance gives a voltage that grows with the square of
+the current: the parabolic curves high-resistance samples give at a
+short Delay, which straighten as the Delay grows.
+
+**Settling...**, beside the Delay box, measures tau for the sample in
+front of it. On demand, not before every run: tau belongs to the sample
+and its wiring, so it is measured when a sample goes on and again when
+something changes. The check:
+
+1. configures the instrument exactly as **Run** would - mode,
+   compliance, ranges, sense, NPLC - and brings the output on at zero
+   for a second;
+2. steps to whichever end of the sweep is further from zero, the
+   step the Start delay has to settle and the largest signal;
+3. reads as fast as the instrument allows, timing each reading from the
+   step to its start - the way a sweep's Delay is timed - and draws the
+   readings live in a window of their own;
+4. stops once the readings have settled with a tail half as long again
+   behind them (at least 3 s of reading, at most 5 minutes), and turns
+   the output off.
+
+A single exponential is fitted with its settled value left free, and the
+window gives tau and **the Delay that reads each point within 0.1 %** of
+where it settles - ln(1000) tau, about 7 tau, or the time the readings
+themselves took to stay within the band if that was longer, rounded up
+to two figures. Each point of a sweep steps by less than the reading it
+lands on, so a Delay that settles one step to 0.1 % of itself settles
+every point but the first to better than 0.1 % of its reading.
+
+**Use ... as Delay** puts that wait in the Delay box. It also raises the
+Start delay to it if the Start delay is shorter, and never lowers it:
+the Start delay covers the instrument's own output-on as well, which the
+check does not time.
+
+The window says when the answer is not a plain one:
+
+- **did not settle** - still moving at the end. A reading that keeps
+  creeping in a straight line rather than levelling off is heating,
+  mobile ions or traps, not capacitance, and a longer Delay will not
+  straighten that curve; no Delay is suggested. One that was still
+  curving is given the fitted curve's time, flagged;
+- **noise-limited** - the scatter between readings is wider than 0.1 %
+  of the reading, so the end of the curve is hidden and the time is the
+  fit's. Raising NPLC narrows it;
+- **settled before the first reading** - the sample follows faster than
+  the instrument reads; settling does not limit the Delay, and the time
+  of the first reading is given as an upper bound;
+- the reading reaching **the compliance limit** ends the check with no
+  result: a clamped reading has no settling to time.
+
+**Stop** ends a check early and analyses what was read, which on a
+sample whose tau is tens of seconds is still worth having; it is flagged
+*stopped early*. Nothing from a check goes in the results table.
+
+**Runs record it.** Every run carries `settling_tau_s`,
+`settling_delay_s`, `settling_target` (0.001) and `settling_note`, from
+the last check of the same sample, and empty when there was none - so a
+file says what its Delay was chosen from.
+
+The arithmetic is `core/settling.py`; the check is
+`experiments/settling_check.py`, shared with Van der Pauw and Hall.
+
 ## Working with the results
 
 Each sweep is one row in the results table and one dataset in the plot. Tick
 rows and press **Copy ticked → Plot** to overlay them; the newest sweep is
 always drawn beside the ticked ones, so a sweep that has just finished never
-waits behind them.
+waits behind them. That is the same button the other experiments label
+**Copy ticked → Calc**: a sweep's fit is per-sweep, so there is no cross-run
+calculation to copy into, and the plot is where ticked runs go instead.
 
 **A sweep is drawn as it is taken**, its legend entry marked *(running)*,
 from the points the software sweep has stepped so far. A sweep that bends -
@@ -157,10 +230,7 @@ compliance shows it within a few points, and Stop is there before the end.
 With repeats, each finished sweep stays on the plot while the next is taken.
 The fit line is drawn when the run commits. A hardware sweep (the miniSMU
 sourcing voltage) keeps its points in the instrument until it ends, so it is
-drawn then, as before. That is the same
-button the other experiments label **Copy ticked → Calc**: a sweep's fit is
-per-sweep, so there is no cross-run calculation to copy into, and the plot is
-where ticked runs go instead.
+drawn then, as before.
 
 ## What this means for your data
 

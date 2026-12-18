@@ -41,6 +41,30 @@ The work up to Wave 7 was organised as numbered waves adopting one code
 review. That adoption ended with Wave 7; the numbering continues from
 Wave 8 as a plain sequence number for a unit of work.
 
+## 1.3.0 - Measure how long a sample takes to settle
+
+*2026-12-18*
+
+- **A Settling... button beside the Delay box** on IV sweep, Van der Pauw
+  and Hall measures how long the sample takes to follow a step, for
+  high-resistance samples whose V-I curves bend at a short Delay. It
+  configures the instrument as the run would, steps the source from zero
+  to the sweep's far end, and reads until the reading stops moving,
+  drawing it live in its own window. A single exponential is fitted to
+  the readings, and the window gives the time constant, the Delay that
+  reads each point within 0.1 % (about 7 tau, rounded up) and any flags:
+  did not settle (a reading that keeps drifting is heating, ions or
+  traps, which a longer Delay does not fix), noise-limited, or settled
+  before the first reading. *Use* fills Delay and raises a shorter Start
+  delay to match. Stop ends the check early and keeps what was read.
+  Nothing goes in the results table.
+- **Runs record the check.** Every IV sweep, Van der Pauw and Hall run
+  has `settling_tau_s`, `settling_delay_s`, `settling_target` and
+  `settling_note` columns, filled from the last check of the same sample
+  (and position) and empty otherwise. File schema 5.
+- The demo SMU can lag like a slow sample (`settling_tau_s`, off by
+  default), so the check is tested without hardware.
+
 ## 1.2.13 - The plot follows a run as it is taken
 
 *2026-12-18*

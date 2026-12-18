@@ -48,9 +48,13 @@ from smuniversal_lab_suite.core.validation import (
 )
 from smuniversal_lab_suite.experiments.base_experiment import Experiment
 from smuniversal_lab_suite.experiments.iv_sweep.iv_math import fit_sweep
+from smuniversal_lab_suite.experiments.settling_check import (
+    SettlingCheckMixin,
+    SettlingRequest,
+)
 
 
-class FourContactExperiment(Experiment):
+class FourContactExperiment(SettlingCheckMixin, Experiment):
     """Shared behaviour of the Van der Pauw and Hall tabs.
 
     Expects the widgets their setup and results panels build:
@@ -294,6 +298,45 @@ class FourContactExperiment(Experiment):
         # PREPARING -> RUNNING. Setup succeeded and the sample is live;
         # from here a cancellation has something to discard.
         run.start()
+
+    # ---- the settling check (see experiments/settling_check.py) ----
+    def settling_request(self):
+        """Step to whichever end of the sweep is further from zero,
+        through the selected position, configured as its run would be.
+        Each tab's `_run_params()` reads the form."""
+        params = self._run_params()
+        level = (params.stop_a if abs(params.stop_a) >= abs(params.start_a)
+                 else params.start_a)
+        return SettlingRequest(
+            sample=params.sample, sweep=params, mode="current", level=level,
+            compliance=params.compliance_v, position=params.position,
+            label=f"Pos{params.position}")
+
+    def settling_confirm(self, request):
+        """The run's own gates, less the magnet: settling is timed on
+        the current path, which the field does not change."""
+        params = request.sweep
+        if not messagebox.askokcancel(
+                "Confirm position",
+                f"Set the switch box to position {params.position}.\n\n"
+                f"Click OK to measure settling."):
+            return False
+        try:
+            self.app.check_source_point("source", current=params.level_a,
+                                        voltage=params.compliance_v,
+                                        sourcing="current")
+        except Exception as e:
+            self.log("Refused:", e)
+            messagebox.showerror("Outside instrument limits", str(e))
+            return False
+        return self.confirm_terminal_voltage(params.compliance_v)
+
+    def settling_prepare(self, run, smu, request):
+        """The run's configuration - which brings the output on - then
+        zero, as a run's start delay would set its first level."""
+        self._configure(run, smu, request.sweep)
+        run.checkpoint("settling: zero")
+        smu.set_current_level(0.0)
 
     # ---- the contact check ----
     def contact_reference(self, sample_id):

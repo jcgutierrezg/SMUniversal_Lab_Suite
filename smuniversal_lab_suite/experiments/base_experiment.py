@@ -385,7 +385,9 @@ class Experiment:
         threw.
         """
         self._log_interlock_note()
-        stamped = {**self.instrument_columns(), **(metadata or {})}
+        stamped = {**self.instrument_columns(),
+                   **self.settling_columns(parameters),
+                   **(metadata or {})}
         return self.run_controller.begin(parameters=parameters,
                                          metadata=stamped)
 
@@ -405,6 +407,12 @@ class Experiment:
         connected = identities()
         return {f"instrument_{role}": connected[role]
                 for role in self.ROLES if role in connected}
+
+    def settling_columns(self, parameters):
+        """The `settling_*` columns a run starting with `parameters`
+        carries. None on a tab without the settling check; see
+        `experiments/settling_check.py` for the tabs that have one."""
+        return {}
 
     @staticmethod
     def run_instrument_columns(run):
@@ -483,8 +491,11 @@ class Experiment:
     STOP_REASON = "operator pressed Stop"
 
     def _idle_only_buttons(self):
-        """Buttons that start something: disabled while a run is live."""
-        return [self.run_btn]
+        """Buttons that start something: disabled while a run is live.
+        The settling check's Settling... button is one, on a tab that has
+        it."""
+        settle = getattr(self, "settle_btn", None)
+        return [self.run_btn] + ([settle] if settle is not None else [])
 
     def _run_only_buttons(self):
         """Buttons that end a run: disabled while idle."""
@@ -633,7 +644,12 @@ class Experiment:
             return
         self._progress_run = run
         self._progress_started = time.monotonic()
-        self._progress_estimate = self.estimate_run_seconds(run.parameters)
+        # A settling check reads until the sample has settled, which is
+        # what it is there to find out: there is nothing to estimate
+        # from, and a tab's estimate would read a run's parameters.
+        self._progress_estimate = (
+            None if getattr(run.parameters, "settling_check", False)
+            else self.estimate_run_seconds(run.parameters))
         self._progress_pace = Pace()
         self._tick_progress()
 

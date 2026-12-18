@@ -66,6 +66,10 @@ from smuniversal_lab_suite.core.ranges import RangePlan
 from smuniversal_lab_suite.core.run_store import Run
 from smuniversal_lab_suite.core.validation import whole_number
 from smuniversal_lab_suite.experiments.base_experiment import Experiment
+from smuniversal_lab_suite.experiments.settling_check import (
+    SettlingCheckMixin,
+    SettlingRequest,
+)
 
 from .iv_math import EQUATIONS, fit_sweep
 from .panels.mode_panel import (
@@ -91,7 +95,7 @@ SWEEP_TIMEOUT_FLOOR_S = 30.0
 MIN_POLL_INTERVAL_S = 0.1
 MAX_POLL_INTERVAL_S = 1.0
 
-class IVSweepExperiment(Experiment):
+class IVSweepExperiment(SettlingCheckMixin, Experiment):
     NAME = "IV sweep - voltage/current sweeps and long bias"
     GUIDE_PAGE = "guide/windows/iv-sweep/"
     THEME_KEY = "iv_sweep"
@@ -688,7 +692,34 @@ class IVSweepExperiment(Experiment):
     # and kept it. What this tab adds is a second way to start a run and
     # an ETA to clear.
     def _idle_only_buttons(self):
-        return [self.run_btn, self.periodic_btn]
+        return super()._idle_only_buttons() + [self.periodic_btn]
+
+    # ---- the settling check (see experiments/settling_check.py) ----
+    def settling_request(self):
+        """Step to whichever end of the sweep is further from zero,
+        with the sweep's own mode, compliance and settings."""
+        params = self._sweep_params()
+        self._check_limits(params)
+        start, stop = params["start"], params["stop"]
+        return SettlingRequest(
+            sample=params["sample"], sweep=params, mode=params["mode"],
+            level=stop if abs(stop) >= abs(start) else start,
+            compliance=params["compliance"], position="",
+            label=params["dataset"])
+
+    def settling_confirm(self, request):
+        return self.confirm_terminal_voltage(
+            self._terminal_voltage(request.sweep))
+
+    def settling_prepare(self, run, smu, request):
+        """The single run's own configuration, then the output on at
+        zero rather than at Start."""
+        params = dict(request.sweep)
+        self._prepare(run, smu, params, params["mode"], params["compliance"])
+        run.checkpoint("before output on")
+        self._set_bias(smu, params["mode"], 0.0)
+        self._energise(smu)
+        run.start()
 
     # ---- the measurement ----
     def _do_single(self, params):
@@ -1231,6 +1262,7 @@ class IVSweepExperiment(Experiment):
                 "sample_label": sample.label,
                 "run_id": run.run_id,
                 **self.run_instrument_columns(run),
+                **self.run_settling_columns(run),
                 "dataset": label,
                 "mode": f"source_{mode}",
                 "start": params["start"],

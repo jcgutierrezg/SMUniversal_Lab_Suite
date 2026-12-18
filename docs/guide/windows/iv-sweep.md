@@ -121,6 +121,7 @@ The sweep itself: hold Start for the Start delay, then step from Start to Stop i
 | **Stop voltage (V)** | Where the sweep ends. A Stop below Start sweeps downwards. |
 | **Points** | How many levels the sweep steps through, from Start to Stop. More points draw a finer curve and take longer. |
 | **Delay (s)** | How long to wait at each level before reading it - time for the sample and the leads to settle. Too short and a slow sample's curve lags the source. |
+| **Settling** | Measure how long this sample takes to settle: step the source from zero to the sweep's far end, read until the reading stops moving, and suggest the Delay that reads each point within 0.1 %. For high-resistance samples, whose curves bend at a short Delay. Configured as the run would be; nothing goes in the table. Later runs of this sample record the result. |
 | **Start delay (s)** | How long to hold the first level before the sweep begins, in seconds - time for the source to get from where it was to the start value and for the sample to follow. Added to the first point's Delay, not instead of it. 0 starts at once. |
 | **Dataset** | A label for this run, shown in the table and the plot legend and saved with it - 'dark', 'after anneal', 'probe 2'. It does not have to be unique. |
 | **Repeats** | Run the same sweep this many times under one Run press. Each becomes a row of its own. |

@@ -81,6 +81,12 @@ the knobs while developing. Setting anisotropy away from 1.0 drops the
 analytic check, deliberately: the closed form no longer applies, and a check
 that kept running there would be comparing against the wrong answer.
 
+**It can lag like a slow sample.** `settling_tau_s`, zero by default,
+makes each reading follow a step along exp(-t / tau), and paces readings
+at one mains cycle while it is set. Off by default because every demo
+run relies on readings that land at once; `tests/test_settling_runs.py`
+sets it to give the settling check something to measure.
+
 **Real hardware can never land in simulation by accident.**
 `DummySMU.MODEL_IDS` matches only the identity string `NullTransport`
 returns, so nothing that answers `*IDN?` for itself can resolve here.
