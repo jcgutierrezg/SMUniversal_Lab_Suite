@@ -189,7 +189,9 @@ class RunStore:
 #: 5 - IV sweep, Van der Pauw and Hall add `settling_tau_s`,
 #:     `settling_delay_s`, `settling_target` and `settling_note`, from the
 #:     last settling check of the same sample and position. Additive.
-FILE_SCHEMA = 5
+#: 6 - IV sweep (with its fit ticked), Van der Pauw and Hall add
+#:     `fit_curvature` and `curvature_suspected`. Additive.
+FILE_SCHEMA = 6
 
 
 class ColumnCollision(ValueError):

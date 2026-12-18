@@ -270,6 +270,7 @@ for a reader who was not here.
 | 3 | CSV plotter | no column name is written twice. The Fixed source per-sample trip flag is `compliance_tripped`; under 2 it was a second column named `compliance`, beside the run's limit. `build_sample_csv` refuses a run key that equals a reading key |
 | 4 | 1.0.11 | `instrument_<role>` columns on every run - `instrument_source: Keithley 2611A @ GPIB0::26`, the model and address that measured it. Van der Pauw and Hall add `contact_check` (on or off), `contact_reference_ohm` (the largest resistance the sample had given when Run was pressed) and `contact_check_ohm` (what the check before the sweep read). Additive |
 | 5 | 1.3.0 | IV sweep, Van der Pauw and Hall add `settling_tau_s`, `settling_delay_s`, `settling_target` and `settling_note`: the last settling check of the same sample (and, on Van der Pauw and Hall, the same position) before the run - its time constant, the Delay it suggested, the fraction of the step that Delay settles to (0.001) and any flags. Empty when there was no such check. Additive |
+| 6 | 1.3.1 | IV sweep, Van der Pauw and Hall add `fit_curvature` - how far the sweep bows from its fitted line, as a fraction of the line's span - and `curvature_suspected` (yes or no; `core/curvature.py`). Empty on an IV sweep with Linear fit unticked, and on a sweep too short to judge. Additive |
 
 Bump it whenever a header key or the column layout changes in a way a
 reader could notice, and add a row here in the same patch.

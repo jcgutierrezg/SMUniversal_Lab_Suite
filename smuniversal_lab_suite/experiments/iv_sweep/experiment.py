@@ -1138,6 +1138,15 @@ class IVSweepExperiment(SettlingCheckMixin, Experiment):
             f"{params['sample'].label} {label}", sourced, measured,
             params.get("compliance_applied"),
             "A" if mode == "voltage" else "V", instrument_flag=tripped)
+        # Only a sweep fitted as a line can be wrong for not being one:
+        # with Linear fit unticked the sample is not expected to be
+        # ohmic, and a diode's curve is not a warning.
+        if params["do_fit"]:
+            curve = self.check_curvature(
+                f"{params['sample'].label} {label}", sourced, measured,
+                clamped=clamp[0])
+        else:
+            curve = (dict.fromkeys(self.CURVATURE_COLUMNS, ""), "")
 
         # Readings go onto the run, not into the store. They are
         # provisional until the whole sequence commits.
@@ -1147,7 +1156,7 @@ class IVSweepExperiment(SettlingCheckMixin, Experiment):
 
         return self._finish_sweep(run, params, label, sourced, measured,
                                   slope, intercept, r_squared, resistance,
-                                  cycle, bias_gap_s, clamp)
+                                  cycle, bias_gap_s, clamp, curve)
 
     def _await_sweep(self, run, smu, points, delay_s, label, feed=None):
         """Wait for the sweep by asking the instrument how many points
@@ -1220,7 +1229,7 @@ class IVSweepExperiment(SettlingCheckMixin, Experiment):
 
     def _finish_sweep(self, run, params, label, sourced, measured,
                       slope, intercept, r_squared, resistance, cycle,
-                      bias_gap_s=None, clamp=("no", "")):
+                      bias_gap_s=None, clamp=("no", ""), curve=None):
         """Build the run row and its plot dataset and return them.
 
         Returns rather than posting to the UI: what the sequence has
@@ -1230,6 +1239,8 @@ class IVSweepExperiment(SettlingCheckMixin, Experiment):
         mode = params["mode"]
         timestamp = datetime.datetime.now().isoformat()
         meas_num = self.app.take_meas_number()
+        if curve is None:
+            curve = (dict.fromkeys(self.CURVATURE_COLUMNS, ""), "")
 
         if mode == "voltage":
             source_key, measure_key = "voltage_V", "current_A"
@@ -1313,6 +1324,7 @@ class IVSweepExperiment(SettlingCheckMixin, Experiment):
                 "fit_r_squared": r_squared if r_squared is not None else "",
                 "resistance_ohm": resistance if resistance is not None else "",
                 "compliance_suspected": clamp[0],
+                **curve[0],
                 "stage_temp_C": self._stage_temperature() or "",
             },
             readings=readings,
@@ -1352,7 +1364,7 @@ class IVSweepExperiment(SettlingCheckMixin, Experiment):
         else:
             self.log(f"{label}: {len(measured)} points, fit unavailable")
 
-        return (row, record, dataset, clamp[1])
+        return (row, record, dataset, clamp[1], curve[1])
 
     def _report(self, text):
         """Update the progress line from a background thread."""
@@ -1379,12 +1391,13 @@ class IVSweepExperiment(SettlingCheckMixin, Experiment):
         # The sweeps were on the plot as the run in flight; from here
         # they are drawn as the stored runs they now are.
         end_live(self, redraw=False)
-        for row, record, dataset, _ in built:
+        for row, record, dataset, *_ in built:
             item = self.tree.insert("", "end", text="☐", values=row)
             self.run_store.add(item, record)
             self._datasets[item] = dataset
         self.refresh_plot()
-        self.warn_clamped([message for *_, message in built])
+        self.warn_clamped([clamped for _, _, _, clamped, _ in built])
+        self.warn_curved([curved for *_, curved in built])
         notes, self._regulation_messages = self._regulation_messages, []
         self.warn_regulation(notes)
 

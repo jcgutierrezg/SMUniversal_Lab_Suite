@@ -24,6 +24,7 @@ import time
 from tkinter import TclError, messagebox, ttk
 
 from smuniversal_lab_suite.core.clamping import detect_clamping
+from smuniversal_lab_suite.core.curvature import measure as measure_curvature
 from smuniversal_lab_suite.core.event_log import build_event, sample_identity
 from smuniversal_lab_suite.core.gui import equations as equations_window
 from smuniversal_lab_suite.core.gui import high_voltage
@@ -743,6 +744,56 @@ class Experiment:
             + "\n\nValues from those readings describe the limit, not "
               "the sample. The run is kept and saved with "
               "compliance_suspected = yes.")
+
+    # ---- curvature ----------------------------------------------------
+    #
+    # Beside the straight-line fit, on the tabs that fit one: IV sweep
+    # with its fit ticked, Van der Pauw and Hall. The rule and its two
+    # thresholds live in `core/curvature.py`. Like clamping, it is
+    # checked before the run commits, recorded on the run, and told to
+    # the operator once the run is in the table.
+
+    #: The columns a checked run carries; empty when it could not be
+    #: judged, or was not fitted.
+    CURVATURE_COLUMNS = ("fit_curvature", "curvature_suspected")
+
+    def check_curvature(self, label, swept, measured, clamped="no"):
+        """Check one fitted sweep's shape. Background thread.
+
+        Returns `(columns, message)`: the two `CURVATURE_COLUMNS` for the
+        run's metadata, and the line for the warning dialog, empty when
+        nothing was found. A run already flagged as clamped is recorded
+        but not warned about: the limit explains its bend, and the
+        compliance warning has said so.
+        """
+        result = measure_curvature(swept, measured)
+        if result is None:
+            return dict.fromkeys(self.CURVATURE_COLUMNS, ""), ""
+        columns = {"fit_curvature": result.bow,
+                   "curvature_suspected": "yes" if result.suspected
+                   else "no"}
+        if not result.suspected or clamped == "yes":
+            return columns, ""
+        message = f"{label}: {result.describe()}"
+        self.app.ui(self.log, f"WARNING: curved sweep - {message}")
+        return columns, message
+
+    def warn_curved(self, messages):
+        """Tell the operator which kept sweeps were curved. Main
+        thread. One dialog however many runs it covers."""
+        messages = [m for m in messages if m]
+        if not messages:
+            return
+        messagebox.showwarning(
+            "Curved sweep",
+            "These sweeps bow away from the straight line they were "
+            "fitted with:\n\n"
+            + "\n".join(f"- {m}" for m in messages)
+            + "\n\nA Delay too short for the sample bends a sweep - "
+              "Settling... beside the Delay box measures the wait it "
+              "needs. Contacts that are not ohmic, or heating, bend one "
+              "too. The run is kept and saved with curvature_suspected "
+              "= yes; its resistance is the slope of a curve.")
 
     def warn_regulation(self, messages):
         """Tell the operator which kept sweeps did not reach what they

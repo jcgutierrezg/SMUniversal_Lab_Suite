@@ -88,6 +88,10 @@ of the same sample and position record it. See
 [IV sweep](iv-sweep.md#choosing-the-delay-the-settling-check) for what
 it does.
 
+**A curved run is flagged**, as on [Van der Pauw](van-der-pauw.md):
+`fit_curvature` and `curvature_suspected` on every run, and a warning
+when the sweep bows 2 % or more from its line.
+
 **B starts at 0.487597 T**, the lab magnet's field.
 
 **The tab has a plot**, like Van der Pauw's: the newest run and each ticked

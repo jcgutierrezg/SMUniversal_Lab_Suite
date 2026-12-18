@@ -127,6 +127,15 @@ sample and position only (`settling_tau_s`, `settling_delay_s`,
 flags mean are on the [IV sweep](iv-sweep.md#choosing-the-delay-the-settling-check)
 page; the check is the same on both.
 
+**A curved run is flagged.** Each run's readings are checked for a bow
+away from their fitted line (`core/curvature.py`): 2 % of the line's
+span or more, and real rather than noise. The run is kept, recorded with
+`curvature_suspected = yes` and its `fit_curvature`, and a dialog names
+it and the likely causes - a Delay or Start delay too short for the
+sample, contacts that are not ohmic, heating. See
+[IV sweep](iv-sweep.md#choosing-the-delay-the-settling-check) for the
+measure. A clamped run is not warned about twice.
+
 **Equations...** beside Calculate shows the two formulas this tab uses,
 with their symbols and units named, and - once a calculation is fresh -
 the same formulas with your own numbers in them. The numbers disappear

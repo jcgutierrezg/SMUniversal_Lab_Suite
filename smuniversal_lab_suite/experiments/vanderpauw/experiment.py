@@ -363,9 +363,12 @@ class VanDerPauwExperiment(FourContactExperiment):
             # At-limit only: a flat sweep is this experiment's normal
             # shape on a low-resistance film. See core/clamping.py.
             plateau=False)
+        curve_columns, curve_message = self.run_curvature(
+            run, f"{params.sample_label} {params.position_label}", clamped)
 
         run.checkpoint("commit")
         run.set_metadata(
+            **curve_columns,
             position=params.position,
             start_A=params.start_a,
             stop_A=params.stop_a,
@@ -407,7 +410,8 @@ class VanDerPauwExperiment(FourContactExperiment):
         record = Run(sample=params.sample.slug, metadata=metadata,
                      readings=list(run.readings))
         run.commit(record, lambda committed: self.app.ui(
-            self._record_run, row, committed, clamp_message))
+            self._record_run, row, committed, clamp_message,
+            curve_message))
 
     @staticmethod
     def _fit_run(readings):
@@ -561,7 +565,7 @@ class VanDerPauwExperiment(FourContactExperiment):
                 continue          # no stage connected for that run
         return tuple(temps)
 
-    def _record_run(self, row, run, clamp_message=""):
+    def _record_run(self, row, run, clamp_message="", curve_message=""):
         """Add a finished run to the table and the store together.
 
         Both keyed on the Treeview item id, so a row and its raw data
@@ -573,6 +577,7 @@ class VanDerPauwExperiment(FourContactExperiment):
         self.run_store.add(item, run)
         self.refresh_plot()
         self.warn_clamped([clamp_message])
+        self.warn_curved([curve_message])
 
     def copy_over(self):
         """Copy the ticked A and B rows' R(ave) into the calculation.

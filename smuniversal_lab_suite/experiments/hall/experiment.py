@@ -432,8 +432,11 @@ class HallExperiment(FourContactExperiment):
             # At-limit only: a flat sweep is this experiment's normal
             # shape on a low-resistance film. See core/clamping.py.
             plateau=False)
+        curve_columns, curve_message = self.run_curvature(
+            run, f"{params.sample_label} {params.combination}", clamped)
 
         run.set_metadata(
+            **curve_columns,
             position=params.position,
             b_polarity=params.field_sign,
             start_A=params.start_a,
@@ -467,9 +470,10 @@ class HallExperiment(FourContactExperiment):
         record = Run(sample=params.sample.slug, metadata=metadata,
                      readings=list(run.readings))
         run.commit(record, lambda committed: self.app.ui(
-            self._record_run, row, committed, clamp_message))
+            self._record_run, row, committed, clamp_message,
+            curve_message))
 
-    def _record_run(self, row, run, clamp_message=""):
+    def _record_run(self, row, run, clamp_message="", curve_message=""):
         """Add a finished run to the table and the store together, keyed
         on the Treeview item id so the two can't drift apart."""
         # Drawn from here on as the stored run it now is.
@@ -478,6 +482,7 @@ class HallExperiment(FourContactExperiment):
         self.run_store.add(item, run)
         self.refresh_plot()
         self.warn_clamped([clamp_message])
+        self.warn_curved([curve_message])
 
     def calculated_fields(self):
         """Hall results plus the inputs they depend on, for the saved

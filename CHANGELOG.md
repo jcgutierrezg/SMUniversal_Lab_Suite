@@ -41,6 +41,21 @@ The work up to Wave 7 was organised as numbered waves adopting one code
 review. That adoption ended with Wave 7; the numbering continues from
 Wave 8 as a plain sequence number for a unit of work.
 
+## 1.3.1 - A curved sweep is flagged
+
+*2026-12-18*
+
+- **IV sweep (with Linear fit ticked), Van der Pauw and Hall check each
+  run's shape** beside its straight-line fit. A parabola is fitted
+  alongside the line, and a run whose bow - the largest gap between the
+  two, as a fraction of the line's span - is 2 % or more, and real
+  rather than noise (the square term five standard errors from zero), is
+  warned about once it is in the table. A Delay too short for the sample
+  bends a sweep, and the warning points to Settling...; contacts that are
+  not ohmic, or heating, bend one too. The run is kept. A run already
+  flagged as clamped is not warned about twice.
+- Runs record `fit_curvature` and `curvature_suspected`. File schema 6.
+
 ## 1.3.0 - Measure how long a sample takes to settle
 
 *2026-12-18*

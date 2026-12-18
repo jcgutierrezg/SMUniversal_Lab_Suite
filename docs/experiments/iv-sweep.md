@@ -214,6 +214,27 @@ file says what its Delay was chosen from.
 The arithmetic is `core/settling.py`; the check is
 `experiments/settling_check.py`, shared with Van der Pauw and Hall.
 
+**A curved sweep is flagged.** With Linear fit ticked, a parabola is
+fitted beside each sweep's line (`core/curvature.py`). A sweep whose bow
+- the largest gap between the two, as a fraction of the line's span - is
+2 % or more, with the square term at least five standard errors from
+zero so that noise alone never trips it, is warned about once the run
+is in the table, and kept. A Delay too short for the sample is one cause
+and **Settling...** the remedy; contacts that are not ohmic, and
+heating, are the others, and the check cannot tell them apart. Only an
+even bend is measured: an S-shaped curve is not. Runs record
+`fit_curvature` and `curvature_suspected`, both empty with the fit
+unticked, when the sample is not expected to be ohmic.
+
+A steady sweep through a sample that simply lags its source - one R and
+one C - is mostly *shifted* rather than bent: each point falls short of
+its level by about the same amount, which moves the intercept and leaves
+the slope. What bends it is the start, the step from zero to Start still
+settling when the first points are read. A Delay of several tau settles
+both, so a sweep still curved at the Delay **Settling...** suggests
+points away from settling: at the contacts, at heating, or at a sample
+whose relaxation is slower than one exponential.
+
 ## Working with the results
 
 Each sweep is one row in the results table and one dataset in the plot. Tick

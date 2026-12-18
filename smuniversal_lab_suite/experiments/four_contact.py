@@ -299,6 +299,15 @@ class FourContactExperiment(SettlingCheckMixin, Experiment):
         # from here a cancellation has something to discard.
         run.start()
 
+    def run_curvature(self, run, label, clamped):
+        """`check_curvature` on a run's own readings - measured voltage
+        against measured current, the points its line is fitted to.
+        Background thread. Every four-contact run is fitted as a line,
+        so every one is checked."""
+        currents, voltages = vi_points(run.readings)
+        return self.check_curvature(label, currents, voltages,
+                                    clamped=clamped)
+
     # ---- the settling check (see experiments/settling_check.py) ----
     def settling_request(self):
         """Step to whichever end of the sweep is further from zero,
