@@ -485,6 +485,28 @@ class BaseInstrument(ABC):
         with sweep.lock:
             return len(sweep.measured)
 
+    def sweep_snapshot(self):
+        """The sweep's points so far, as `(sourced, measured)` copies,
+        or None when this sweep cannot be read before it finishes.
+
+        For the live plot, and nothing else: the readings a run keeps
+        still come from `read_sweep()` once the worker has stopped. The
+        copies are taken under the sweep's lock, so the caller holds
+        lists the worker never touches again.
+
+        None for a hardware sweep. The points are in the instrument's
+        buffer until the sweep ends, and a driver that keeps the
+        software path's `_sw` from an earlier sweep would otherwise
+        hand back that sweep's points as this one's.
+        """
+        if self.sweep_kind() != "software":
+            return None
+        sweep = getattr(self, "_sw", None)
+        if sweep is None:
+            return [], []
+        with sweep.lock:
+            return list(sweep.sourced), list(sweep.measured)
+
     def read_sweep(self, points):
         """Collect a finished sweep.
 

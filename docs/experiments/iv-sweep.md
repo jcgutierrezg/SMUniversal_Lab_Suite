@@ -146,7 +146,18 @@ them land in the CSV.
 ## Working with the results
 
 Each sweep is one row in the results table and one dataset in the plot. Tick
-rows and press **Copy ticked → Plot** to overlay them. That is the same
+rows and press **Copy ticked → Plot** to overlay them; the newest sweep is
+always drawn beside the ticked ones, so a sweep that has just finished never
+waits behind them.
+
+**A sweep is drawn as it is taken**, its legend entry marked *(running)*,
+from the points the software sweep has stepped so far. A sweep that bends -
+the sign of a Delay too short for a high-resistance sample - or runs into
+compliance shows it within a few points, and Stop is there before the end.
+With repeats, each finished sweep stays on the plot while the next is taken.
+The fit line is drawn when the run commits. A hardware sweep (the miniSMU
+sourcing voltage) keeps its points in the instrument until it ends, so it is
+drawn then, as before. That is the same
 button the other experiments label **Copy ticked → Calc**: a sweep's fit is
 per-sweep, so there is no cross-run calculation to copy into, and the plot is
 where ticked runs go instead.

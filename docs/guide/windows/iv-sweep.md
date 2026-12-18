@@ -156,7 +156,7 @@ Besides the controls below, it has the ones every window has - see [Results](eve
 | Control | What it does |
 |---|---|
 | **Results table** | One row per completed sweep, held in memory until you save. Tick rows to narrow the plot to them; R and R-squared are the fitted line's, so a low R-squared means the fit, not necessarily the sample, is the problem. |
-| **Copy ticked → Plot** | Draw the ticked sweeps on the plot together. With nothing ticked the plot shows the newest sweep. |
+| **Copy ticked → Plot** | Draw the ticked sweeps on the plot together, beside the newest sweep, which is always shown. |
 | **Equations...** | Show the straight-line fit this tab computes, its symbols, and - once a sweep has been fitted - the same formula with that sweep's numbers. |
 <!-- /generated:controls -->
 

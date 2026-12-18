@@ -82,8 +82,9 @@ Van der Pauw runs are the reference.
 
 **B starts at 0.487597 T**, the lab magnet's field.
 
-**The tab has a plot**, like Van der Pauw's: each ticked run's sweep with
-its line, under Run and Stop.
+**The tab has a plot**, like Van der Pauw's: the newest run and each ticked
+run's sweep with its line, under Run and Stop, and the run in progress drawn
+point by point.
 
 **The sweep is typed**, Start and Stop, as on Van der Pauw. It was an
 editable dropdown that, when it could not read what was typed, quietly

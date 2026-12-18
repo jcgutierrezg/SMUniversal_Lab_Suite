@@ -41,6 +41,28 @@ The work up to Wave 7 was organised as numbered waves adopting one code
 review. That adoption ended with Wave 7; the numbering continues from
 Wave 8 as a plain sequence number for a unit of work.
 
+## 1.2.13 - The plot follows a run as it is taken
+
+*2026-12-18*
+
+- **IV sweep, Van der Pauw, Hall and 4PP draw each run while it is being
+  taken**, marked *(running)* in the legend, up to four redraws a second.
+  A sweep that bends because the Delay is too short for a high-resistance
+  sample, or that runs into compliance, shows it within a few points and
+  can be stopped. The fit is drawn when the run commits; a run that is
+  stopped or fails leaves nothing on the plot. With IV repeats or periodic
+  cycles, finished sweeps stay on the plot while the next is taken. A
+  hardware sweep (the miniSMU sourcing voltage) is still drawn at its end.
+- **The newest run is always plotted**, beside any ticked rows, in every
+  tab including Fixed source. Before, with earlier rows ticked, a run that
+  had just finished stayed off the plot until they were unticked. With
+  Overlap runs unticked the plot shows the newest run alone - during a
+  run, the one being taken.
+- `BaseInstrument.sweep_snapshot()` returns a software sweep's points so
+  far, as copies, for the live plot; None for a hardware sweep. It changes
+  nothing a sweep does, but it is code in `base_instrument.py`, so **every
+  instrument now owes a checkup** (`docs/open/checkup-owed.md`).
+
 ## 1.2.12 - The 4PP Delay is waited on the PC
 
 *2026-12-17*

@@ -26,7 +26,22 @@ registry and its own event loop integration; inside an existing Tk
 application that is a second thing trying to be in charge. Constructing
 Figure directly and handing it to FigureCanvasTkAgg leaves Tk in charge,
 which is what you want. The original scripts got this right too.
+
+The sweep in progress
+---------------------
+A run's readings are provisional until it commits, so the stored runs
+cannot show a sweep while it is being taken. `LiveFeed` carries the
+points so far from the worker to the plot, and `draw_datasets` draws
+them over the stored runs as `exp.live_curves`. They are a view of the
+run in flight and nothing else: they go when the run ends, committed or
+not, and the stored runs are drawn as before.
+
+Why it matters: a sweep that bends because the Delay is too short for
+the sample, or that runs into compliance, shows it within a few points,
+and the operator can press Stop instead of waiting for the end.
 """
+import threading
+import time
 import tkinter as tk
 from tkinter import ttk
 
@@ -49,6 +64,16 @@ from smuniversal_lab_suite.core.gui.theme import theme_for
 # raising this is the fastest way to fail tests/test_layout.py.
 DEFAULT_FIGSIZE = (4.5, 2.8)
 DEFAULT_DPI = 100
+
+#: The shortest gap between two redraws of a sweep in progress. Points
+#: can arrive faster than a figure can be drawn - a short Delay at a
+#: low NPLC lands several a second - and every redraw queued on the
+#: main thread is one the window must finish before it answers a
+#: click, Stop included. Four a second reads as continuous.
+LIVE_INTERVAL_S = 0.25
+
+#: Appended to a curve's legend entry while it is still being taken.
+LIVE_SUFFIX = " (running)"
 
 
 def build_plot_panel(exp, parent, figsize=DEFAULT_FIGSIZE, dpi=DEFAULT_DPI,
@@ -93,8 +118,9 @@ def build_plot_panel(exp, parent, figsize=DEFAULT_FIGSIZE, dpi=DEFAULT_DPI,
                               command=exp.refresh_plot)
     overlap.pack(side="left")
     tip(exp, overlap,
-        "Ticked: every run you have ticked in the table shares the axes. "
-        "Unticked: only the newest of them is drawn.")
+        "Ticked: the runs you have ticked in the table share the axes "
+        "with the newest run. Unticked: only the newest run is drawn - "
+        "during a run, the one being taken.")
     redraw_btn = ttk.Button(controls, text="Redraw", width=8,
                             command=exp.refresh_plot)
     redraw_btn.pack(side="left", padx=(10, 0))
@@ -120,8 +146,9 @@ def build_plot_panel(exp, parent, figsize=DEFAULT_FIGSIZE, dpi=DEFAULT_DPI,
     exp.plot_toolbar.update()
     exp.plot_toolbar.pack(side="left", fill="x")
     tip(exp, frame,
-        "The runs ticked in the table above, or the newest run when "
-        "none is ticked. The toolbar zooms and pans, and saves the "
+        "The newest run and any runs ticked in the table above, with "
+        "a run in progress drawn as it goes. The toolbar zooms and "
+        "pans, and saves the "
         "figure as an image - the data itself is saved from the table.")
 
     # The figure itself is on paper in both modes, so a switch leaves
@@ -172,7 +199,15 @@ def draw_datasets(exp, datasets, xlabel="Voltage [V]", ylabel="Current [A]",
     theme_module.style_figure(exp.plot_fig)
     theme_module.style_axes(ax)
 
-    if not datasets:
+    # The run in flight, if there is one. With Overlap runs unticked
+    # only the newest curve is drawn, and the newest is the one being
+    # taken, so the stored runs step aside until it ends.
+    live = _visible_live(exp)
+    if live and not _overlapping(exp):
+        datasets = []
+    exp._live_lines = []
+
+    if not datasets and not live:
         ax.set(title=exp.plot_title_var.get(), xlabel=xlabel, ylabel=ylabel)
         ax.text(0.5, 0.5, "No runs yet", transform=ax.transAxes,
                 ha="center", va="center", color=theme_module.FIGURE_NOTE,
@@ -200,6 +235,13 @@ def draw_datasets(exp, datasets, xlabel="Voltage [V]", ylabel="Current [A]",
                         color=theme_module.FIGURE_FIT, linewidth=1,
                         label="Fit line")
 
+        # No fit through a curve still being taken: the line would move
+        # with every point, and the run's own fit arrives when it ends.
+        for label, x, y in live:
+            line, = ax.plot(x, y, "o", markersize=3,
+                            label=f"{label}{LIVE_SUFFIX}")
+            exp._live_lines.append(line)
+
         ax.set(title=exp.plot_title_var.get(), xlabel=xlabel, ylabel=ylabel)
         # A line per curve crosses the whole axes, so a fixed corner is
         # usually on top of one of them.
@@ -214,6 +256,137 @@ def draw_datasets(exp, datasets, xlabel="Voltage [V]", ylabel="Current [A]",
     except Exception:
         pass
     exp.plot_canvas.draw_idle()
+
+
+def rows_to_plot(exp, rows):
+    """Which of `rows` the plot draws, in table order.
+
+    `rows` is every results-table row with something to draw, in the
+    order the table shows them. The plot takes the ticked ones **and
+    the newest**, whether or not it is ticked. With Overlap runs
+    unticked it takes only the newest.
+
+    The newest is never left off. Ticking narrowed the plot to the
+    ticked rows alone until 1.2.13, so with older rows ticked a run
+    that had just finished did not appear until they were unticked -
+    and a run that finishes and draws nothing reads as a run that
+    failed. Ticking now adds runs to compare with the newest; it does
+    not hide it.
+    """
+    rows = list(rows)
+    if not rows:
+        return []
+    if not _overlapping(exp):
+        return rows[-1:]
+    ticked = set(exp.ticked_items())
+    newest = rows[-1]
+    return [row for row in rows if row in ticked or row == newest]
+
+
+def _overlapping(exp):
+    """Whether the Overlap runs box is ticked; True before it exists."""
+    var = getattr(exp, "plot_overlap_var", None)
+    return True if var is None else bool(var.get())
+
+
+def _visible_live(exp):
+    """The curves of the run in flight that the plot shows: all of
+    them with Overlap runs ticked, the newest otherwise."""
+    live = list(getattr(exp, "live_curves", None) or [])
+    return live if _overlapping(exp) else live[-1:]
+
+
+def show_live(exp, curves):
+    """Draw the run in flight. Main thread - `LiveFeed` queues it.
+
+    `curves` is a list of `(label, x, y)`, copies the worker no longer
+    touches. When the same curves are already on the axes only their
+    points move, which is cheap enough to do four times a second;
+    otherwise - the first points, a new sweep in the run, or anything
+    that redrew the axes since - the experiment redraws in full, and
+    `draw_datasets` puts the curves back on top of the stored runs.
+    """
+    if not hasattr(exp, "plot_ax"):
+        return
+    exp.live_curves = [(label, list(x), list(y)) for label, x, y in curves]
+    visible = _visible_live(exp)
+    lines = getattr(exp, "_live_lines", None) or []
+    same = (len(lines) == len(visible) and all(
+        line.axes is exp.plot_ax
+        and line.get_label() == f"{label}{LIVE_SUFFIX}"
+        for line, (label, _x, _y) in zip(lines, visible)))
+    if not same:
+        exp.refresh_plot()
+        return
+    for line, (_label, x, y) in zip(lines, visible):
+        line.set_data(x, y)
+    exp.plot_ax.relim()
+    exp.plot_ax.autoscale_view()
+    exp.plot_canvas.draw_idle()
+
+
+def end_live(exp, redraw=True):
+    """Drop the run in flight from the plot. Main thread, safe to call
+    when nothing is live.
+
+    A run that commits calls this with `redraw=False` just before it
+    redraws from the stored runs, so its curve is not drawn twice; every
+    run calls it again on its way back to idle, which is what clears the
+    curve of a run that was stopped or failed.
+    """
+    had = bool(getattr(exp, "live_curves", None))
+    exp.live_curves = []
+    if redraw and had and hasattr(exp, "plot_ax"):
+        exp.refresh_plot()
+
+
+class LiveFeed:
+    """Hands a run's points to the plot as they are taken.
+
+    Made and used on the run's worker thread; everything it draws goes
+    through `app.ui`, as copies. One per run:
+
+        feed = LiveFeed(self)
+        feed.update("PosA", currents, voltages)   # after each point
+        feed.finish("PosA", currents, voltages)   # sweep complete
+
+    `update` is throttled to `LIVE_INTERVAL_S`, so it can be called
+    after every point without flooding the main thread. A finished
+    sweep stays on the plot while the rest of the run is taken - an IV
+    run with repeats shows each sweep beside the next - and every curve
+    goes when the run ends (`end_live`).
+    """
+
+    def __init__(self, exp, interval_s=None, clock=time.monotonic):
+        self._exp = exp
+        # Read when the feed is made rather than bound as a default, so
+        # a test can lower the module's interval and see every point.
+        self._interval_s = (LIVE_INTERVAL_S if interval_s is None
+                            else interval_s)
+        self._clock = clock
+        self._last = None
+        self._done = []
+        self._lock = threading.Lock()
+
+    def update(self, label, x, y):
+        """The sweep `label` so far. Drawn unless the last draw was
+        under `interval_s` ago."""
+        now = self._clock()
+        with self._lock:
+            if self._last is not None and now - self._last < self._interval_s:
+                return
+            self._last = now
+            curves = self._done + [(label, list(x), list(y))]
+        self._exp.app.ui(show_live, self._exp, curves)
+
+    def finish(self, label, x, y):
+        """The sweep `label` is complete: draw all of it now, whatever
+        the throttle says, and keep it for the rest of the run."""
+        with self._lock:
+            self._done.append((label, list(x), list(y)))
+            self._last = self._clock()
+            curves = list(self._done)
+        self._exp.app.ui(show_live, self._exp, curves)
 
 
 def _ohms(resistance):

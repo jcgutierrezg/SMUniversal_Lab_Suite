@@ -55,8 +55,11 @@ from smuniversal_lab_suite.core.calculation import (
 from smuniversal_lab_suite.core.gui import theme
 from smuniversal_lab_suite.core.gui.equations import number
 from smuniversal_lab_suite.core.gui.plot_panel import (
+    LiveFeed,
     build_plot_panel,
     draw_datasets,
+    end_live,
+    rows_to_plot,
 )
 from smuniversal_lab_suite.core.gui.run_controls import build_run_controls
 from smuniversal_lab_suite.core.gui.widgets import apply_compliance
@@ -537,9 +540,13 @@ class Ossila4PPExperiment(Experiment):
 
     def _sweep(self, run, smu, params, raw=None):
         """Walk the current list. Returns three parallel lists, and
-        appends every raw (level, voltage) reading to `raw`."""
+        appends every raw (level, voltage) reading to `raw`.
+
+        Each current's voltage - after reversal averaging, as the fit
+        takes it - is drawn on the plot as it lands."""
         currents, voltages, offsets = [], [], []
         total = params.points_n
+        feed = LiveFeed(self)
 
         # Held on the host, as the Delay is: `run.sleep` is one Stop can
         # cut short. The first level is the first of the first current's
@@ -574,7 +581,9 @@ class Ossila4PPExperiment(Experiment):
             currents.append(current)
             voltages.append(voltage)
             offsets.append(offset)
+            feed.update(params.dataset, currents, voltages)
 
+        feed.finish(params.dataset, currents, voltages)
         return currents, voltages, offsets
 
     def _fit_and_commit(self, run, params, currents, voltages, offsets,
@@ -795,6 +804,8 @@ class Ossila4PPExperiment(Experiment):
     def _record_run(self, record, params, slope, r_squared, derived,
                     fit_currents, fit_voltages, intercept, clamp_message=""):
         """Insert the row, store the run, refresh the plot. Main thread."""
+        # Drawn from here on as the stored run it now is.
+        end_live(self, redraw=False)
         label = params.dataset
         item = self.tree.insert(
             "", "end", text="☐",
@@ -1207,27 +1218,21 @@ class Ossila4PPExperiment(Experiment):
 
     # ---- plot ----
     def refresh_plot(self):
-        """Redraw the axes from the ticked rows. Main thread only.
+        """Redraw the axes from the ticked rows and the newest one.
+        Main thread only.
 
-        Ticked rows narrow the plot rather than gate it: with nothing
-        ticked the most recent run is drawn anyway, because a run that
-        finishes and leaves the axes blank looks like a failure. The
-        overlap toggle then decides whether several ticked runs share
-        the axes or only the newest is shown.
+        The newest run is always drawn and ticking adds runs beside it;
+        see `rows_to_plot`. The overlap toggle decides whether they
+        share the axes or only the newest is shown.
         """
         if not hasattr(self, "plot_ax"):
             return
 
         datasets = []
         if hasattr(self, "tree"):
-            ticked = [i for i in self.ticked_items() if i in self._datasets]
-            if not ticked:
-                rows = [i for i in self.tree.get_children()
-                        if i in self._datasets]
-                ticked = rows[-1:]
-            datasets = [self._datasets[i] for i in ticked]
-            if not self.plot_overlap_var.get() and datasets:
-                datasets = datasets[-1:]
+            rows = [i for i in self.tree.get_children()
+                    if i in self._datasets]
+            datasets = [self._datasets[i] for i in rows_to_plot(self, rows)]
 
         draw_datasets(self, datasets,
                       xlabel="Current [A]", ylabel="Voltage [V]",

@@ -56,6 +56,7 @@ from smuniversal_lab_suite.core.calculation import (
 from smuniversal_lab_suite.core.gui import theme
 from smuniversal_lab_suite.core.gui.corner_diagram import paint_corner_roles
 from smuniversal_lab_suite.core.gui.equations import number
+from smuniversal_lab_suite.core.gui.plot_panel import end_live
 from smuniversal_lab_suite.core.gui.run_controls import build_run_controls
 from smuniversal_lab_suite.core.gui.widgets import (
     parse_nplc,
@@ -471,6 +472,8 @@ class HallExperiment(FourContactExperiment):
     def _record_run(self, row, run, clamp_message=""):
         """Add a finished run to the table and the store together, keyed
         on the Treeview item id so the two can't drift apart."""
+        # Drawn from here on as the stored run it now is.
+        end_live(self, redraw=False)
         item = self.tree.insert("", "end", text="☐", values=row)
         self.run_store.add(item, run)
         self.refresh_plot()

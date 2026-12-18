@@ -36,6 +36,7 @@ from smuniversal_lab_suite.core.calculation import (
 from smuniversal_lab_suite.core.gui import theme
 from smuniversal_lab_suite.core.gui.corner_diagram import paint_corner_roles
 from smuniversal_lab_suite.core.gui.equations import number
+from smuniversal_lab_suite.core.gui.plot_panel import end_live
 from smuniversal_lab_suite.core.gui.run_controls import build_run_controls
 from smuniversal_lab_suite.core.gui.widgets import (
     parse_nplc,
@@ -566,6 +567,8 @@ class VanDerPauwExperiment(FourContactExperiment):
         Both keyed on the Treeview item id, so a row and its raw data
         can't drift apart - deleting one deletes the other.
         """
+        # Drawn from here on as the stored run it now is.
+        end_live(self, redraw=False)
         item = self.tree.insert("", "end", text="☐", values=row)
         self.run_store.add(item, run)
         self.refresh_plot()

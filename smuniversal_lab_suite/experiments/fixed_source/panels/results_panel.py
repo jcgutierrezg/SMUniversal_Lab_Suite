@@ -60,7 +60,7 @@ def build_results_panel(exp, parent):
     ttk.Button(buttons, text="Clear all",
                command=exp.clear_output).pack(side="left")
     results_help(exp, frame, buttons,
-                 "Draw the ticked runs on the plot together. With "
-                 "nothing ticked the plot shows the newest run.")
+                 "Draw the ticked runs on the plot together, beside "
+                 "the newest run, which is always shown.")
 
     return frame

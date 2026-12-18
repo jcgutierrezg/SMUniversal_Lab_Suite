@@ -43,7 +43,10 @@ import time
 from tkinter import messagebox
 
 from smuniversal_lab_suite.core.gui import theme
-from smuniversal_lab_suite.core.gui.plot_panel import build_plot_panel
+from smuniversal_lab_suite.core.gui.plot_panel import (
+    build_plot_panel,
+    rows_to_plot,
+)
 from smuniversal_lab_suite.core.gui.widgets import (
     apply_compliance,
     apply_high_z,
@@ -928,18 +931,10 @@ class FixedSourceExperiment(Experiment):
         if self._live is not None:
             traces = [self._live]
         elif hasattr(self, "tree"):
-            ticked = [i for i in self.ticked_items() if i in self._traces]
-            if not ticked:
-                # Nothing ticked shows the newest run: a run that
-                # finished and left the axes empty reads as a failure.
-                # Ticking narrows the plot; it is not a precondition for
-                # seeing anything.
-                rows = [i for i in self.tree.get_children()
-                        if i in self._traces]
-                ticked = rows[-1:]
-            traces = [self._traces[i] for i in ticked]
-            if not self.plot_overlap_var.get() and traces:
-                traces = traces[-1:]
+            # The ticked runs and the newest one - see `rows_to_plot`.
+            rows = [i for i in self.tree.get_children()
+                    if i in self._traces]
+            traces = [self._traces[i] for i in rows_to_plot(self, rows)]
         else:
             traces = []
 

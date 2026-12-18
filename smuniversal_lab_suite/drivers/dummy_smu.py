@@ -269,6 +269,14 @@ class DummySMU(BaseSMU):
         elapsed = _time.monotonic() - self._sweep_started
         return min(self._sweep_points, int(elapsed / self._sweep_delay))
 
+    def sweep_snapshot(self):
+        """The simulated points 'completed' so far - the whole sweep is
+        computed up front, so this is a prefix of it. Lets demo mode
+        show the live plot a real software sweep gives."""
+        n = self.sweep_points_ready()
+        return (list(getattr(self, "_sweep_sourced", [])[:n]),
+                list(getattr(self, "_sweep_measured", [])[:n]))
+
     def read_sweep(self, points):
         """Hand back the simulated sweep."""
         n = min(int(points), getattr(self, "_sweep_points", 0))

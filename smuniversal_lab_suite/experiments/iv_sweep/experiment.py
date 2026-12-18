@@ -34,8 +34,11 @@ from tkinter import messagebox
 
 from smuniversal_lab_suite.core.gui.equations import number
 from smuniversal_lab_suite.core.gui.plot_panel import (
+    LiveFeed,
     build_plot_panel,
     draw_datasets,
+    end_live,
+    rows_to_plot,
 )
 from smuniversal_lab_suite.core.gui.run_controls import build_run_controls
 from smuniversal_lab_suite.core.gui.widgets import (
@@ -696,6 +699,7 @@ class IVSweepExperiment(Experiment):
             run.enter(self.app.claim_instrument("source", run.run_id))
             smu = self.instrument("source")
             self.app.ui(self._enter_run_ui)
+            feed = LiveFeed(self)
 
             # Declared up front so the completion gate compares against
             # what was asked for rather than against whatever arrived.
@@ -722,7 +726,8 @@ class IVSweepExperiment(Experiment):
                     if index == 0:
                         run.start()
                     sweeps.append(
-                        self._one_sweep(run, smu, params, label))
+                        self._one_sweep(run, smu, params, label,
+                                        feed=feed))
                     self._de_energise(smu)
             finally:
                 report = run.confirm_shutdown(smu, log=self.log)
@@ -763,6 +768,7 @@ class IVSweepExperiment(Experiment):
             run.enter(self.app.claim_instrument("source", run.run_id))
             smu = self.instrument("source")
             self.app.ui(self._enter_run_ui)
+            feed = LiveFeed(self)
 
             run.expect(cycles * params["repeats"] * params["points"])
             run.set_metadata(
@@ -827,6 +833,7 @@ class IVSweepExperiment(Experiment):
                             label = f"{params['dataset']} ({cycle + 1})"
                         sweeps.append(
                             self._one_sweep(run, smu, params, label,
+                                            feed=feed,
                                             cycle=cycle + 1,
                                             bias_gap_s=gap))
 
@@ -965,8 +972,11 @@ class IVSweepExperiment(Experiment):
         run.commit(rows, lambda built: self.app.ui(self._record_sweeps, built))
 
     def _one_sweep(self, run, smu, params, label, cycle=None,
-                   bias_gap_s=None):
+                   bias_gap_s=None, feed=None):
         """Sweep, collect, fit. Background thread.
+
+        `feed`, the run's `LiveFeed`, draws the sweep while it is being
+        taken and keeps it on the plot once it is complete.
 
         Configuration and the output-on transition have already
         happened - see `_prepare` and house rule 12. This method never
@@ -1032,7 +1042,7 @@ class IVSweepExperiment(Experiment):
                        "levels and readings are unaffected.")
         try:
             collected = self._await_sweep(run, smu, points,
-                                          params["delay"], label)
+                                          params["delay"], label, feed)
             # The poll loop can exit on its own terms - a complete
             # sweep, a short one, a timeout - so a cancellation that
             # arrived during the last poll would otherwise be noticed
@@ -1101,12 +1111,14 @@ class IVSweepExperiment(Experiment):
         # Readings go onto the run, not into the store. They are
         # provisional until the whole sequence commits.
         run.extend_readings(measured)
+        if feed is not None:
+            feed.finish(label, sourced, measured)
 
         return self._finish_sweep(run, params, label, sourced, measured,
                                   slope, intercept, r_squared, resistance,
                                   cycle, bias_gap_s, clamp)
 
-    def _await_sweep(self, run, smu, points, delay_s, label):
+    def _await_sweep(self, run, smu, points, delay_s, label, feed=None):
         """Wait for the sweep by asking the instrument how many points
         it has, rather than sleeping a guessed duration.
 
@@ -1131,6 +1143,10 @@ class IVSweepExperiment(Experiment):
         The timeout is a backstop against an instrument that stalls, not
         a duration estimate; it is deliberately several times the
         nominal sweep length.
+
+        Each poll also hands the points so far to `feed`, the live plot,
+        when the driver can say what they are - a software sweep can, a
+        hardware sweep's points stay in the instrument until it ends.
         """
         nominal = points * max(delay_s, 0.0)
         timeout = max(nominal * SWEEP_TIMEOUT_FACTOR, SWEEP_TIMEOUT_FLOOR_S)
@@ -1154,6 +1170,10 @@ class IVSweepExperiment(Experiment):
             # points only when they land on the run at its end.
             run.in_flight = max(0, min(ready, points))
             self._report(f"{label}: {ready}/{points} points")
+            if feed is not None and ready > 0:
+                snapshot = smu.sweep_snapshot()
+                if snapshot is not None:
+                    feed.update(label, *snapshot)
 
             if ready >= points:
                 break
@@ -1324,6 +1344,9 @@ class IVSweepExperiment(Experiment):
 
         Called once per run, from the commit gate, on the UI thread.
         """
+        # The sweeps were on the plot as the run in flight; from here
+        # they are drawn as the stored runs they now are.
+        end_live(self, redraw=False)
         for row, record, dataset, _ in built:
             item = self.tree.insert("", "end", text="☐", values=row)
             self.run_store.add(item, record)
@@ -1354,24 +1377,16 @@ class IVSweepExperiment(Experiment):
         self.refresh_plot()
 
     def refresh_plot(self):
-        """Redraw the axes from the ticked rows. Main thread only."""
+        """Redraw the axes from the ticked rows and the newest one.
+        Main thread only."""
         if not hasattr(self, "plot_ax"):
             return
 
-        # Ticked rows are what gets plotted. With nothing ticked the most
-        # recent sweep is shown anyway - a run that finished and left the
-        # axes empty looks like a failure, and the original always drew
-        # the newest curve. Ticking is therefore a way to *narrow* the
-        # plot, not a precondition for seeing anything.
+        # The ticked sweeps and the newest one - see `rows_to_plot`.
         if hasattr(self, "tree"):
-            ticked = [i for i in self.ticked_items() if i in self._datasets]
-            if not ticked:
-                rows = [i for i in self.tree.get_children()
-                        if i in self._datasets]
-                ticked = rows[-1:]
-            datasets = [self._datasets[i] for i in ticked]
-            if not self.plot_overlap_var.get() and datasets:
-                datasets = datasets[-1:]
+            rows = [i for i in self.tree.get_children()
+                    if i in self._datasets]
+            datasets = [self._datasets[i] for i in rows_to_plot(self, rows)]
         else:
             datasets = []
 

@@ -58,8 +58,8 @@ def build_results_panel(exp, parent):
     ttk.Button(buttons, text="Clear all",
                command=exp.clear_output).pack(side="left")
     results_help(exp, frame, buttons,
-                 "Draw the ticked sweeps on the plot together. With "
-                 "nothing ticked the plot shows the newest sweep.")
+                 "Draw the ticked sweeps on the plot together, beside "
+                 "the newest sweep, which is always shown.")
     tip(exp, ttk.Button(buttons, text="Equations...",
                         command=exp.show_equations),
         "Show the straight-line fit this tab computes, its symbols, "

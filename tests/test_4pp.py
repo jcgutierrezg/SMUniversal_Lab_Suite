@@ -373,33 +373,42 @@ def test_plot_filtering(check):
     check("nothing ticked draws exactly one run", len(plotted_labels()) == 1,
           str(plotted_labels()))
 
+    # Ticking adds runs beside the newest rather than replacing it: with
+    # older runs ticked, a run that has just finished must still appear.
     exp.tree.item(rows[-3], text="☑")
-    exp.tree.item(rows[-2], text="☑")
     exp.refresh_plot()
     root.update()
-    check("two ticked with overlap on draws both",
-          len(plotted_labels()) == 2, str(plotted_labels()))
+    labels = plotted_labels()
+    check("one ticked with overlap on draws it beside the newest",
+          len(labels) == 2 and any("plot_a" in l for l in labels)
+          and any("plot_c" in l for l in labels), str(labels))
+    check("an unticked older run stays off the axes",
+          not any("plot_b" in l for l in labels), str(labels))
 
     exp.plot_overlap_var.set(False)
     exp.refresh_plot()
     root.update()
-    check("overlap off narrows to one", len(plotted_labels()) == 1,
-          str(plotted_labels()))
+    labels = plotted_labels()
+    check("overlap off narrows to the newest",
+          len(labels) == 1 and "plot_c" in labels[0], str(labels))
 
+    # Ticking must redraw on the spot, not wait for a button.
     exp.plot_overlap_var.set(True)
     exp.refresh_plot()
     root.update()
-    labels = plotted_labels()
-    check("an unticked run stays off the axes",
-          not any("plot_c" in l for l in labels), str(labels))
+    before = len(plotted_labels())
+    exp.tree.item(rows[-2], text="☑")
+    exp.refresh_plot()
+    root.update()
+    check("ticking another run adds it",
+          len(plotted_labels()) == before + 1, str(plotted_labels()))
 
-    # Ticking must redraw on the spot, not wait for a button.
     before = len(plotted_labels())
     exp.tree.item(rows[-1], text="☑")
     exp.refresh_plot()
     root.update()
-    check("ticking a third run adds it",
-          len(plotted_labels()) == before + 1, str(plotted_labels()))
+    check("ticking the newest, already drawn, draws it once",
+          len(plotted_labels()) == before, str(plotted_labels()))
 
     # ---------------------------------------------------------------
     # I. Calculate is not redundant with Copy ticked

@@ -46,7 +46,7 @@ not say so.
 | `core/gui/console_panel.py` | The shared scrolling log | `LabApp`, for every tab | see [The console stays](../rules/02-console-stays.md) |
 | `core/gui/temp_panel.py` | The stage panel | experiments that list it in `PANELS` | see [The temperature stage is one line](../rules/04-temperature-stage.md) |
 | `core/gui/session_strip.py` | What is true of the whole window, not one tab: sample name, folder | `LabApp` | sample identity becomes per-tab and the two can disagree |
-| `core/gui/plot_panel.py` | Embedded matplotlib | any experiment producing curves | four copies of the same canvas plumbing |
+| `core/gui/plot_panel.py` | Embedded matplotlib; `LiveFeed`, `show_live`, `end_live` for the run in flight; `rows_to_plot` for which stored runs are drawn | any experiment producing curves | four copies of the same canvas plumbing, and of the rule for which runs are on the axes. A run's readings are provisional until it commits, so the run in flight is drawn from copies the worker hands over - throttled to four redraws a second so Stop stays responsive - and is cleared when the run ends, committed or not |
 | `core/gui/corner_diagram.py` | The square with four labelled contacts | Van der Pauw, Hall | the operator guesses which contact is which |
 | `core/gui/widgets.py` | Small shared widgets | panels | layout drifts between experiments |
 | `core/transports/base.py` | The `Transport` contract | every transport | see [Sweeps and transports](sweeps-and-transports.md) |

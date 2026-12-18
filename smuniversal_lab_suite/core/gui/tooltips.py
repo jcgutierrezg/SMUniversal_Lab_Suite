@@ -142,8 +142,9 @@ HELP = {
         "row with the box at its left; the buttons below act on the "
         "ticked rows.",
     "plot_canvas":
-        "The ticked runs, or the newest one when none is ticked. Zoom or "
-        "pan with the toolbar below; Redraw puts it back.",
+        "The newest run and any runs you have ticked, and a run in "
+        "progress point by point. Zoom or pan with the toolbar below; "
+        "Redraw puts it back.",
 }
 
 

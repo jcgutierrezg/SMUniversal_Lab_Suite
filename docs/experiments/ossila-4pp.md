@@ -131,6 +131,10 @@ instrument, where it ran inside the reading, and a Delay of about 3 s or more
 outlasted the 3 s every driver allows for a reply - see
 [fault 50](../faults/50-a-wait-inside-a-timed-read.md).
 
+**Each current is drawn as it is measured**, after reversal averaging, as
+the fit will take it, and marked *(running)* until the run commits. The
+newest run is always on the plot, with any ticked runs beside it.
+
 **Calculate is separate from the run, on purpose.** Change W, L or t and
 press it to see the new sheet resistance without re-measuring — or type in a
 resistance measured elsewhere. The measurement and the correction are

@@ -83,8 +83,13 @@ for `180`) does not make a calculation stale; changing the unit does.
 the whole sweep, with a straight line through it: the slope is the
 run's resistance and the intercept is the offset voltage the reversal
 cancels. A sweep that bends, or scatters off its line, shows a bad run
-before its number is copied. Ticked rows are plotted, or the newest run
-when none is. The plot is shared with Hall's, in `four_contact.py`.
+before its number is copied. The newest run is always plotted, with any
+ticked rows beside it. The plot is shared with Hall's, in `four_contact.py`.
+
+**The sweep is drawn as it is taken**, point by point, marked *(running)*
+in the legend, so a run that bends or clamps can be stopped part-way. Its
+line is drawn when it commits; a run that is stopped leaves nothing on the
+plot.
 
 The fit sits **beside** R(ave) - in the table as R(fit) and R², and in
 the saved file as `fit_slope`, `fit_intercept`, `fit_r_squared` and

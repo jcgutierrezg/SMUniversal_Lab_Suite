@@ -99,12 +99,12 @@ The runs of this session, held in memory until saved. Tick a row with the box at
 ![The Plot panel](../../assets/screens/shared/plot-light.png#only-light)
 ![The Plot panel](../../assets/screens/shared/plot-dark.png#only-dark)
 
-The runs ticked in the table above, or the newest run when none is ticked. The toolbar zooms and pans, and saves the figure as an image - the data itself is saved from the table.
+The newest run and any runs ticked in the table above, with a run in progress drawn as it goes. The toolbar zooms and pans, and saves the figure as an image - the data itself is saved from the table.
 
 | Control | What it does |
 |---|---|
 | **Plot title** | The heading drawn over the plot, and on the image when the figure is saved from the toolbar. Press Redraw to apply it. |
-| **Overlap runs** | Ticked: every run you have ticked in the table shares the axes. Unticked: only the newest of them is drawn. |
+| **Overlap runs** | Ticked: the runs you have ticked in the table share the axes with the newest run. Unticked: only the newest run is drawn - during a run, the one being taken. |
 | **Redraw** | Draw the plot again from the table - after changing the title, or to reset a zoom. |
-| **Plot** | The ticked runs, or the newest one when none is ticked. Zoom or pan with the toolbar below; Redraw puts it back. |
+| **Plot** | The newest run and any runs you have ticked, and a run in progress point by point. Zoom or pan with the toolbar below; Redraw puts it back. |
 <!-- /generated:controls -->

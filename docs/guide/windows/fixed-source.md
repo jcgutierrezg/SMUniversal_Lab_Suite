@@ -133,7 +133,7 @@ Besides the controls below, it has the ones every window has - see [Results](eve
 | Control | What it does |
 |---|---|
 | **Results table** | One row per run, held in memory until you save. Tick rows to plot them together; with none ticked the newest is drawn. |
-| **Copy ticked → Plot** | Draw the ticked runs on the plot together. With nothing ticked the plot shows the newest run. |
+| **Copy ticked → Plot** | Draw the ticked runs on the plot together, beside the newest run, which is always shown. |
 
 ### Also plot the sourced level (right axis)
 

@@ -27,6 +27,7 @@ from smuniversal_lab_suite.core.clamping import detect_clamping
 from smuniversal_lab_suite.core.event_log import build_event, sample_identity
 from smuniversal_lab_suite.core.gui import equations as equations_window
 from smuniversal_lab_suite.core.gui import high_voltage
+from smuniversal_lab_suite.core.gui.plot_panel import end_live
 from smuniversal_lab_suite.core.gui.run_controls import LAMP_OFF, LAMP_ON
 from smuniversal_lab_suite.core.identity import new_save_id
 from smuniversal_lab_suite.core.progress import (
@@ -522,6 +523,10 @@ class Experiment:
             self.set_lamp(False)
             self.progress_var.set("Idle")
             self._stop_progress()
+            # The run's points so far leave the plot with it. A run
+            # that committed has already put its curve back, as a
+            # stored run; one that was stopped or failed has none.
+            end_live(self)
             self._on_idle()
         except TclError:
             pass    # the window is being torn down: nothing left to reset

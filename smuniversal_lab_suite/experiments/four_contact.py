@@ -25,7 +25,11 @@ from matplotlib.ticker import EngFormatter, MaxNLocator
 
 from smuniversal_lab_suite.core.calculation import InputValue
 from smuniversal_lab_suite.core.clamping import LIMIT_FRACTION
-from smuniversal_lab_suite.core.gui.plot_panel import draw_datasets
+from smuniversal_lab_suite.core.gui.plot_panel import (
+    LiveFeed,
+    draw_datasets,
+    rows_to_plot,
+)
 from smuniversal_lab_suite.core.gui.widgets import (
     apply_compliance,
     apply_high_z,
@@ -448,16 +452,25 @@ class FourContactExperiment(Experiment):
         the polarity with, and `extra(v, i)` adds the columns of its
         own. Every reading goes onto the run context, so a cancelled
         run's readings are discarded with it.
+
+        Each reading is drawn on the plot as it lands, measured voltage
+        against measured current, as the run's curve will be drawn once
+        it commits.
         """
         levels = params.levels_a
         tiny = params.level_a * 1e-9
         halves = {"pos": [], "neg": []}
+        feed = LiveFeed(self)
+        label = (getattr(params, "combination", None)
+                 or getattr(params, "position_label", None)
+                 or params.dataset)
+        drawn_i, drawn_v = [], []
         if self.app.is_connected("source"):
             self.settle_at_start(run, smu.set_current_level, levels[0],
                                  params.start_delay_s, stage="start delay")
         for n, level in enumerate(levels, start=1):
-            label = ("pos" if level > tiny else
-                     "neg" if level < -tiny else "zero")
+            half = ("pos" if level > tiny else
+                    "neg" if level < -tiny else "zero")
             run.checkpoint(f"point {n}")
             if not self.app.is_connected("source"):
                 break
@@ -466,7 +479,7 @@ class FourContactExperiment(Experiment):
             # cancelled, so Stop during a settle is felt at once.
             if params.delay_s > 0:
                 run.sleep(params.delay_s, stage=f"settle point {n}")
-            reading = {"point": n, polarity_key: label, "level_A": level,
+            reading = {"point": n, polarity_key: half, "level_A": level,
                        "timestamp": datetime.datetime.now().isoformat()}
             try:
                 v, current = smu.measure()
@@ -485,10 +498,15 @@ class FourContactExperiment(Experiment):
             if extra is not None:
                 reading.update(extra(v, current))
             run.add_reading(reading)
-            if label in halves and v is not None and current is not None:
-                halves[label].append((v, current))
+            if half in halves and v is not None and current is not None:
+                halves[half].append((v, current))
+            if v is not None and current is not None:
+                drawn_i.append(current)
+                drawn_v.append(v)
+                feed.update(label, drawn_i, drawn_v)
             self.app.ui(self.progress_var.set,
                         f"point {n}/{len(levels)}")
+        feed.finish(label, drawn_i, drawn_v)
         return halves
 
     def _stage_temperature(self):
@@ -506,7 +524,7 @@ class FourContactExperiment(Experiment):
     # ---- results table ----
     def toggle_row(self, event):
         """Click in the checkbox column toggles that row's ☑/☐, and
-        redraws: ticked rows are what the plot shows."""
+        redraws: ticked rows are drawn beside the newest run."""
         if self.tree.identify("region", event.x, event.y) != "tree":
             return
         row_id = self.tree.identify_row(event.y)
@@ -534,8 +552,8 @@ class FourContactExperiment(Experiment):
     def refresh_plot(self):
         """Redraw the V-I plot from the stored runs. Main thread only.
 
-        Ticked rows are plotted; with nothing ticked, the newest run is,
-        the same rule as the IV sweep. Each run is its sweep, with the
+        The ticked runs and the newest one (`rows_to_plot`), the same
+        rule as the IV sweep. Each run is its sweep, with the
         straight line through it: the slope is the run's resistance and
         the intercept the offset the two polarities cancel, so a run
         whose points leave the line is visible before its numbers are
@@ -546,10 +564,7 @@ class FourContactExperiment(Experiment):
             return
         items = [i for i in self.tree.get_children()
                  if self.run_store.get(i) is not None]
-        ticked = set(self.ticked_items())
-        shown = [i for i in items if i in ticked] or items[-1:]
-        if not self.plot_overlap_var.get():
-            shown = shown[-1:]
+        shown = rows_to_plot(self, items)
 
         datasets = []
         for item in shown:
